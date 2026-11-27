@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Akuntansi — RAI 2019 (GLG)</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --primary: #17357a;
+      --primary-dark: #0f2454;
+      --primary-light: #eff6ff;
+      --accent: #2563eb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d8dee9;
+      --success: #047857;
+      --danger: #b91c1c;
+      --warning: #b45309;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Menu Utama */
+    .sidebar {
+      width: 248px;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      padding: 0 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      margin-bottom: 8px;
+    }
+
+    .brand-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: #dbeafe;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .menu-btn {
+      background: transparent;
+      color: #e0e7ff;
+      border: none;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    .menu-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .menu-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .menu-btn.quit {
+      margin-top: auto;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fecaca;
+    }
+
+    .menu-btn.quit:hover {
+      background: rgba(239, 68, 68, 0.35);
+      color: #fff;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 22px 24px;
+      overflow-x: auto;
+    }
+
+    .topbar-meta {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .topbar-meta strong {
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sub-btn {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sub-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.22);
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13.5px;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+    .btn-secondary { background: #4b5563; }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid #93c5fd;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .center { text-align: center; }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-draft { background: #fef3c7; color: #92400e; }
+    .badge-posted { background: #d1fae5; color: #065f46; }
+
+    .status-box {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      margin-top: 12px;
+      font-size: 13.5px;
+    }
+
+    .ok { background: #ecfdf5; color: var(--success); border: 1px solid #a7f3d0; }
+    .err { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .info-box { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
+
+    .shortcut-hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand" id="sidebarBrand">
+      <div class="brand-top">
+        <span>MENU UTAMA</span>
+        <span class="brand-tag">RAI 2019</span>
+      </div>
+      <small id="infoUsaha">USERNAME: IKA &lt;IKA&gt;<br>Usaha Jasa Maju • Nov 2026</small>
+    </div>
+
+    <button class="menu-btn active" onclick="bukaMenu('jurnal', this)">1. Jurnal</button>
+    <button class="menu-btn" onclick="bukaMenu('tabrek', this)">2. Tabrek</button>
+    <button class="menu-btn" onclick="bukaMenu('posting', this)">3. Posting</button>
+    <button class="menu-btn" onclick="bukaMenu('report', this)">4. Report</button>
+    <button class="menu-btn" onclick="bukaMenu('utility', this)">5. Utility</button>
+    <button class="menu-btn" onclick="bukaMenu('setup', this)">6. Setup</button>
+    <button class="menu-btn quit" onclick="quitApp()">7. Quit</button>
+  </aside>
+
+  <main class="main">
+    <div class="topbar-meta">
+      <div><strong>USERNAME:</strong> <span id="metaUser">IKA &lt;IKA&gt;</span> • <strong>JABATAN:</strong> <span id="metaJabatan">Operator</span></div>
+      <div><strong>MODUL:</strong> <span id="metaModul">GLG.EXE — JURNAL</span></div>
+    </div>
+
+    <!-- 1. JURNAL -->
+    <section id="sec-jurnal" class="card">
+      <h2>1. Jurnal</h2>
+      <div class="subtitle">Entry Jurnal Harian, Daftar Saldo, Ganti No. Bukti, Buku Jurnal, Buku Pembantu, dan Buku Kas/Bank.</div>
+
+      <div class="subnav" id="subnav-jurnal">
+        <button type="button" class="sub-btn active" onclick="bukaSubJurnal('entry', this)">Data Entry</button>
+        <button type="button" class="sub-btn" onclick="bukaSubJurnal('daftar', this)">Daftar Saldo</button>
+        <button type="button" class="sub-btn" onclick="bukaSubJurnal('bukti', this)">Ganti No. Bukti</button>
+        <button type="button" class="sub-btn" onclick="bukaSubJurnal('buku-jurnal', this)">Buku Jurnal</button>
+        <button type="button" class="sub-btn" onclick="bukaSubJurnal('buku-pembantu', this)">Buku Pembantu</button>
+        <button type="button" class="sub-btn" onclick="bukaSubJurnal('kas-bank', this)">Buku Kas/Bank</button>
+      </div>
+
+      <!-- Sub: Data Entry -->
+      <div id="sub-jurnal-entry">
+        <form id="formJurnal" onsubmit="tambahJurnal(event)">
+          <div class="grid-3">
+            <div>
+              <label>No. Bukti</label>
+              <input type="text" id="jBukti" placeholder="Contoh: 001/BJJ/XI/2026" />
+            </div>
+            <div>
+              <label>Tanggal</label>
+              <input type="date" id="jTanggal" required />
+            </div>
+            <div>
+              <label>Keterangan</label>
+              <input type="text" id="jKet" placeholder="Contoh: Pembayaran beban listrik" required />
+            </div>
+            <div>
+              <label>Akun Debet</label>
+              <select id="jDebitAkun"></select>
+            </div>
+            <div>
+              <label>Nominal Debet</label>
+              <input type="number" id="jDebitNom" min="1" step="any" required />
+            </div>
+            <div>
+              <label>Akun Kredit</label>
+              <select id="jKreditAkun"></select>
+            </div>
+            <div>
+              <label>Nominal Kredit</label>
+              <input type="number" id="jKreditNom" min="1" step="any" required />
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn">Simpan Jurnal</button>
+            <button type="button" class="btn btn-outline" onclick="previewJurnal()">Preview</button>
+          </div>
+        </form>
+
+        <div id="boxPreviewJurnal"></div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>No. Bukti</th>
+              <th>Tanggal</th>
+              <th>Keterangan</th>
+              <th>Debet</th>
+              <th>Kredit</th>
+              <th class="num">Jumlah</th>
+              <th class="center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabelJurnal"></tbody>
+        </table>
+      </div>
+
+      <!-- Sub: Daftar Saldo -->
+      <div id="sub-jurnal-daftar" class="hidden">
+        <div class="subtitle">Ringkasan saldo rekening berjalan saat ini.</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Kode Rekening</th>
+              <th>Nama Rekening</th>
+              <th>Group Rekening</th>
+              <th class="center">Saldo Normal</th>
+              <th class="num">Saldo</th>
+            </tr>
+          </thead>
+          <tbody id="tabelDaftarSaldo"></tbody>
+        </table>
+      </div>
+
+      <!-- Sub: Ganti No. Bukti -->
+      <div id="sub-jurnal-bukti" class="hidden">
+        <div class="subtitle">Mengganti Nomor Bukti transaksi jurnal.</div>
+        <div class="grid-3">
+          <div>
+            <label>Pilih Jurnal (ITM)</label>
+            <select id="pilihItemBukti" onchange="isiFormBukti()"></select>
+          </div>
+          <div>
+            <label>No. Bukti Baru</label>
+            <input type="text" id="inputBuktiBaru" placeholder="001/BJJ/X/2026" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn" onclick="simpanGantiBukti()">Update No. Bukti</button>
+          </div>
+        </div>
+        <div id="hasilGantiBukti"></div>
+        <div class="shortcut-hint">Pintasan: Tekan <strong>F2</strong> untuk fokus ke No. Bukti.</div>
+      </div>
+
+      <!-- Sub: Buku Jurnal -->
+      <div id="sub-jurnal-buku-jurnal" class="hidden">
+        <div class="subtitle">Filter Buku Jurnal berdasarkan rentang tanggal.</div>
+        <div class="grid-3">
+          <div>
+            <label>Tanggal Dari</label>
+            <input type="date" id="bjTglDari" onchange="renderBukuJurnal()" />
+          </div>
+          <div>
+            <label>s/d Tanggal</label>
+            <input type="date" id="bjTglSampai" onchange="renderBukuJurnal()" />
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>No. Bukti</th>
+              <th>Tanggal</th>
+              <th>Keterangan</th>
+              <th>Debet</th>
+              <th>Kredit</th>
+              <th class="num">Jumlah</th>
+              <th class="center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabelBukuJurnal"></tbody>
+        </table>
+        <div class="shortcut-hint">Pintasan: <strong>F2: TABREK</strong> • <strong>F3: JURNAL</strong></div>
+      </div>
+
+      <!-- Sub: Buku Pembantu -->
+      <div id="sub-jurnal-buku-pembantu" class="hidden">
+        <div class="subtitle">Mutasi transaksi per rentang tanggal dan kode perkiraan/rekening.</div>
+        <div class="grid-3">
+          <div>
+            <label>Tanggal Dari</label>
+            <input type="date" id="bpTglDari" onchange="renderBukuPembantu()" />
+          </div>
+          <div>
+            <label>s/d Tanggal</label>
+            <input type="date" id="bpTglSampai" onchange="renderBukuPembantu()" />
+          </div>
+          <div>
+            <label>Perkiraan / Rekening</label>
+            <select id="bpRekening" onchange="renderBukuPembantu()"></select>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>No. Bukti</th>
+              <th>Keterangan</th>
+              <th class="num">Debet</th>
+              <th class="num">Kredit</th>
+            </tr>
+          </thead>
+          <tbody id="tabelBukuPembantu"></tbody>
+        </table>
+        <div class="shortcut-hint">Pintasan: <strong>F2: TABREK</strong></div>
+      </div>
+
+      <!-- Sub: Buku Kas/Bank -->
+      <div id="sub-jurnal-kas-bank" class="hidden">
+        <div class="subtitle">Mutasi khusus rekening Kas / Bank berdasarkan tanggal dan nomor rekening.</div>
+        <div class="grid-3">
+          <div>
+            <label>Tanggal Dari</label>
+            <input type="date" id="kbTglDari" onchange="renderBukuKasBank()" />
+          </div>
+          <div>
+            <label>s/d Tanggal</label>
+            <input type="date" id="kbTglSampai" onchange="renderBukuKasBank()" />
+          </div>
+          <div>
+            <label>Rekening Kas/Bank</label>
+            <select id="kbRekening" onchange="renderBukuKasBank()"></select>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>No. Bukti</th>
+              <th>Keterangan</th>
+              <th class="num">Masuk (Debet)</th>
+              <th class="num">Keluar (Kredit)</th>
+            </tr>
+          </thead>
+          <tbody id="tabelBukuKasBank"></tbody>
+        </table>
+        <div class="shortcut-hint">Pintasan: <strong>F2: TABREK</strong></div>
+      </div>
+    </section>
+
+    <!-- 2. TABREK -->
+    <section id="sec-tabrek" class="card hidden">
+      <h2>2. Tabrek (Tabel Rekening)</h2>
+      <div class="subtitle">Update Tabel Rekening, Reindex, Print, Saldo Awal, dan Import rekening.</div>
+
+      <div class="subnav" id="subnav-tabrek">
+        <button type="button" class="sub-btn active" onclick="bukaSubTabrek('update', this)">Update</button>
+        <button type="button" class="sub-btn" onclick="bukaSubTabrek('sal-awal', this)">Sal. Awal</button>
+        <button type="button" class="sub-btn" onclick="bukaSubTabrek('import', this)">Import</button>
+      </div>
+
+      <div id="sub-tabrek-update">
+        <div class="grid-3" style="margin-bottom: 12px;">
+          <div>
+            <label>Kode Rekening</label>
+            <input type="text" id="tKode" placeholder="Misal: 112.08 atau 505" />
+          </div>
+          <div>
+            <label>Nama Rekening</label>
+            <input type="text" id="tNama" placeholder="Misal: Kas Besar / Beban Telepon" />
+          </div>
+          <div>
+            <label>Group Rekening</label>
+            <input type="text" id="tKelompok" placeholder="Aset Lancar / Kewajiban / Ekuitas / Pendapatan / Beban" />
+          </div>
+          <div>
+            <label>Saldo Normal</label>
+            <select id="tSN">
+              <option value="Debit">Debit</option>
+              <option value="Kredit">Kredit</option>
+            </select>
+          </div>
+          <div>
+            <label>Saldo</label>
+            <input type="number" id="tSaldo" value="0" step="any" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn" onclick="simpanAkun()">Tambah / Update Rekening</button>
+          <button type="button" class="btn btn-secondary" onclick="reindexTabrek()">Reindex</button>
+          <button type="button" class="btn btn-outline" onclick="window.print()">Print</button>
+        </div>
+
+        <div id="hasilTabrek"></div>
+        <div class="shortcut-hint">Pintasan: <strong>F2: TABREK</strong> • <strong>F3: GRPREK</strong></div>
+      </div>
+
+      <div id="sub-tabrek-sal-awal" class="hidden">
+        <div class="subtitle">Atur saldo awal masing-masing rekening.</div>
+        <div class="grid-3">
+          <div>
+            <label>Pilih Rekening</label>
+            <select id="saKode" onchange="isiSaldoAwalInput()"></select>
+          </div>
+          <div>
+            <label>Saldo Awal</label>
+            <input type="number" id="saNilai" step="any" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-success" onclick="simpanSaldoAwal()">Simpan Saldo Awal</button>
+          </div>
+        </div>
+        <div id="hasilSaldoAwal"></div>
+      </div>
+
+      <div id="sub-tabrek-import" class="hidden">
+        <div class="subtitle">Import data rekening dalam format JSON (array objek kode, nama, kelompok, sn, saldo).</div>
+        <input type="file" id="fileImportCoa" accept=".json,application/json" onchange="importCoaJSON(event)" />
+        <div id="hasilImportCoa"></div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Kode Rekening</th>
+            <th>Nama Rekening</th>
+            <th>Group Rekening</th>
+            <th class="center">Saldo Normal</th>
+            <th class="num">Saldo</th>
+          </tr>
+        </thead>
+        <tbody id="tabelTabrek"></tbody>
+      </table>
+    </section>
+
+    <!-- 3. POSTING -->
+    <section id="sec-posting" class="card hidden">
+      <h2>3. Posting</h2>
+      <div class="subtitle">Posting General Ledger (GL), Arus Kas, dan Hitung Semua.</div>
+      <p id="infoPosting">Memeriksa jurnal...</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-success" onclick="prosesPostingGL()">Posting GL</button>
+        <button type="button" class="btn" onclick="cekArusKas()">Arus Kas</button>
+        <button type="button" class="btn btn-secondary" onclick="hitungSemua()">Hit. Semua</button>
+      </div>
+      <div id="hasilPosting"></div>
+    </section>
+
+    <!-- 4. REPORT -->
+    <section id="sec-report" class="card hidden">
+      <h2>4. Report — Neraca Saldo</h2>
+      <div class="subtitle" id="judulReport">Laporan Neraca Saldo</div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-outline" onclick="window.print()">Cetak Laporan</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Kode Rekening</th>
+            <th>Nama Rekening</th>
+            <th class="num">Debet</th>
+            <th class="num">Kredit</th>
+          </tr>
+        </thead>
+        <tbody id="tabelReport"></tbody>
+      </table>
+      <div id="statusBalance" class="status-box"></div>
+    </section>
+
+    <!-- 5. UTILITY -->
+    <section id="sec-utility" class="card hidden">
+      <h2>5. Utility</h2>
+      <div class="subtitle">Pengecekan keseimbangan saldo, backup/restore JSON, dan reset data.</div>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="cekBalanceUtility()">Cek Selisih Debet &amp; Kredit</button>
+        <button type="button" class="btn btn-secondary" onclick="exportJSON()">Export Backup (.json)</button>
+        <button type="button" class="btn btn-danger" onclick="resetSemuaData()">Reset ke Data Awal</button>
+      </div>
+      <div id="hasilUtility"></div>
+    </section>
+
+    <!-- 6. SETUP -->
+    <section id="sec-setup" class="card hidden">
+      <h2>6. Setup</h2>
+      <div class="subtitle">Pengaturan identitas usaha, periode, username/jabatan, dan simbol mata uang.</div>
+      <div class="grid-3">
+        <div>
+          <label>Nama Usaha</label>
+          <input type="text" id="sNamaUsaha" />
+        </div>
+        <div>
+          <label>Periode</label>
+          <input type="text" id="sPeriode" />
+        </div>
+        <div>
+          <label>Simbol Mata Uang</label>
+          <input type="text" id="sMataUang" />
+        </div>
+        <div>
+          <label>Username</label>
+          <input type="text" id="sUsername" />
+        </div>
+        <div>
+          <label>Jabatan</label>
+          <input type="text" id="sJabatan" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="simpanSetup()">Simpan Pengaturan</button>
+      </div>
+      <div id="hasilSetup"></div>
+    </section>
+
+    <!-- 7. QUIT -->
+    <section id="sec-quit" class="card hidden">
+      <h2>7. Quit — Keluar dari Sistem</h2>
+      <div class="subtitle">Konfirmasi keluar dari sesi aplikasi (Exit / Batal). Data tersimpan otomatis di browser.</div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-danger" onclick="konfirmasiExit()">Exit</button>
+        <button type="button" class="btn" onclick="bukaMenu('jurnal', document.querySelector('.menu-btn'))">Batal (Kembali ke Menu Utama)</button>
+      </div>
+      <div id="hasilQuit"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "akuntansi_rai_v1";
+
+    const dataDefault = {
+      setup: {
+        namaUsaha: "Usaha Jasa Maju",
+        periode: "November 2026",
+        mataUang: "Rp",
+        username: "IKA <IKA>",
+        jabatan: "Operator"
+      },
+      coa: [
+        { kode: "101", nama: "Kas", kelompok: "Aset Lancar", sn: "Debit", saldo: 32200000 },
+        { kode: "102", nama: "Piutang Usaha", kelompok: "Aset Lancar", sn: "Debit", saldo: 5000000 },
+        { kode: "103", nama: "Perlengkapan Kantor", kelompok: "Aset Lancar", sn: "Debit", saldo: 2500000 },
+        { kode: "104", nama: "Peralatan Komputer", kelompok: "Aset Tetap", sn: "Debit", saldo: 12000000 },
+        { kode: "105", nama: "Sewa Dibayar di Muka", kelompok: "Aset Lancar", sn: "Debit", saldo: 6000000 },
+        { kode: "106", nama: "Asuransi Dibayar di Muka", kelompok: "Aset Lancar", sn: "Debit", saldo: 2400000 },
+        { kode: "107", nama: "Peralatan Kantor", kelompok: "Aset Tetap", sn: "Debit", saldo: 9000000 },
+        { kode: "202", nama: "Utang Usaha", kelompok: "Kewajiban", sn: "Kredit", saldo: 10800000 },
+        { kode: "301", nama: "Pendapatan Diterima di Muka", kelompok: "Kewajiban / Ekuitas", sn: "Kredit", saldo: 1800000 },
+        { kode: "302", nama: "Modal Pemilik", kelompok: "Ekuitas", sn: "Kredit", saldo: 44000000 },
+        { kode: "401", nama: "Pendapatan Jasa", kelompok: "Pendapatan", sn: "Kredit", saldo: 20200000 },
+        { kode: "501", nama: "Prive", kelompok: "Ekuitas / Prive", sn: "Debit", saldo: 1500000 },
+        { kode: "502", nama: "Beban Gaji", kelompok: "Beban", sn: "Debit", saldo: 5000000 },
+        { kode: "503", nama: "Beban Iklan dan Promosi", kelompok: "Beban", sn: "Debit", saldo: 1200000 },
+        { kode: "504", nama: "Beban Listrik", kelompok: "Beban", sn: "Debit", saldo: 700000 }
+      ],
+      jurnal: []
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(dataDefault);
+
+    function simpanState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderSemua();
+    }
+
+    function fmt(angka) {
+      const n = Number(angka || 0);
+      return `${state.setup.mataUang}${n.toLocaleString("id-ID")}`;
+    }
+
+    function bukaMenu(namaMenu, btnEl) {
+      document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(`sec-${namaMenu}`).classList.remove("hidden");
+      document.querySelectorAll(".menu-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      document.getElementById("metaModul").textContent = `GLG.EXE — ${namaMenu.toUpperCase()}`;
+      renderSemua();
+    }
+
+    function bukaSubJurnal(sub, btnEl) {
+      ["entry", "daftar", "bukti", "buku-jurnal", "buku-pembantu", "kas-bank"].forEach(id => {
+        document.getElementById(`sub-jurnal-${id}`).classList.add("hidden");
+      });
+      document.getElementById(`sub-jurnal-${sub}`).classList.remove("hidden");
+      document.querySelectorAll("#subnav-jurnal .sub-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderSemua();
+    }
+
+    function bukaSubTabrek(sub, btnEl) {
+      ["update", "sal-awal", "import"].forEach(id => {
+        document.getElementById(`sub-tabrek-${id}`).classList.add("hidden");
+      });
+      document.getElementById(`sub-tabrek-${sub}`).classList.remove("hidden");
+      document.querySelectorAll("#subnav-tabrek .sub-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderSemua();
+    }
+
+    function quitApp() {
+      bukaMenu("quit", document.querySelector(".menu-btn.quit"));
+    }
+
+    function konfirmasiExit() {
+      document.getElementById("hasilQuit").innerHTML =
+        `<div class="status-box info-box">Sesi ditutup. Anda dapat menutup tab browser ini atau klik <strong>Batal</strong> untuk masuk kembali.</div>`;
+    }
+
+    function renderSelectAkun() {
+      const sorted = [...state.coa].sort((a, b) => a.kode.localeCompare(b.kode));
+      const opts = sorted.map(a => `<option value="${a.kode}">${a.kode} — ${a.nama}</option>`).join("");
+
+      const prevD = document.getElementById("jDebitAkun").value;
+      const prevK = document.getElementById("jKreditAkun").value;
+      document.getElementById("jDebitAkun").innerHTML = opts;
+      document.getElementById("jKreditAkun").innerHTML = opts;
+      if (prevD) document.getElementById("jDebitAkun").value = prevD;
+      if (prevK) document.getElementById("jKreditAkun").value = prevK;
+
+      const prevBp = document.getElementById("bpRekening").value;
+      document.getElementById("bpRekening").innerHTML = opts;
+      if (prevBp) document.getElementById("bpRekening").value = prevBp;
+
+      const kasOpts = sorted
+        .filter(a => a.nama.toLowerCase().includes("kas") || a.nama.toLowerCase().includes("bank") || a.kode.startsWith("101") || a.kode.startsWith("11"))
+        .map(a => `<option value="${a.kode}">${a.kode} — ${a.nama}</option>`)
+        .join("");
+      const prevKb = document.getElementById("kbRekening").value;
+      document.getElementById("kbRekening").innerHTML = kasOpts || opts;
+      if (prevKb) document.getElementById("kbRekening").value = prevKb;
+
+      const prevSa = document.getElementById("saKode").value;
+      document.getElementById("saKode").innerHTML = opts;
+      if (prevSa) document.getElementById("saKode").value = prevSa;
+    }
+
+    function previewJurnal() {
+      const bukti = document.getElementById("jBukti").value.trim() || "(Auto)";
+      const tgl = document.getElementById("jTanggal").value;
+      const ket = document.getElementById("jKet").value.trim() || "-";
+      const dNom = Number(document.getElementById("jDebitNom").value || 0);
+      const kNom = Number(document.getElementById("jKreditNom").value || 0);
+      document.getElementById("boxPreviewJurnal").innerHTML = `
+        <div class="status-box info-box">
+          Preview: Bukti <strong>${bukti}</strong> | Tgl <strong>${tgl}</strong> | ${ket} | Debet ${fmt(dNom)} / Kredit ${fmt(kNom)}
+        </div>`;
+    }
+
+    function tambahJurnal(e) {
+      e.preventDefault();
+      const buktiInput = document.getElementById("jBukti").value.trim();
+      const tanggal = document.getElementById("jTanggal").value;
+      const ket = document.getElementById("jKet").value.trim();
+      const dKode = document.getElementById("jDebitAkun").value;
+      const dNom = Number(document.getElementById("jDebitNom").value);
+      const kKode = document.getElementById("jKreditAkun").value;
+      const kNom = Number(document.getElementById("jKreditNom").value);
+
+      if (dNom !== kNom || dNom <= 0) {
+        alert("Nominal Debet dan Kredit harus sama dan lebih dari 0.");
+        return;
+      }
+
+      const dAkun = state.coa.find(x => x.kode === dKode);
+      const kAkun = state.coa.find(x => x.kode === kKode);
+      const noUrut = String(state.jurnal.length + 1).padStart(3, "0");
+      const bukti = buktiInput || `${noUrut}/BJJ/XI/2026`;
+
+      state.jurnal.push({
+        bukti,
+        tanggal,
+        ket,
+        dKode,
+        dNama: dAkun ? dAkun.nama : dKode,
+        dNom,
+        kKode,
+        kNama: kAkun ? kAkun.nama : kKode,
+        kNom,
+        posted: false
+      });
+
+      e.target.reset();
+      document.getElementById("jTanggal").valueAsDate = new Date();
+      document.getElementById("boxPreviewJurnal").innerHTML = "";
+      simpanState();
+    }
+
+    function isiFormBukti() {
+      const idx = Number(document.getElementById("pilihItemBukti").value);
+      if (state.jurnal[idx]) {
+        document.getElementById("inputBuktiBaru").value = state.jurnal[idx].bukti;
+      }
+    }
+
+    function simpanGantiBukti() {
+      const idx = Number(document.getElementById("pilihItemBukti").value);
+      const baru = document.getElementById("inputBuktiBaru").value.trim();
+      const box = document.getElementById("hasilGantiBukti");
+      if (!state.jurnal[idx] || !baru) {
+        box.innerHTML = `<div class="status-box err">Pilih transaksi dan isi nomor bukti baru.</div>`;
+        return;
+      }
+      state.jurnal[idx].bukti = baru;
+      simpanState();
+      box.innerHTML = `<div class="status-box ok">Nomor bukti item #${idx + 1} diperbarui menjadi <strong>${baru}</strong>.</div>`;
+    }
+
+    function simpanAkun() {
+      const kode = document.getElementById("tKode").value.trim();
+      const nama = document.getElementById("tNama").value.trim();
+      const kelompok = document.getElementById("tKelompok").value.trim() || "Umum";
+      const sn = document.getElementById("tSN").value;
+      const saldo = Number(document.getElementById("tSaldo").value || 0);
+      const box = document.getElementById("hasilTabrek");
+
+      if (!kode || !nama) {
+        box.innerHTML = `<div class="status-box err">Kode Rekening dan Nama Rekening wajib diisi.</div>`;
+        return;
+      }
+
+      const idx = state.coa.findIndex(x => x.kode === kode);
+      if (idx >= 0) {
+        state.coa[idx] = { kode, nama, kelompok, sn, saldo };
+        box.innerHTML = `<div class="status-box ok">Rekening <strong>${kode} — ${nama}</strong> berhasil diperbarui.</div>`;
+      } else {
+        state.coa.push({ kode, nama, kelompok, sn, saldo });
+        box.innerHTML = `<div class="status-box ok">Rekening baru <strong>${kode} — ${nama}</strong> berhasil ditambahkan.</div>`;
+      }
+      simpanState();
+    }
+
+    function reindexTabrek() {
+      state.coa.sort((a, b) => a.kode.localeCompare(b.kode, undefined, { numeric: true }));
+      simpanState();
+      document.getElementById("hasilTabrek").innerHTML =
+        `<div class="status-box ok">Tabel Rekening berhasil di-reindex berdasarkan kode rekening.</div>`;
+    }
+
+    function isiSaldoAwalInput() {
+      const kode = document.getElementById("saKode").value;
+      const ak = state.coa.find(x => x.kode === kode);
+      if (ak) document.getElementById("saNilai").value = ak.saldo;
+    }
+
+    function simpanSaldoAwal() {
+      const kode = document.getElementById("saKode").value;
+      const nilai = Number(document.getElementById("saNilai").value || 0);
+      const ak = state.coa.find(x => x.kode === kode);
+      if (!ak) return;
+      ak.saldo = nilai;
+      simpanState();
+      document.getElementById("hasilSaldoAwal").innerHTML =
+        `<div class="status-box ok">Saldo awal <strong>${ak.kode} — ${ak.nama}</strong> diset ke <strong>${fmt(nilai)}</strong>.</div>`;
+    }
+
+    function importCoaJSON(e) {
+      const file = e.target.files[0];
+      const box = document.getElementById("hasilImportCoa");
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : parsed.coa;
+          if (!Array.isArray(list)) throw new Error("Format JSON tidak sesuai.");
+          list.forEach(item => {
+            if (!item.kode || !item.nama) return;
+            const idx = state.coa.findIndex(x => x.kode === String(item.kode));
+            const row = {
+              kode: String(item.kode),
+              nama: String(item.nama),
+              kelompok: String(item.kelompok || "Umum"),
+              sn: item.sn === "Kredit" ? "Kredit" : "Debit",
+              saldo: Number(item.saldo || 0)
+            };
+            if (idx >= 0) state.coa[idx] = row;
+            else state.coa.push(row);
+          });
+          simpanState();
+          box.innerHTML = `<div class="status-box ok">Berhasil mengimpor ${list.length} rekening.</div>`;
+        } catch (err) {
+          box.innerHTML = `<div class="status-box err">Gagal impor: ${err.message}</div>`;
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function prosesPostingGL() {
+      const belum = state.jurnal.filter(j => !j.posted);
+      const box = document.getElementById("hasilPosting");
+      if (!belum.length) {
+        box.innerHTML = `<div class="status-box ok">Tidak ada jurnal DRAFT yang perlu diposting ke General Ledger.</div>`;
+        return;
+      }
+
+      belum.forEach(j => {
+        const akD = state.coa.find(a => a.kode === j.dKode);
+        const akK = state.coa.find(a => a.kode === j.kKode);
+        if (akD) akD.saldo += (akD.sn === "Debit" ? j.dNom : -j.dNom);
+        if (akK) akK.saldo += (akK.sn === "Kredit" ? j.kNom : -j.kNom);
+        j.posted = true;
+      });
+
+      simpanState();
+      document.getElementById("hasilPosting").innerHTML =
+        `<div class="status-box ok">Posting GL selesai: ${belum.length} transaksi jurnal dipindahkan ke saldo rekening.</div>`;
+    }
+
+    function cekArusKas() {
+      const kasMasuk = state.jurnal
+        .filter(j => j.dKode === "101" || j.dNama.toLowerCase().includes("kas"))
+        .reduce((s, j) => s + Number(j.dNom), 0);
+      const kasKeluar = state.jurnal
+        .filter(j => j.kKode === "101" || j.kNama.toLowerCase().includes("kas"))
+        .reduce((s, j) => s + Number(j.kNom), 0);
+      document.getElementById("hasilPosting").innerHTML = `
+        <div class="status-box info-box">
+          Ringkasan Arus Kas (dari Jurnal): Kas Masuk ${fmt(kasMasuk)} | Kas Keluar ${fmt(kasKeluar)} | Selisih Bersih ${fmt(kasMasuk - kasKeluar)}
+        </div>`;
+    }
+
+    function hitungSemua() {
+      prosesPostingGL();
+      cekBalanceUtility();
+    }
+
+    function cekBalanceUtility() {
+      const totD = state.coa.filter(a => a.sn === "Debit").reduce((s, a) => s + Number(a.saldo), 0);
+      const totK = state.coa.filter(a => a.sn === "Kredit").reduce((s, a) => s + Number(a.saldo), 0);
+      const selisih = totD - totK;
+      const html = `
+        <div class="status-box ${selisih === 0 ? "ok" : "err"}">
+          Total Debet: ${fmt(totD)} | Total Kredit: ${fmt(totK)} | Selisih: ${fmt(selisih)}
+        </div>`;
+      document.getElementById("hasilUtility").innerHTML = html;
+      return selisih;
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-akuntansi-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetSemuaData() {
+      if (confirm("Kembalikan semua data ke pengaturan dan saldo awal?")) {
+        state = structuredClone(dataDefault);
+        simpanState();
+      }
+    }
+
+    function simpanSetup() {
+      state.setup.namaUsaha = document.getElementById("sNamaUsaha").value.trim() || dataDefault.setup.namaUsaha;
+      state.setup.periode = document.getElementById("sPeriode").value.trim() || dataDefault.setup.periode;
+      state.setup.mataUang = document.getElementById("sMataUang").value.trim() || "Rp";
+      state.setup.username = document.getElementById("sUsername").value.trim() || dataDefault.setup.username;
+      state.setup.jabatan = document.getElementById("sJabatan").value.trim() || dataDefault.setup.jabatan;
+      simpanState();
+      document.getElementById("hasilSetup").innerHTML = `<div class="status-box ok">Pengaturan berhasil disimpan.</div>`;
+    }
+
+    function filterTanggal(itemTgl, dari, sampai) {
+      if (dari && itemTgl < dari) return false;
+      if (sampai && itemTgl > sampai) return false;
+      return true;
+    }
+
+    function renderBukuJurnal() {
+      const dari = document.getElementById("bjTglDari").value;
+      const sampai = document.getElementById("bjTglSampai").value;
+      const rows = state.jurnal
+        .map((j, i) => ({ ...j, no: i + 1 }))
+        .filter(j => filterTanggal(j.tanggal, dari, sampai));
+
+      document.getElementById("tabelBukuJurnal").innerHTML = rows.map(j => `
+        <tr>
+          <td>${j.no}</td>
+          <td>${j.bukti}</td>
+          <td>${j.tanggal}</td>
+          <td>${j.ket}</td>
+          <td>${j.dKode} ${j.dNama}</td>
+          <td>${j.kKode} ${j.kNama}</td>
+          <td class="num">${fmt(j.dNom)}</td>
+          <td class="center"><span class="badge ${j.posted ? "badge-posted" : "badge-draft"}">${j.posted ? "POSTED" : "DRAFT"}</span></td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" class="center">Tidak ada data jurnal pada rentang tanggal ini.</td></tr>`;
+    }
+
+    function renderBukuPembantu() {
+      const dari = document.getElementById("bpTglDari").value;
+      const sampai = document.getElementById("bpTglSampai").value;
+      const rek = document.getElementById("bpRekening").value;
+      const rows = state.jurnal.filter(j => filterTanggal(j.tanggal, dari, sampai) && (j.dKode === rek || j.kKode === rek));
+
+      document.getElementById("tabelBukuPembantu").innerHTML = rows.map(j => `
+        <tr>
+          <td>${j.tanggal}</td>
+          <td>${j.bukti}</td>
+          <td>${j.ket}</td>
+          <td class="num">${j.dKode === rek ? fmt(j.dNom) : "-"}</td>
+          <td class="num">${j.kKode === rek ? fmt(j.kNom) : "-"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="center">Belum ada mutasi pada rekening ini.</td></tr>`;
+    }
+
+    function renderBukuKasBank() {
+      const dari = document.getElementById("kbTglDari").value;
+      const sampai = document.getElementById("kbTglSampai").value;
+      const rek = document.getElementById("kbRekening").value;
+      const rows = state.jurnal.filter(j => filterTanggal(j.tanggal, dari, sampai) && (j.dKode === rek || j.kKode === rek));
+
+      document.getElementById("tabelBukuKasBank").innerHTML = rows.map(j => `
+        <tr>
+          <td>${j.tanggal}</td>
+          <td>${j.bukti}</td>
+          <td>${j.ket}</td>
+          <td class="num">${j.dKode === rek ? fmt(j.dNom) : "-"}</td>
+          <td class="num">${j.kKode === rek ? fmt(j.kNom) : "-"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="center">Belum ada mutasi kas/bank pada filter ini.</td></tr>`;
+    }
+
+    function renderSemua() {
+      document.getElementById("infoUsaha").innerHTML =
+        `USERNAME: ${state.setup.username}<br>${state.setup.namaUsaha} • ${state.setup.periode}`;
+      document.getElementById("metaUser").textContent = state.setup.username;
+      document.getElementById("metaJabatan").textContent = state.setup.jabatan;
+      document.getElementById("judulReport").textContent = `${state.setup.namaUsaha} — Periode ${state.setup.periode}`;
+
+      document.getElementById("sNamaUsaha").value = state.setup.namaUsaha;
+      document.getElementById("sPeriode").value = state.setup.periode;
+      document.getElementById("sMataUang").value = state.setup.mataUang;
+      document.getElementById("sUsername").value = state.setup.username;
+      document.getElementById("sJabatan").value = state.setup.jabatan;
+
+      renderSelectAkun();
+
+      // Render Jurnal
+      document.getElementById("tabelJurnal").innerHTML = state.jurnal.map((j, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${j.bukti}</td>
+          <td>${j.tanggal}</td>
+          <td>${j.ket}</td>
+          <td>${j.dKode} ${j.dNama}</td>
+          <td>${j.kKode} ${j.kNama}</td>
+          <td class="num">${fmt(j.dNom)}</td>
+          <td class="center"><span class="badge ${j.posted ? "badge-posted" : "badge-draft"}">${j.posted ? "POSTED" : "DRAFT"}</span></td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" class="center">Belum ada transaksi jurnal.</td></tr>`;
+
+      // Pilihan Ganti No. Bukti
+      const selBukti = document.getElementById("pilihItemBukti");
+      selBukti.innerHTML = state.jurnal.length
+        ? state.jurnal.map((j, i) => `<option value="${i}">ITM ${i + 1} — ${j.bukti} (${j.ket})</option>`).join("")
+        : `<option value="">Belum ada jurnal</option>`;
+      if (state.jurnal.length && !document.getElementById("inputBuktiBaru").value) {
+        document.getElementById("inputBuktiBaru").value = state.jurnal[0].bukti;
+      }
+
+      // Render Tabrek & Daftar Saldo
+      const sortedCoa = [...state.coa].sort((a, b) => a.kode.localeCompare(b.kode, undefined, { numeric: true }));
+      const coaRows = sortedCoa.map(a => `
+        <tr>
+          <td>${a.kode}</td>
+          <td>${a.nama}</td>
+          <td>${a.kelompok}</td>
+          <td class="center">${a.sn}</td>
+          <td class="num">${fmt(a.saldo)}</td>
+        </tr>
+      `).join("");
+      document.getElementById("tabelTabrek").innerHTML = coaRows;
+      document.getElementById("tabelDaftarSaldo").innerHTML = coaRows;
+
+      if (!document.getElementById("saNilai").value && sortedCoa[0]) {
+        document.getElementById("saNilai").value = sortedCoa[0].saldo;
+      }
+
+      // Info Posting
+      const jmlDraft = state.jurnal.filter(j => !j.posted).length;
+      document.getElementById("infoPosting").textContent =
+        `Jumlah jurnal berstatus DRAFT siap diposting: ${jmlDraft} transaksi.`;
+
+      // Render Report (Neraca Saldo)
+      let totD = 0, totK = 0;
+      const rowsReport = sortedCoa.map(a => {
+        const dVal = a.sn === "Debit" ? Number(a.saldo) : 0;
+        const kVal = a.sn === "Kredit" ? Number(a.saldo) : 0;
+        totD += dVal;
+        totK += kVal;
+        return `
+          <tr>
+            <td>${a.kode}</td>
+            <td>${a.nama}</td>
+            <td class="num">${dVal ? fmt(dVal) : ""}</td>
+            <td class="num">${kVal ? fmt(kVal) : ""}</td>
+          </tr>`;
+      }).join("");
+
+      document.getElementById("tabelReport").innerHTML = rowsReport + `
+        <tr>
+          <td colspan="2"><strong>TOTAL</strong></td>
+          <td class="num"><strong>${fmt(totD)}</strong></td>
+          <td class="num"><strong>${fmt(totK)}</strong></td>
+        </tr>`;
+
+      const sel = totD - totK;
+      const stBox = document.getElementById("statusBalance");
+      stBox.className = `status-box ${sel === 0 ? "ok" : "err"}`;
+      stBox.textContent = sel === 0
+        ? `BALANCE (Seimbang: ${fmt(totD)})`
+        : `TIDAK BALANCE (Selisih: ${fmt(sel)})`;
+
+      renderBukuJurnal();
+      renderBukuPembantu();
+      renderBukuKasBank();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "F2") {
+        e.preventDefault();
+        const buktiInput = document.getElementById("inputBuktiBaru");
+        if (!document.getElementById("sub-jurnal-bukti").classList.contains("hidden")) {
+          buktiInput.focus();
+        } else {
+          bukaMenu("tabrek", document.querySelectorAll(".menu-btn")[1]);
+        }
+      } else if (e.key === "F3") {
+        e.preventDefault();
+        bukaMenu("jurnal", document.querySelectorAll(".menu-btn")[0]);
+      }
+    });
+
+    document.getElementById("jTanggal").valueAsDate = new Date();
+    renderSemua();
+  </script>
+</body>
+</html>
