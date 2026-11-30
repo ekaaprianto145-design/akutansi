@@ -265,6 +265,15 @@
       border-radius: 10px;
     }
 
+    .bukti-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
     .bukti-preview-box {
       margin-top: 10px;
       display: flex;
@@ -413,9 +422,15 @@
 
           <!-- Penyimpanan Bukti Transaksi ke Google Drive -->
           <div class="bukti-panel">
-            <label style="font-size:13px; color:var(--primary); margin-bottom:8px;">
-              Penyimpanan Bukti Transaksi (Google Drive)
-            </label>
+            <div class="bukti-header-row">
+              <label style="font-size:13px; color:var(--primary); margin:0;">
+                Penyimpanan Bukti Transaksi (Otomatis ke Google Drive)
+              </label>
+              <a id="linkFolderBuktiDrive" href="https://drive.google.com/drive/folders/11fJa0JiO_7Vr7OZr_3IFIj9kswX9bmZv?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+                Buka Folder Google Drive
+              </a>
+            </div>
+
             <div class="grid-3">
               <div>
                 <label>Pilih File Bukti (JPG / PNG / PDF)</label>
@@ -815,14 +830,20 @@
           <input type="text" id="sJabatan" />
         </div>
         <div>
-          <label>Folder ID Google Drive (Opsional)</label>
-          <input type="text" id="sDriveFolderId" placeholder="Contoh: 1AbCdEfGhIjKlMnOpQrStUvWxYz" />
+          <label>Folder ID Google Drive</label>
+          <input type="text" id="sDriveFolderId" />
         </div>
       </div>
 
-      <div style="margin-top:12px;">
-        <label>Google Apps Script Web App URL (untuk Upload Bukti ke Google Drive)</label>
-        <input type="url" id="sDriveWebAppUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+      <div class="grid-2" style="margin-top:12px;">
+        <div>
+          <label>Link Folder Google Drive</label>
+          <input type="url" id="sDriveFolderUrl" />
+        </div>
+        <div>
+          <label>Google Apps Script Web App URL (Auto-Upload Bukti)</label>
+          <input type="url" id="sDriveWebAppUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+        </div>
       </div>
 
       <div class="btn-row">
@@ -846,6 +867,8 @@
 
   <script>
     const STORAGE_KEY = "akuntansi_rai_v1";
+    const DEFAULT_DRIVE_FOLDER_ID = "11fJa0JiO_7Vr7OZr_3IFIj9kswX9bmZv";
+    const DEFAULT_DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/11fJa0JiO_7Vr7OZr_3IFIj9kswX9bmZv?usp=drive_link";
 
     const dataDefault = {
       setup: {
@@ -854,7 +877,8 @@
         mataUang: "Rp",
         username: "IKA <IKA>",
         jabatan: "Operator",
-        driveFolderId: "",
+        driveFolderId: DEFAULT_DRIVE_FOLDER_ID,
+        driveFolderUrl: DEFAULT_DRIVE_FOLDER_URL,
         driveWebAppUrl: ""
       },
       coa: [],
@@ -862,7 +886,12 @@
     };
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(dataDefault);
-    state.setup = { ...dataDefault.setup, ...(state.setup || {}) };
+    state.setup = {
+      ...dataDefault.setup,
+      ...(state.setup || {}),
+      driveFolderId: (state.setup && state.setup.driveFolderId) || DEFAULT_DRIVE_FOLDER_ID,
+      driveFolderUrl: (state.setup && state.setup.driveFolderUrl) || DEFAULT_DRIVE_FOLDER_URL
+    };
     if (!Array.isArray(state.coa)) state.coa = [];
     if (!Array.isArray(state.jurnal)) state.jurnal = [];
 
@@ -872,6 +901,13 @@
       base64: "",
       dataUrl: ""
     };
+
+    function ekstrakFolderIdDariUrl(urlOrId) {
+      const val = String(urlOrId || "").trim();
+      if (!val) return DEFAULT_DRIVE_FOLDER_ID;
+      const match = val.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+      return match ? match[1] : val;
+    }
 
     function simpanState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -921,7 +957,7 @@
         `<div class="status-box info-box">Sesi ditutup. Anda dapat menutup tab browser ini atau klik <strong>Batal</strong> untuk masuk kembali.</div>`;
     }
 
-    function handleBuktiFileChange(e) {
+    async function handleBuktiFileChange(e) {
       const file = e.target.files[0];
       if (!file) return;
 
@@ -934,7 +970,7 @@
       document.getElementById("jBuktiNama").value = suggestedName;
 
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         const resultStr = String(reader.result || "");
         const base64Part = resultStr.includes(",") ? resultStr.split(",")[1] : "";
         draftBuktiLampiran = {
@@ -944,6 +980,9 @@
           dataUrl: resultStr
         };
         renderPreviewBuktiLampiran();
+        if ((state.setup.driveWebAppUrl || "").trim()) {
+          await uploadBuktiKeDrive();
+        }
       };
       reader.readAsDataURL(file);
     }
@@ -988,19 +1027,19 @@
     async function uploadBuktiKeDrive() {
       const statusEl = document.getElementById("statusUploadBukti");
       const webAppUrl = (state.setup.driveWebAppUrl || "").trim();
+      const folderId = ekstrakFolderIdDariUrl(state.setup.driveFolderId || state.setup.driveFolderUrl);
 
       if (!webAppUrl) {
         statusEl.innerHTML = `<div class="status-box err">URL Google Apps Script belum diatur. Buka menu <strong>6. Setup</strong> untuk mengisi URL Web App Google Drive.</div>`;
-        return;
+        return "";
       }
 
       if (!draftBuktiLampiran.base64) {
-        statusEl.innerHTML = `<div class="status-box err">Pilih file bukti terlebih dahulu sebelum mengunggah ke Google Drive.</div>`;
-        return;
+        return document.getElementById("jBuktiUrl").value.trim();
       }
 
       const fileName = document.getElementById("jBuktiNama").value.trim() || draftBuktiLampiran.name || `bukti_${Date.now()}`;
-      statusEl.innerHTML = `<div class="status-box info-box">Mengunggah <strong>${escapeHtml(fileName)}</strong> ke Google Drive...</div>`;
+      statusEl.innerHTML = `<div class="status-box info-box">Mengunggah <strong>${escapeHtml(fileName)}</strong> ke folder Google Drive...</div>`;
 
       try {
         const res = await fetch(webAppUrl, {
@@ -1010,7 +1049,7 @@
             fileName,
             mimeType: draftBuktiLampiran.mimeType,
             base64: draftBuktiLampiran.base64,
-            folderId: (state.setup.driveFolderId || "").trim()
+            folderId
           })
         });
 
@@ -1021,9 +1060,11 @@
 
         document.getElementById("jBuktiUrl").value = data.url;
         renderPreviewBuktiLampiran();
-        statusEl.innerHTML = `<div class="status-box ok">Bukti berhasil tersimpan di Google Drive: <a href="${escapeAttr(data.url)}" target="_blank" rel="noopener noreferrer">Lihat File</a></div>`;
+        statusEl.innerHTML = `<div class="status-box ok">Bukti otomatis tersimpan di Google Drive: <a href="${escapeAttr(data.url)}" target="_blank" rel="noopener noreferrer">Lihat File</a></div>`;
+        return data.url;
       } catch (err) {
         statusEl.innerHTML = `<div class="status-box err">Gagal upload ke Google Drive: ${escapeHtml(err.message)}</div>`;
+        return document.getElementById("jBuktiUrl").value.trim();
       }
     }
 
@@ -1095,7 +1136,7 @@
         </div>`;
     }
 
-    function tambahJurnal(e) {
+    async function tambahJurnal(e) {
       e.preventDefault();
       const buktiInput = document.getElementById("jBukti").value.trim();
       const tanggal = document.getElementById("jTanggal").value;
@@ -1104,8 +1145,6 @@
       const dNom = Number(document.getElementById("jDebitNom").value);
       const kKode = document.getElementById("jKreditAkun").value;
       const kNom = Number(document.getElementById("jKreditNom").value);
-      const buktiUrl = document.getElementById("jBuktiUrl").value.trim();
-      const buktiName = document.getElementById("jBuktiNama").value.trim() || draftBuktiLampiran.name || "";
 
       if (!dKode || !kKode) {
         alert("Tabrek masih kosong. Silakan buat akun terlebih dahulu di menu 2. Tabrek.");
@@ -1115,6 +1154,13 @@
       if (dNom !== kNom || dNom <= 0) {
         alert("Nominal Debet dan Kredit harus sama dan lebih dari 0.");
         return;
+      }
+
+      let buktiUrl = document.getElementById("jBuktiUrl").value.trim();
+      const buktiName = document.getElementById("jBuktiNama").value.trim() || draftBuktiLampiran.name || "";
+
+      if (draftBuktiLampiran.base64 && !buktiUrl && (state.setup.driveWebAppUrl || "").trim()) {
+        buktiUrl = await uploadBuktiKeDrive();
       }
 
       const dAkun = state.coa.find(x => x.kode === dKode);
@@ -1342,25 +1388,33 @@
     }
 
     function simpanSetup() {
+      const folderUrlInput = document.getElementById("sDriveFolderUrl").value.trim() || DEFAULT_DRIVE_FOLDER_URL;
+      const folderIdInput = ekstrakFolderIdDariUrl(document.getElementById("sDriveFolderId").value.trim() || folderUrlInput);
+
       state.setup.namaUsaha = document.getElementById("sNamaUsaha").value.trim() || dataDefault.setup.namaUsaha;
       state.setup.periode = document.getElementById("sPeriode").value.trim() || dataDefault.setup.periode;
       state.setup.mataUang = document.getElementById("sMataUang").value.trim() || "Rp";
       state.setup.username = document.getElementById("sUsername").value.trim() || dataDefault.setup.username;
       state.setup.jabatan = document.getElementById("sJabatan").value.trim() || dataDefault.setup.jabatan;
-      state.setup.driveFolderId = document.getElementById("sDriveFolderId").value.trim();
+      state.setup.driveFolderId = folderIdInput;
+      state.setup.driveFolderUrl = folderUrlInput;
       state.setup.driveWebAppUrl = document.getElementById("sDriveWebAppUrl").value.trim();
       simpanState();
-      document.getElementById("hasilSetup").innerHTML = `<div class="status-box ok">Pengaturan &amp; konfigurasi Google Drive berhasil disimpan.</div>`;
+      document.getElementById("hasilSetup").innerHTML = `<div class="status-box ok">Pengaturan &amp; folder Google Drive berhasil disimpan.</div>`;
     }
 
     function renderStatusDrive() {
+      const folderId = ekstrakFolderIdDariUrl(state.setup.driveFolderId || state.setup.driveFolderUrl);
+      const folderUrl = state.setup.driveFolderUrl || `https://drive.google.com/drive/folders/${folderId}?usp=drive_link`;
+      const linkBtn = document.getElementById("linkFolderBuktiDrive");
+      if (linkBtn) linkBtn.href = folderUrl;
+
       const el = document.getElementById("statusKoneksiDrive");
       if (!el) return;
       const hasUrl = Boolean((state.setup.driveWebAppUrl || "").trim());
-      const folderId = (state.setup.driveFolderId || "").trim();
       el.innerHTML = hasUrl
-        ? `<div class="status-box info-box">Penyimpanan Google Drive aktif${folderId ? ` (Folder ID: <strong>${escapeHtml(folderId)}</strong>)` : " (Folder utama Drive)"}.</div>`
-        : `<div class="status-box info-box">Isi Web App URL Google Drive di atas lalu klik <strong>Simpan Pengaturan</strong> untuk mengaktifkan unggahan bukti transaksi.</div>`;
+        ? `<div class="status-box ok">Auto-upload ke Google Drive aktif → Folder ID: <strong>${escapeHtml(folderId)}</strong> (<a href="${escapeAttr(folderUrl)}" target="_blank" rel="noopener noreferrer">Buka Folder</a>).</div>`
+        : `<div class="status-box info-box">Folder tujuan terpasang: <strong>${escapeHtml(folderId)}</strong> (<a href="${escapeAttr(folderUrl)}" target="_blank" rel="noopener noreferrer">Buka Folder</a>). Isi Web App URL di atas untuk mengaktifkan auto-upload file bukti.</div>`;
     }
 
     function filterTanggal(itemTgl, dari, sampai) {
@@ -1437,7 +1491,8 @@
       document.getElementById("sMataUang").value = state.setup.mataUang;
       document.getElementById("sUsername").value = state.setup.username;
       document.getElementById("sJabatan").value = state.setup.jabatan;
-      document.getElementById("sDriveFolderId").value = state.setup.driveFolderId || "";
+      document.getElementById("sDriveFolderId").value = state.setup.driveFolderId || DEFAULT_DRIVE_FOLDER_ID;
+      document.getElementById("sDriveFolderUrl").value = state.setup.driveFolderUrl || DEFAULT_DRIVE_FOLDER_URL;
       document.getElementById("sDriveWebAppUrl").value = state.setup.driveWebAppUrl || "";
 
       renderStatusDrive();
