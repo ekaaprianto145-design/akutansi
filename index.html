@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistem Akuntansi — RAI (GLG)</title>
+  <title>Sistem Akuntansi — RAI 2019 (GLG)</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -356,13 +356,13 @@
       <small id="infoUsaha">USERNAME: IKA &lt;IKA&gt;<br>Usaha Jasa Maju • Nov 2026</small>
     </div>
 
-    <button class="menu-btn active" onclick="bukaMenu('jurnal', this)">1. Jurnal</button>
-    <button class="menu-btn" onclick="bukaMenu('tabrek', this)">2. Tabrek</button>
-    <button class="menu-btn" onclick="bukaMenu('posting', this)">3. Posting</button>
-    <button class="menu-btn" onclick="bukaMenu('report', this)">4. Report</button>
-    <button class="menu-btn" onclick="bukaMenu('utility', this)">5. Utility</button>
-    <button class="menu-btn" onclick="bukaMenu('setup', this)">6. Setup</button>
-    <button class="menu-btn quit" onclick="quitApp()">7. Quit</button>
+    <button type="button" class="menu-btn active" onclick="bukaMenu('jurnal', this)">1. Jurnal</button>
+    <button type="button" class="menu-btn" onclick="bukaMenu('tabrek', this)">2. Tabrek</button>
+    <button type="button" class="menu-btn" onclick="bukaMenu('posting', this)">3. Posting</button>
+    <button type="button" class="menu-btn" onclick="bukaMenu('report', this)">4. Report</button>
+    <button type="button" class="menu-btn" onclick="bukaMenu('utility', this)">5. Utility</button>
+    <button type="button" class="menu-btn" onclick="bukaMenu('setup', this)">6. Setup</button>
+    <button type="button" class="menu-btn quit" onclick="quitApp()">7. Quit</button>
   </aside>
 
   <main class="main">
@@ -704,4 +704,969 @@
             <button type="button" class="btn btn-success" onclick="simpanAkunKredit()">Simpan Akun Kredit</button>
           </div>
         </div>
-        <div id="hasilAk
+        <div id="hasilAkunKredit"></div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Kode Rekening</th>
+              <th>Nama Rekening</th>
+              <th>Group Rekening</th>
+              <th class="center">Saldo Normal</th>
+              <th class="num">Saldo</th>
+            </tr>
+          </thead>
+          <tbody id="tabelTabrekAkunKredit"></tbody>
+        </table>
+      </div>
+
+      <div id="sub-tabrek-sal-awal" class="hidden">
+        <div class="subtitle">Atur saldo awal masing-masing rekening.</div>
+        <div class="grid-3">
+          <div>
+            <label>Pilih Rekening</label>
+            <select id="saKode" onchange="isiSaldoAwalInput()"></select>
+          </div>
+          <div>
+            <label>Saldo Awal</label>
+            <input type="number" id="saNilai" step="any" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-success" onclick="simpanSaldoAwal()">Simpan Saldo Awal</button>
+          </div>
+        </div>
+        <div id="hasilSaldoAwal"></div>
+      </div>
+
+      <div id="sub-tabrek-import" class="hidden">
+        <div class="subtitle">Import data rekening dalam format JSON (array objek kode, nama, kelompok, sn, saldo).</div>
+        <input type="file" id="fileImportCoa" accept=".json,application/json" onchange="importCoaJSON(event)" />
+        <div id="hasilImportCoa"></div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Kode Rekening</th>
+            <th>Nama Rekening</th>
+            <th>Group Rekening</th>
+            <th class="center">Saldo Normal</th>
+            <th class="num">Saldo</th>
+          </tr>
+        </thead>
+        <tbody id="tabelTabrek"></tbody>
+      </table>
+    </section>
+
+    <!-- 3. POSTING -->
+    <section id="sec-posting" class="card hidden">
+      <h2>3. Posting</h2>
+      <div class="subtitle">Posting General Ledger (GL), Arus Kas, dan Hitung Semua.</div>
+      <p id="infoPosting">Memeriksa jurnal...</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-success" onclick="prosesPostingGL()">Posting GL</button>
+        <button type="button" class="btn" onclick="cekArusKas()">Arus Kas</button>
+        <button type="button" class="btn btn-secondary" onclick="hitungSemua()">Hit. Semua</button>
+      </div>
+      <div id="hasilPosting"></div>
+    </section>
+
+    <!-- 4. REPORT -->
+    <section id="sec-report" class="card hidden">
+      <h2>4. Report — Neraca Saldo</h2>
+      <div class="subtitle" id="judulReport">Laporan Neraca Saldo</div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-outline" onclick="window.print()">Cetak Laporan</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Kode Rekening</th>
+            <th>Nama Rekening</th>
+            <th class="num">Debet</th>
+            <th class="num">Kredit</th>
+          </tr>
+        </thead>
+        <tbody id="tabelReport"></tbody>
+      </table>
+      <div id="statusBalance" class="status-box"></div>
+    </section>
+
+    <!-- 5. UTILITY -->
+    <section id="sec-utility" class="card hidden">
+      <h2>5. Utility</h2>
+      <div class="subtitle">Pengecekan keseimbangan saldo, backup/restore JSON, dan reset data.</div>
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="cekBalanceUtility()">Cek Selisih Debet &amp; Kredit</button>
+        <button type="button" class="btn btn-secondary" onclick="exportJSON()">Export Backup (.json)</button>
+        <button type="button" class="btn btn-danger" onclick="resetSemuaData()">Reset ke Data Awal</button>
+      </div>
+      <div id="hasilUtility"></div>
+    </section>
+
+    <!-- 6. SETUP -->
+    <section id="sec-setup" class="card hidden">
+      <h2>6. Setup</h2>
+      <div class="subtitle">Pengaturan identitas usaha, periode, username/jabatan, mata uang, dan penyimpanan bukti Google Drive.</div>
+      <div class="grid-3">
+        <div>
+          <label>Nama Usaha</label>
+          <input type="text" id="sNamaUsaha" />
+        </div>
+        <div>
+          <label>Periode</label>
+          <input type="text" id="sPeriode" />
+        </div>
+        <div>
+          <label>Simbol Mata Uang</label>
+          <input type="text" id="sMataUang" />
+        </div>
+        <div>
+          <label>Username</label>
+          <input type="text" id="sUsername" />
+        </div>
+        <div>
+          <label>Jabatan</label>
+          <input type="text" id="sJabatan" />
+        </div>
+        <div>
+          <label>Folder ID Google Drive</label>
+          <input type="text" id="sDriveFolderId" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div>
+          <label>Link Folder Google Drive</label>
+          <input type="url" id="sDriveFolderUrl" />
+        </div>
+        <div>
+          <label>Google Apps Script Web App URL (Auto-Upload Bukti)</label>
+          <input type="url" id="sDriveWebAppUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="simpanSetup()">Simpan Pengaturan</button>
+      </div>
+      <div id="hasilSetup"></div>
+      <div id="statusKoneksiDrive"></div>
+    </section>
+
+    <!-- 7. QUIT -->
+    <section id="sec-quit" class="card hidden">
+      <h2>7. Quit — Keluar dari Sistem</h2>
+      <div class="subtitle">Konfirmasi keluar dari sesi aplikasi (Exit / Batal). Data tersimpan otomatis di browser.</div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-danger" onclick="konfirmasiExit()">Exit</button>
+        <button type="button" class="btn" onclick="bukaMenu('jurnal', document.querySelector('.menu-btn'))">Batal (Kembali ke Menu Utama)</button>
+      </div>
+      <div id="hasilQuit"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "akuntansi_rai_v1";
+    const DEFAULT_DRIVE_FOLDER_ID = "11fJa0JiO_7Vr7OZr_3IFIj9kswX9bmZv";
+    const DEFAULT_DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/11fJa0JiO_7Vr7OZr_3IFIj9kswX9bmZv?usp=drive_link";
+
+    function cloneObj(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    const dataDefault = {
+      setup: {
+        namaUsaha: "Usaha Jasa Maju",
+        periode: "November 2026",
+        mataUang: "Rp",
+        username: "IKA <IKA>",
+        jabatan: "Operator",
+        driveFolderId: DEFAULT_DRIVE_FOLDER_ID,
+        driveFolderUrl: DEFAULT_DRIVE_FOLDER_URL,
+        driveWebAppUrl: ""
+      },
+      coa: [],
+      jurnal: []
+    };
+
+    function muatStateAwal() {
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      } catch (e) {
+        saved = null;
+      }
+
+      if (!saved) return cloneObj(dataDefault);
+
+      if (Array.isArray(saved.coa) && saved.coa.some(a => a && a.kode === "101" && a.nama === "Kas")) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        return cloneObj(dataDefault);
+      }
+
+      return {
+        setup: {
+          ...dataDefault.setup,
+          ...(saved.setup || {}),
+          driveFolderId: (saved.setup && saved.setup.driveFolderId) || DEFAULT_DRIVE_FOLDER_ID,
+          driveFolderUrl: (saved.setup && saved.setup.driveFolderUrl) || DEFAULT_DRIVE_FOLDER_URL
+        },
+        coa: Array.isArray(saved.coa) ? saved.coa : [],
+        jurnal: Array.isArray(saved.jurnal) ? saved.jurnal : []
+      };
+    }
+
+    let state = muatStateAwal();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+
+    let draftBuktiLampiran = {
+      name: "",
+      mimeType: "",
+      base64: "",
+      dataUrl: ""
+    };
+
+    function setElText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function setElHtml(id, html) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    }
+
+    function setElVal(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    }
+
+    function getElVal(id) {
+      const el = document.getElementById(id);
+      return el ? String(el.value || "") : "";
+    }
+
+    function ekstrakFolderIdDariUrl(urlOrId) {
+      const val = String(urlOrId || "").trim();
+      if (!val) return DEFAULT_DRIVE_FOLDER_ID;
+      const match = val.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+      return match ? match[1] : val;
+    }
+
+    function simpanState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      renderSemua();
+    }
+
+    function fmt(angka) {
+      const n = Number(angka || 0);
+      return `${state.setup.mataUang}${n.toLocaleString("id-ID")}`;
+    }
+
+    function bukaMenu(namaMenu, btnEl) {
+      document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
+      const target = document.getElementById(`sec-${namaMenu}`);
+      if (target) target.classList.remove("hidden");
+      document.querySelectorAll(".menu-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      setElText("metaModul", `GLG.EXE — ${String(namaMenu || "").toUpperCase()}`);
+      renderSemua();
+    }
+
+    function bukaSubJurnal(sub, btnEl) {
+      const list = ["entry", "daftar", "akun-kredit", "bukti", "buku-jurnal", "buku-pembantu", "kas-bank"];
+      list.forEach(id => {
+        const el = document.getElementById(`sub-jurnal-${id}`);
+        if (el) el.classList.add("hidden");
+      });
+      const activeSub = document.getElementById(`sub-jurnal-${sub}`);
+      if (activeSub) activeSub.classList.remove("hidden");
+
+      document.querySelectorAll("#subnav-jurnal .sub-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderSemua();
+    }
+
+    function bukaSubTabrek(sub, btnEl) {
+      const list = ["update", "akun-kredit", "sal-awal", "import"];
+      list.forEach(id => {
+        const el = document.getElementById(`sub-tabrek-${id}`);
+        if (el) el.classList.add("hidden");
+      });
+      const activeSub = document.getElementById(`sub-tabrek-${sub}`);
+      if (activeSub) activeSub.classList.remove("hidden");
+
+      document.querySelectorAll("#subnav-tabrek .sub-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderSemua();
+    }
+
+    function quitApp() {
+      bukaMenu("quit", document.querySelector(".menu-btn.quit"));
+    }
+
+    function konfirmasiExit() {
+      setElHtml("hasilQuit", `<div class="status-box info-box">Sesi ditutup. Anda dapat menutup tab browser ini atau klik <strong>Batal</strong> untuk masuk kembali.</div>`);
+    }
+
+    async function handleBuktiFileChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const buktiInput = getElVal("jBukti").trim();
+      const ext = file.name.includes(".") ? "." + file.name.split(".").pop() : "";
+      const suggestedName = buktiInput
+        ? `${buktiInput.replace(/[\\/:*?"<>|]/g, "_")}${ext}`
+        : file.name;
+
+      setElVal("jBuktiNama", suggestedName);
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const resultStr = String(reader.result || "");
+        const base64Part = resultStr.includes(",") ? resultStr.split(",")[1] : "";
+        draftBuktiLampiran = {
+          name: suggestedName,
+          mimeType: file.type || "application/octet-stream",
+          base64: base64Part,
+          dataUrl: resultStr
+        };
+        renderPreviewBuktiLampiran();
+        if ((state.setup.driveWebAppUrl || "").trim()) {
+          await uploadBuktiKeDrive();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderPreviewBuktiLampiran() {
+      const url = getElVal("jBuktiUrl").trim();
+      const nama = getElVal("jBuktiNama").trim() || draftBuktiLampiran.name;
+
+      if (!draftBuktiLampiran.dataUrl && !url) {
+        setElHtml("previewBuktiLampiran", "");
+        return;
+      }
+
+      let thumbHtml = "";
+      if (draftBuktiLampiran.mimeType.startsWith("image/") && draftBuktiLampiran.dataUrl) {
+        thumbHtml = `<img src="${escapeAttr(draftBuktiLampiran.dataUrl)}" alt="Preview Bukti" class="bukti-thumb" />`;
+      }
+
+      const linkHtml = url
+        ? `<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer">Buka Link Bukti Drive</a>`
+        : `<span style="color:var(--muted); font-size:12px;">Belum ada URL Drive</span>`;
+
+      setElHtml("previewBuktiLampiran", `
+        ${thumbHtml}
+        <div style="font-size:12.5px;">
+          <div><strong>Lampiran:</strong> ${escapeHtml(nama || "Bukti Transaksi")}</div>
+          <div style="margin-top:4px;">${linkHtml}</div>
+        </div>
+      `);
+    }
+
+    function bersihkanBuktiForm() {
+      draftBuktiLampiran = { name: "", mimeType: "", base64: "", dataUrl: "" };
+      setElVal("jBuktiFile", "");
+      setElVal("jBuktiUrl", "");
+      setElVal("jBuktiNama", "");
+      setElHtml("statusUploadBukti", "");
+      setElHtml("previewBuktiLampiran", "");
+    }
+
+    async function uploadBuktiKeDrive() {
+      const webAppUrl = (state.setup.driveWebAppUrl || "").trim();
+      const folderId = ekstrakFolderIdDariUrl(state.setup.driveFolderId || state.setup.driveFolderUrl);
+
+      if (!webAppUrl) {
+        setElHtml("statusUploadBukti", `<div class="status-box err">URL Google Apps Script belum diatur. Buka menu <strong>6. Setup</strong> untuk mengisi URL Web App Google Drive.</div>`);
+        return "";
+      }
+
+      if (!draftBuktiLampiran.base64) {
+        return getElVal("jBuktiUrl").trim();
+      }
+
+      const fileName = getElVal("jBuktiNama").trim() || draftBuktiLampiran.name || `bukti_${Date.now()}`;
+      setElHtml("statusUploadBukti", `<div class="status-box info-box">Mengunggah <strong>${escapeHtml(fileName)}</strong> ke folder Google Drive...</div>`);
+
+      try {
+        const res = await fetch(webAppUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            fileName,
+            mimeType: draftBuktiLampiran.mimeType,
+            base64: draftBuktiLampiran.base64,
+            folderId
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.ok || !data.url) {
+          throw new Error(data.error || "Respon upload Google Drive tidak valid.");
+        }
+
+        setElVal("jBuktiUrl", data.url);
+        renderPreviewBuktiLampiran();
+        setElHtml("statusUploadBukti", `<div class="status-box ok">Bukti otomatis tersimpan di Google Drive: <a href="${escapeAttr(data.url)}" target="_blank" rel="noopener noreferrer">Lihat File</a></div>`);
+        return data.url;
+      } catch (err) {
+        setElHtml("statusUploadBukti", `<div class="status-box err">Gagal upload ke Google Drive: ${escapeHtml(err.message)}</div>`);
+        return getElVal("jBuktiUrl").trim();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/"/g, "&quot;");
+    }
+
+    function renderBuktiCell(j) {
+      if (j.buktiUrl) {
+        return `<a href="${escapeAttr(j.buktiUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Lihat Bukti</a>`;
+      }
+      if (j.buktiName) {
+        return `<span style="font-size:12px; color:var(--muted);">${escapeHtml(j.buktiName)}</span>`;
+      }
+      return `<span style="font-size:12px; color:var(--muted);">-</span>`;
+    }
+
+    function renderSelectAkun() {
+      const sorted = [...state.coa].sort((a, b) => String(a.kode).localeCompare(String(b.kode), undefined, { numeric: true }));
+      const opts = sorted.length
+        ? sorted.map(a => `<option value="${escapeAttr(a.kode)}">${escapeHtml(a.kode)} — ${escapeHtml(a.nama)}</option>`).join("")
+        : `<option value="">-- Tabrek kosong (isi akun di menu 2. Tabrek) --</option>`;
+
+      ["jDebitAkun", "jKreditAkun", "bpRekening", "saKode"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = opts;
+        if (prev && sorted.some(a => a.kode === prev)) el.value = prev;
+      });
+
+      const kbEl = document.getElementById("kbRekening");
+      if (kbEl) {
+        const kasOpts = sorted
+          .filter(a => String(a.nama).toLowerCase().includes("kas") || String(a.nama).toLowerCase().includes("bank") || String(a.kode).startsWith("101") || String(a.kode).startsWith("11"))
+          .map(a => `<option value="${escapeAttr(a.kode)}">${escapeHtml(a.kode)} — ${escapeHtml(a.nama)}</option>`)
+          .join("");
+        const prevKb = kbEl.value;
+        kbEl.innerHTML = kasOpts || opts;
+        if (prevKb) kbEl.value = prevKb;
+      }
+    }
+
+    function previewJurnal() {
+      const bukti = getElVal("jBukti").trim() || "(Auto)";
+      const tgl = getElVal("jTanggal");
+      const ket = getElVal("jKet").trim() || "-";
+      const dNom = Number(getElVal("jDebitNom") || 0);
+      const kNom = Number(getElVal("jKreditNom") || 0);
+      const buktiUrl = getElVal("jBuktiUrl").trim();
+      const buktiNama = getElVal("jBuktiNama").trim() || draftBuktiLampiran.name;
+      const infoBukti = buktiUrl ? `Bukti Drive: ${buktiUrl}` : (buktiNama ? `File: ${buktiNama}` : "Tanpa bukti");
+
+      setElHtml("boxPreviewJurnal", `
+        <div class="status-box info-box">
+          Preview: Bukti <strong>${escapeHtml(bukti)}</strong> | Tgl <strong>${escapeHtml(tgl)}</strong> | ${escapeHtml(ket)} | Debet ${fmt(dNom)} / Kredit ${fmt(kNom)} | ${escapeHtml(infoBukti)}
+        </div>`);
+    }
+
+    async function tambahJurnal(e) {
+      e.preventDefault();
+      const buktiInput = getElVal("jBukti").trim();
+      const tanggal = getElVal("jTanggal");
+      const ket = getElVal("jKet").trim();
+      const dKode = getElVal("jDebitAkun");
+      const dNom = Number(getElVal("jDebitNom"));
+      const kKode = getElVal("jKreditAkun");
+      const kNom = Number(getElVal("jKreditNom"));
+
+      if (!dKode || !kKode) {
+        alert("Tabrek masih kosong. Silakan buat akun terlebih dahulu di menu 2. Tabrek.");
+        return;
+      }
+
+      if (dNom !== kNom || dNom <= 0) {
+        alert("Nominal Debet dan Kredit harus sama dan lebih dari 0.");
+        return;
+      }
+
+      let buktiUrl = getElVal("jBuktiUrl").trim();
+      const buktiName = getElVal("jBuktiNama").trim() || draftBuktiLampiran.name || "";
+
+      if (draftBuktiLampiran.base64 && !buktiUrl && (state.setup.driveWebAppUrl || "").trim()) {
+        buktiUrl = await uploadBuktiKeDrive();
+      }
+
+      const dAkun = state.coa.find(x => x.kode === dKode);
+      const kAkun = state.coa.find(x => x.kode === kKode);
+      const noUrut = String(state.jurnal.length + 1).padStart(3, "0");
+      const bukti = buktiInput || `${noUrut}/BJJ/XI/2026`;
+
+      state.jurnal.push({
+        bukti,
+        tanggal,
+        ket,
+        dKode,
+        dNama: dAkun ? dAkun.nama : dKode,
+        dNom,
+        kKode,
+        kNama: kAkun ? kAkun.nama : kKode,
+        kNom,
+        buktiUrl,
+        buktiName,
+        posted: false
+      });
+
+      e.target.reset();
+      bersihkanBuktiForm();
+      const tglInput = document.getElementById("jTanggal");
+      if (tglInput) tglInput.valueAsDate = new Date();
+      setElHtml("boxPreviewJurnal", "");
+      simpanState();
+    }
+
+    function isiFormBukti() {
+      const idx = Number(getElVal("pilihItemBukti"));
+      if (state.jurnal[idx]) {
+        setElVal("inputBuktiBaru", state.jurnal[idx].bukti);
+      }
+    }
+
+    function simpanGantiBukti() {
+      const idx = Number(getElVal("pilihItemBukti"));
+      const baru = getElVal("inputBuktiBaru").trim();
+      if (!state.jurnal[idx] || !baru) {
+        setElHtml("hasilGantiBukti", `<div class="status-box err">Pilih transaksi dan isi nomor bukti baru.</div>`);
+        return;
+      }
+      state.jurnal[idx].bukti = baru;
+      simpanState();
+      setElHtml("hasilGantiBukti", `<div class="status-box ok">Nomor bukti item #${idx + 1} diperbarui menjadi <strong>${escapeHtml(baru)}</strong>.</div>`);
+    }
+
+    function simpanAkun() {
+      const kode = getElVal("tKode").trim();
+      const nama = getElVal("tNama").trim();
+      const kelompok = getElVal("tKelompok").trim() || "Umum";
+      const sn = getElVal("tSN") || "Debit";
+      const saldo = Number(getElVal("tSaldo") || 0);
+
+      if (!kode || !nama) {
+        setElHtml("hasilTabrek", `<div class="status-box err">Kode Rekening dan Nama Rekening wajib diisi.</div>`);
+        return;
+      }
+
+      const idx = state.coa.findIndex(x => x.kode === kode);
+      if (idx >= 0) {
+        state.coa[idx] = { kode, nama, kelompok, sn, saldo };
+        setElHtml("hasilTabrek", `<div class="status-box ok">Rekening <strong>${escapeHtml(kode)} — ${escapeHtml(nama)}</strong> berhasil diperbarui.</div>`);
+      } else {
+        state.coa.push({ kode, nama, kelompok, sn, saldo });
+        setElHtml("hasilTabrek", `<div class="status-box ok">Rekening baru <strong>${escapeHtml(kode)} — ${escapeHtml(nama)}</strong> berhasil ditambahkan.</div>`);
+      }
+      simpanState();
+    }
+
+    function simpanAkunKredit() {
+      const kode = getElVal("akKode").trim();
+      const nama = getElVal("akNama").trim();
+      const kelompok = getElVal("akKelompok").trim() || "Kewajiban / Ekuitas";
+      const saldo = Number(getElVal("akSaldo") || 0);
+
+      if (!kode || !nama) {
+        setElHtml("hasilAkunKredit", `<div class="status-box err">Kode Akun Kredit dan Nama Akun Kredit wajib diisi.</div>`);
+        return;
+      }
+
+      const row = { kode, nama, kelompok, sn: "Kredit", saldo };
+      const idx = state.coa.findIndex(x => x.kode === kode);
+      if (idx >= 0) {
+        state.coa[idx] = row;
+        setElHtml("hasilAkunKredit", `<div class="status-box ok">Akun Kredit <strong>${escapeHtml(kode)} — ${escapeHtml(nama)}</strong> berhasil diperbarui.</div>`);
+      } else {
+        state.coa.push(row);
+        setElHtml("hasilAkunKredit", `<div class="status-box ok">Akun Kredit baru <strong>${escapeHtml(kode)} — ${escapeHtml(nama)}</strong> berhasil ditambahkan.</div>`);
+      }
+
+      setElVal("akKode", "");
+      setElVal("akNama", "");
+      setElVal("akKelompok", "");
+      setElVal("akSaldo", "0");
+      simpanState();
+    }
+
+    function reindexTabrek() {
+      state.coa.sort((a, b) => String(a.kode).localeCompare(String(b.kode), undefined, { numeric: true }));
+      simpanState();
+      setElHtml("hasilTabrek", `<div class="status-box ok">Tabel Rekening berhasil di-reindex berdasarkan kode rekening.</div>`);
+    }
+
+    function isiSaldoAwalInput() {
+      const kode = getElVal("saKode");
+      const ak = state.coa.find(x => x.kode === kode);
+      if (ak) setElVal("saNilai", ak.saldo);
+    }
+
+    function simpanSaldoAwal() {
+      const kode = getElVal("saKode");
+      const nilai = Number(getElVal("saNilai") || 0);
+      const ak = state.coa.find(x => x.kode === kode);
+      if (!ak) return;
+      ak.saldo = nilai;
+      simpanState();
+      setElHtml("hasilSaldoAwal", `<div class="status-box ok">Saldo awal <strong>${escapeHtml(ak.kode)} — ${escapeHtml(ak.nama)}</strong> diset ke <strong>${fmt(nilai)}</strong>.</div>`);
+    }
+
+    function importCoaJSON(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : parsed.coa;
+          if (!Array.isArray(list)) throw new Error("Format JSON tidak sesuai.");
+          list.forEach(item => {
+            if (!item || !item.kode || !item.nama) return;
+            const idx = state.coa.findIndex(x => x.kode === String(item.kode));
+            const row = {
+              kode: String(item.kode),
+              nama: String(item.nama),
+              kelompok: String(item.kelompok || "Umum"),
+              sn: item.sn === "Kredit" ? "Kredit" : "Debit",
+              saldo: Number(item.saldo || 0)
+            };
+            if (idx >= 0) state.coa[idx] = row;
+            else state.coa.push(row);
+          });
+          simpanState();
+          setElHtml("hasilImportCoa", `<div class="status-box ok">Berhasil mengimpor ${list.length} rekening.</div>`);
+        } catch (err) {
+          setElHtml("hasilImportCoa", `<div class="status-box err">Gagal impor: ${escapeHtml(err.message)}</div>`);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function prosesPostingGL() {
+      const belum = state.jurnal.filter(j => !j.posted);
+      if (!belum.length) {
+        setElHtml("hasilPosting", `<div class="status-box ok">Tidak ada jurnal DRAFT yang perlu diposting ke General Ledger.</div>`);
+        return;
+      }
+
+      belum.forEach(j => {
+        const akD = state.coa.find(a => a.kode === j.dKode);
+        const akK = state.coa.find(a => a.kode === j.kKode);
+        if (akD) akD.saldo += (akD.sn === "Debit" ? j.dNom : -j.dNom);
+        if (akK) akK.saldo += (akK.sn === "Kredit" ? j.kNom : -j.kNom);
+        j.posted = true;
+      });
+
+      simpanState();
+      setElHtml("hasilPosting", `<div class="status-box ok">Posting GL selesai: ${belum.length} transaksi jurnal dipindahkan ke saldo rekening.</div>`);
+    }
+
+    function cekArusKas() {
+      const kasMasuk = state.jurnal
+        .filter(j => j.dKode === "101" || String(j.dNama).toLowerCase().includes("kas"))
+        .reduce((s, j) => s + Number(j.dNom), 0);
+      const kasKeluar = state.jurnal
+        .filter(j => j.kKode === "101" || String(j.kNama).toLowerCase().includes("kas"))
+        .reduce((s, j) => s + Number(j.kNom), 0);
+      setElHtml("hasilPosting", `
+        <div class="status-box info-box">
+          Ringkasan Arus Kas (dari Jurnal): Kas Masuk ${fmt(kasMasuk)} | Kas Keluar ${fmt(kasKeluar)} | Selisih Bersih ${fmt(kasMasuk - kasKeluar)}
+        </div>`);
+    }
+
+    function hitungSemua() {
+      prosesPostingGL();
+      cekBalanceUtility();
+    }
+
+    function cekBalanceUtility() {
+      const totD = state.coa.filter(a => a.sn === "Debit").reduce((s, a) => s + Number(a.saldo), 0);
+      const totK = state.coa.filter(a => a.sn === "Kredit").reduce((s, a) => s + Number(a.saldo), 0);
+      const selisih = totD - totK;
+      const html = `
+        <div class="status-box ${selisih === 0 ? "ok" : "err"}">
+          Total Debet: ${fmt(totD)} | Total Kredit: ${fmt(totK)} | Selisih: ${fmt(selisih)}
+        </div>`;
+      setElHtml("hasilUtility", html);
+      return selisih;
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-akuntansi-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetSemuaData() {
+      if (confirm("Kosongkan kembali data dan reset pengaturan ke awal?")) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = cloneObj(dataDefault);
+        simpanState();
+      }
+    }
+
+    function simpanSetup() {
+      const folderUrlInput = getElVal("sDriveFolderUrl").trim() || DEFAULT_DRIVE_FOLDER_URL;
+      const folderIdInput = ekstrakFolderIdDariUrl(getElVal("sDriveFolderId").trim() || folderUrlInput);
+
+      state.setup.namaUsaha = getElVal("sNamaUsaha").trim() || dataDefault.setup.namaUsaha;
+      state.setup.periode = getElVal("sPeriode").trim() || dataDefault.setup.periode;
+      state.setup.mataUang = getElVal("sMataUang").trim() || "Rp";
+      state.setup.username = getElVal("sUsername").trim() || dataDefault.setup.username;
+      state.setup.jabatan = getElVal("sJabatan").trim() || dataDefault.setup.jabatan;
+      state.setup.driveFolderId = folderIdInput;
+      state.setup.driveFolderUrl = folderUrlInput;
+      state.setup.driveWebAppUrl = getElVal("sDriveWebAppUrl").trim();
+      simpanState();
+      setElHtml("hasilSetup", `<div class="status-box ok">Pengaturan &amp; folder Google Drive berhasil disimpan.</div>`);
+    }
+
+    function renderStatusDrive() {
+      const folderId = ekstrakFolderIdDariUrl(state.setup.driveFolderId || state.setup.driveFolderUrl);
+      const folderUrl = state.setup.driveFolderUrl || `https://drive.google.com/drive/folders/${folderId}?usp=drive_link`;
+      const linkBtn = document.getElementById("linkFolderBuktiDrive");
+      if (linkBtn) linkBtn.href = folderUrl;
+
+      const hasUrl = Boolean((state.setup.driveWebAppUrl || "").trim());
+      setElHtml("statusKoneksiDrive", hasUrl
+        ? `<div class="status-box ok">Auto-upload ke Google Drive aktif → Folder ID: <strong>${escapeHtml(folderId)}</strong> (<a href="${escapeAttr(folderUrl)}" target="_blank" rel="noopener noreferrer">Buka Folder</a>).</div>`
+        : `<div class="status-box info-box">Folder tujuan terpasang: <strong>${escapeHtml(folderId)}</strong> (<a href="${escapeAttr(folderUrl)}" target="_blank" rel="noopener noreferrer">Buka Folder</a>). Isi Web App URL di atas untuk mengaktifkan auto-upload file bukti.</div>`
+      );
+    }
+
+    function filterTanggal(itemTgl, dari, sampai) {
+      if (dari && itemTgl < dari) return false;
+      if (sampai && itemTgl > sampai) return false;
+      return true;
+    }
+
+    function renderBukuJurnal() {
+      const dari = getElVal("bjTglDari");
+      const sampai = getElVal("bjTglSampai");
+      const rows = state.jurnal
+        .map((j, i) => ({ ...j, no: i + 1 }))
+        .filter(j => filterTanggal(j.tanggal, dari, sampai));
+
+      setElHtml("tabelBukuJurnal", rows.map(j => `
+        <tr>
+          <td>${j.no}</td>
+          <td>${escapeHtml(j.bukti)}</td>
+          <td>${escapeHtml(j.tanggal)}</td>
+          <td>${escapeHtml(j.ket)}</td>
+          <td>${escapeHtml(j.dKode)} ${escapeHtml(j.dNama)}</td>
+          <td>${escapeHtml(j.kKode)} ${escapeHtml(j.kNama)}</td>
+          <td class="num">${fmt(j.dNom)}</td>
+          <td class="center">${renderBuktiCell(j)}</td>
+          <td class="center"><span class="badge ${j.posted ? "badge-posted" : "badge-draft"}">${j.posted ? "POSTED" : "DRAFT"}</span></td>
+        </tr>
+      `).join("") || "");
+    }
+
+    function renderBukuPembantu() {
+      const dari = getElVal("bpTglDari");
+      const sampai = getElVal("bpTglSampai");
+      const rek = getElVal("bpRekening");
+      const rows = rek ? state.jurnal.filter(j => filterTanggal(j.tanggal, dari, sampai) && (j.dKode === rek || j.kKode === rek)) : [];
+
+      setElHtml("tabelBukuPembantu", rows.map(j => `
+        <tr>
+          <td>${escapeHtml(j.tanggal)}</td>
+          <td>${escapeHtml(j.bukti)}</td>
+          <td>${escapeHtml(j.ket)}</td>
+          <td class="num">${j.dKode === rek ? fmt(j.dNom) : "-"}</td>
+          <td class="num">${j.kKode === rek ? fmt(j.kNom) : "-"}</td>
+        </tr>
+      `).join("") || "");
+    }
+
+    function renderBukuKasBank() {
+      const dari = getElVal("kbTglDari");
+      const sampai = getElVal("kbTglSampai");
+      const rek = getElVal("kbRekening");
+      const rows = rek ? state.jurnal.filter(j => filterTanggal(j.tanggal, dari, sampai) && (j.dKode === rek || j.kKode === rek)) : [];
+
+      setElHtml("tabelBukuKasBank", rows.map(j => `
+        <tr>
+          <td>${escapeHtml(j.tanggal)}</td>
+          <td>${escapeHtml(j.bukti)}</td>
+          <td>${escapeHtml(j.ket)}</td>
+          <td class="num">${j.dKode === rek ? fmt(j.dNom) : "-"}</td>
+          <td class="num">${j.kKode === rek ? fmt(j.kNom) : "-"}</td>
+        </tr>
+      `).join("") || "");
+    }
+
+    function renderSemua() {
+      try {
+        setElHtml("infoUsaha", `USERNAME: ${escapeHtml(state.setup.username)}<br>${escapeHtml(state.setup.namaUsaha)} • ${escapeHtml(state.setup.periode)}`);
+        setElText("metaUser", state.setup.username);
+        setElText("metaJabatan", state.setup.jabatan);
+        setElText("judulReport", `${state.setup.namaUsaha} — Periode ${state.setup.periode}`);
+
+        setElVal("sNamaUsaha", state.setup.namaUsaha);
+        setElVal("sPeriode", state.setup.periode);
+        setElVal("sMataUang", state.setup.mataUang);
+        setElVal("sUsername", state.setup.username);
+        setElVal("sJabatan", state.setup.jabatan);
+        setElVal("sDriveFolderId", state.setup.driveFolderId || DEFAULT_DRIVE_FOLDER_ID);
+        setElVal("sDriveFolderUrl", state.setup.driveFolderUrl || DEFAULT_DRIVE_FOLDER_URL);
+        setElVal("sDriveWebAppUrl", state.setup.driveWebAppUrl || "");
+
+        renderStatusDrive();
+        renderSelectAkun();
+
+        setElHtml("tabelJurnal", state.jurnal.map((j, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escapeHtml(j.bukti)}</td>
+            <td>${escapeHtml(j.tanggal)}</td>
+            <td>${escapeHtml(j.ket)}</td>
+            <td>${escapeHtml(j.dKode)} ${escapeHtml(j.dNama)}</td>
+            <td>${escapeHtml(j.kKode)} ${escapeHtml(j.kNama)}</td>
+            <td class="num">${fmt(j.dNom)}</td>
+            <td class="center">${renderBuktiCell(j)}</td>
+            <td class="center"><span class="badge ${j.posted ? "badge-posted" : "badge-draft"}">${j.posted ? "POSTED" : "DRAFT"}</span></td>
+          </tr>
+        `).join("") || "");
+
+        const selBukti = document.getElementById("pilihItemBukti");
+        if (selBukti) {
+          selBukti.innerHTML = state.jurnal.length
+            ? state.jurnal.map((j, i) => `<option value="${i}">ITM ${i + 1} — ${escapeHtml(j.bukti)} (${escapeHtml(j.ket)})</option>`).join("")
+            : `<option value="">Belum ada jurnal</option>`;
+          if (state.jurnal.length && !getElVal("inputBuktiBaru")) {
+            setElVal("inputBuktiBaru", state.jurnal[0].bukti);
+          }
+        }
+
+        const sortedCoa = [...state.coa].sort((a, b) => String(a.kode).localeCompare(String(b.kode), undefined, { numeric: true }));
+        const coaRows = sortedCoa.map(a => `
+          <tr>
+            <td>${escapeHtml(a.kode)}</td>
+            <td>${escapeHtml(a.nama)}</td>
+            <td>${escapeHtml(a.kelompok)}</td>
+            <td class="center">${escapeHtml(a.sn)}</td>
+            <td class="num">${fmt(a.saldo)}</td>
+          </tr>
+        `).join("");
+
+        setElHtml("tabelTabrek", coaRows);
+        setElHtml("tabelDaftarSaldo", coaRows);
+
+        const akunKreditList = sortedCoa.filter(a => a.sn === "Kredit");
+        const totalAkunKredit = akunKreditList.reduce((sum, a) => sum + Number(a.saldo || 0), 0);
+        const kreditRowsHtml = akunKreditList.length
+          ? akunKreditList.map(a => `
+              <tr>
+                <td>${escapeHtml(a.kode)}</td>
+                <td>${escapeHtml(a.nama)}</td>
+                <td>${escapeHtml(a.kelompok)}</td>
+                <td class="center">${escapeHtml(a.sn)}</td>
+                <td class="num">${fmt(a.saldo)}</td>
+              </tr>
+            `).join("") + `
+              <tr>
+                <td colspan="4"><strong>TOTAL SALDO AKUN KREDIT</strong></td>
+                <td class="num"><strong>${fmt(totalAkunKredit)}</strong></td>
+              </tr>`
+          : "";
+
+        setElHtml("tabelJurnalAkunKredit", kreditRowsHtml);
+        setElHtml("tabelTabrekAkunKredit", kreditRowsHtml);
+
+        if (!getElVal("saNilai") && sortedCoa[0]) {
+          setElVal("saNilai", sortedCoa[0].saldo);
+        }
+
+        const jmlDraft = state.jurnal.filter(j => !j.posted).length;
+        setElText("infoPosting", `Jumlah jurnal berstatus DRAFT siap diposting: ${jmlDraft} transaksi.`);
+
+        let totD = 0, totK = 0;
+        const rowsReport = sortedCoa.map(a => {
+          const dVal = a.sn === "Debit" ? Number(a.saldo) : 0;
+          const kVal = a.sn === "Kredit" ? Number(a.saldo) : 0;
+          totD += dVal;
+          totK += kVal;
+          return `
+            <tr>
+              <td>${escapeHtml(a.kode)}</td>
+              <td>${escapeHtml(a.nama)}</td>
+              <td class="num">${dVal ? fmt(dVal) : ""}</td>
+              <td class="num">${kVal ? fmt(kVal) : ""}</td>
+            </tr>`;
+        }).join("");
+
+        setElHtml("tabelReport", rowsReport + `
+          <tr>
+            <td colspan="2"><strong>TOTAL</strong></td>
+            <td class="num"><strong>${fmt(totD)}</strong></td>
+            <td class="num"><strong>${fmt(totK)}</strong></td>
+          </tr>`);
+
+        const sel = totD - totK;
+        const stBox = document.getElementById("statusBalance");
+        if (stBox) {
+          stBox.className = `status-box ${sel === 0 ? "ok" : "err"}`;
+          stBox.textContent = sel === 0
+            ? `BALANCE (Seimbang: ${fmt(totD)})`
+            : `TIDAK BALANCE (Selisih: ${fmt(sel)})`;
+        }
+
+        renderBukuJurnal();
+        renderBukuPembantu();
+        renderBukuKasBank();
+        renderPreviewBuktiLampiran();
+      } catch (err) {
+        console.error("Render error:", err);
+      }
+    }
+
+    const urlEl = document.getElementById("jBuktiUrl");
+    const namaEl = document.getElementById("jBuktiNama");
+    if (urlEl) urlEl.addEventListener("input", renderPreviewBuktiLampiran);
+    if (namaEl) namaEl.addEventListener("input", renderPreviewBuktiLampiran);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "F2") {
+        e.preventDefault();
+        const buktiInput = document.getElementById("inputBuktiBaru");
+        const buktiSec = document.getElementById("sub-jurnal-bukti");
+        if (buktiSec && !buktiSec.classList.contains("hidden") && buktiInput) {
+          buktiInput.focus();
+        } else {
+          bukaMenu("tabrek", document.querySelectorAll(".menu-btn")[1]);
+        }
+      } else if (e.key === "F3") {
+        e.preventDefault();
+        bukaMenu("jurnal", document.querySelectorAll(".menu-btn")[0]);
+      }
+    });
+
+    const tglAwal = document.getElementById("jTanggal");
+    if (tglAwal) tglAwal.valueAsDate = new Date();
+    renderSemua();
+  </script>
+</body>
+</html>
