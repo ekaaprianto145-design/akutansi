@@ -333,17 +333,6 @@
       color: var(--muted);
     }
 
-    .script-box {
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      overflow-x: auto;
-      margin-top: 10px;
-      line-height: 1.45;
-    }
-
     .hidden { display: none; }
   </style>
 </head>
@@ -840,31 +829,7 @@
         <button type="button" class="btn" onclick="simpanSetup()">Simpan Pengaturan</button>
       </div>
       <div id="hasilSetup"></div>
-
-      <div class="bukti-panel" style="margin-top:18px;">
-        <strong style="color:var(--primary);">Contoh Kode Google Apps Script (Deploy sebagai Web App → Execute as: Me → Who has access: Anyone):</strong>
-        <pre class="script-box">function doPost(e) {
-  try {
-    const data = JSON.parse(e.postData.contents);
-    const blob = Utilities.newBlob(
-      Utilities.base64Decode(data.base64),
-      data.mimeType || "application/octet-stream",
-      data.fileName || ("bukti_" + Date.now())
-    );
-    const file = data.folderId
-      ? DriveApp.getFolderById(data.folderId).createFile(blob)
-      : DriveApp.createFile(blob);
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, url: file.getUrl(), id: file.getId(), name: file.getName() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}</pre>
-      </div>
+      <div id="statusKoneksiDrive"></div>
     </section>
 
     <!-- 7. QUIT -->
@@ -1388,6 +1353,16 @@
       document.getElementById("hasilSetup").innerHTML = `<div class="status-box ok">Pengaturan &amp; konfigurasi Google Drive berhasil disimpan.</div>`;
     }
 
+    function renderStatusDrive() {
+      const el = document.getElementById("statusKoneksiDrive");
+      if (!el) return;
+      const hasUrl = Boolean((state.setup.driveWebAppUrl || "").trim());
+      const folderId = (state.setup.driveFolderId || "").trim();
+      el.innerHTML = hasUrl
+        ? `<div class="status-box info-box">Penyimpanan Google Drive aktif${folderId ? ` (Folder ID: <strong>${escapeHtml(folderId)}</strong>)` : " (Folder utama Drive)"}.</div>`
+        : `<div class="status-box info-box">Isi Web App URL Google Drive di atas lalu klik <strong>Simpan Pengaturan</strong> untuk mengaktifkan unggahan bukti transaksi.</div>`;
+    }
+
     function filterTanggal(itemTgl, dari, sampai) {
       if (dari && itemTgl < dari) return false;
       if (sampai && itemTgl > sampai) return false;
@@ -1465,6 +1440,7 @@
       document.getElementById("sDriveFolderId").value = state.setup.driveFolderId || "";
       document.getElementById("sDriveWebAppUrl").value = state.setup.driveWebAppUrl || "";
 
+      renderStatusDrive();
       renderSelectAkun();
 
       // Render Jurnal
