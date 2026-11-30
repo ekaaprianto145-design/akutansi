@@ -885,15 +885,30 @@
       jurnal: []
     };
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(dataDefault);
-    state.setup = {
-      ...dataDefault.setup,
-      ...(state.setup || {}),
-      driveFolderId: (state.setup && state.setup.driveFolderId) || DEFAULT_DRIVE_FOLDER_ID,
-      driveFolderUrl: (state.setup && state.setup.driveFolderUrl) || DEFAULT_DRIVE_FOLDER_URL
-    };
-    if (!Array.isArray(state.coa)) state.coa = [];
-    if (!Array.isArray(state.jurnal)) state.jurnal = [];
+    function muatStateAwal() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (!saved) return structuredClone(dataDefault);
+      const hasLegacyDefaultCoa = Array.isArray(saved.coa) &&
+        saved.coa.length === 15 &&
+        saved.coa.some(a => a.kode === "101" && a.nama === "Kas" && Number(a.saldo) === 32200000);
+      const hasNoJurnal = !Array.isArray(saved.jurnal) || saved.jurnal.length === 0;
+      if (hasLegacyDefaultCoa && hasNoJurnal) {
+        return structuredClone(dataDefault);
+      }
+      return {
+        setup: {
+          ...dataDefault.setup,
+          ...(saved.setup || {}),
+          driveFolderId: (saved.setup && saved.setup.driveFolderId) || DEFAULT_DRIVE_FOLDER_ID,
+          driveFolderUrl: (saved.setup && saved.setup.driveFolderUrl) || DEFAULT_DRIVE_FOLDER_URL
+        },
+        coa: Array.isArray(saved.coa) ? saved.coa : [],
+        jurnal: Array.isArray(saved.jurnal) ? saved.jurnal : []
+      };
+    }
+
+    let state = muatStateAwal();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
     let draftBuktiLampiran = {
       name: "",
@@ -1442,7 +1457,7 @@
           <td class="center">${renderBuktiCell(j)}</td>
           <td class="center"><span class="badge ${j.posted ? "badge-posted" : "badge-draft"}">${j.posted ? "POSTED" : "DRAFT"}</span></td>
         </tr>
-      `).join("") || `<tr><td colspan="9" class="center">Tidak ada data jurnal pada rentang tanggal ini.</td></tr>`;
+      `).join("") || "";
     }
 
     function renderBukuPembantu() {
@@ -1459,7 +1474,7 @@
           <td class="num">${j.dKode === rek ? fmt(j.dNom) : "-"}</td>
           <td class="num">${j.kKode === rek ? fmt(j.kNom) : "-"}</td>
         </tr>
-      `).join("") || `<tr><td colspan="5" class="center">Belum ada mutasi pada rekening ini.</td></tr>`;
+      `).join("") || "";
     }
 
     function renderBukuKasBank() {
@@ -1476,7 +1491,7 @@
           <td class="num">${j.dKode === rek ? fmt(j.dNom) : "-"}</td>
           <td class="num">${j.kKode === rek ? fmt(j.kNom) : "-"}</td>
         </tr>
-      `).join("") || `<tr><td colspan="5" class="center">Belum ada mutasi kas/bank pada filter ini.</td></tr>`;
+      `).join("") || "";
     }
 
     function renderSemua() {
@@ -1511,7 +1526,7 @@
           <td class="center">${renderBuktiCell(j)}</td>
           <td class="center"><span class="badge ${j.posted ? "badge-posted" : "badge-draft"}">${j.posted ? "POSTED" : "DRAFT"}</span></td>
         </tr>
-      `).join("") || `<tr><td colspan="9" class="center">Belum ada transaksi jurnal.</td></tr>`;
+      `).join("") || "";
 
       // Pilihan Ganti No. Bukti
       const selBukti = document.getElementById("pilihItemBukti");
@@ -1532,7 +1547,7 @@
           <td class="center">${escapeHtml(a.sn)}</td>
           <td class="num">${fmt(a.saldo)}</td>
         </tr>
-      `).join("") || `<tr><td colspan="5" class="center">Tabrek masih kosong. Silakan tambah rekening baru.</td></tr>`;
+      `).join("");
 
       document.getElementById("tabelTabrek").innerHTML = coaRows;
       document.getElementById("tabelDaftarSaldo").innerHTML = coaRows;
@@ -1554,7 +1569,7 @@
               <td colspan="4"><strong>TOTAL SALDO AKUN KREDIT</strong></td>
               <td class="num"><strong>${fmt(totalAkunKredit)}</strong></td>
             </tr>`
-        : `<tr><td colspan="5" class="center">Belum ada akun bersaldo normal Kredit.</td></tr>`;
+        : "";
 
       document.getElementById("tabelJurnalAkunKredit").innerHTML = kreditRowsHtml;
       document.getElementById("tabelTabrekAkunKredit").innerHTML = kreditRowsHtml;
