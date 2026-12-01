@@ -353,7 +353,7 @@
         <span>MENU UTAMA</span>
         <span class="brand-tag">RAI 2019</span>
       </div>
-      <small id="infoUsaha">USERNAME: IKA &lt;IKA&gt;<br>Usaha Jasa Maju • Nov 2026</small>
+      <small id="infoUsaha">USERNAME: IKA &lt;IKA&gt;<br>Usaha Jasa Maju • November 2026</small>
     </div>
 
     <button type="button" class="menu-btn active" onclick="bukaMenu('jurnal', this)">1. Jurnal</button>
@@ -635,10 +635,10 @@
     <!-- 2. TABREK -->
     <section id="sec-tabrek" class="card hidden">
       <h2>2. Tabrek (Tabel Rekening)</h2>
-      <div class="subtitle">Update Tabel Rekening, Daftar Akun Kredit, Reindex, Print, Saldo Awal, dan Import rekening.</div>
+      <div class="subtitle">Tambah / Update Tabel Rekening, Hapus akun yang tidak diperlukan, Daftar Akun Kredit, Saldo Awal, dan Import rekening.</div>
 
       <div class="subnav" id="subnav-tabrek">
-        <button type="button" class="sub-btn active" onclick="bukaSubTabrek('update', this)">Update</button>
+        <button type="button" class="sub-btn active" onclick="bukaSubTabrek('update', this)">Update / Tambah</button>
         <button type="button" class="sub-btn" onclick="bukaSubTabrek('akun-kredit', this)">Daftar Akun Kredit</button>
         <button type="button" class="sub-btn" onclick="bukaSubTabrek('sal-awal', this)">Sal. Awal</button>
         <button type="button" class="sub-btn" onclick="bukaSubTabrek('import', this)">Import</button>
@@ -647,16 +647,16 @@
       <div id="sub-tabrek-update">
         <div class="grid-3" style="margin-bottom: 12px;">
           <div>
-            <label>Kode Rekening</label>
-            <input type="text" id="tKode" placeholder="Misal: 201 atau 301" />
+            <label>Kode Rekening (REK)</label>
+            <input type="text" id="tKode" placeholder="Misal: 111.03 atau 510.27" />
           </div>
           <div>
             <label>Nama Rekening</label>
-            <input type="text" id="tNama" placeholder="Misal: Utang Usaha / Modal" />
+            <input type="text" id="tNama" placeholder="Misal: KAS KECIL / BIAYA FOTOCOPY" />
           </div>
           <div>
-            <label>Group Rekening</label>
-            <input type="text" id="tKelompok" placeholder="Kewajiban / Ekuitas / Pendapatan / Aset / Beban" />
+            <label>Group Rekening (GREK)</label>
+            <input type="text" id="tKelompok" placeholder="KAS / BANK / PIHKR / BYUM / PENDT / HTGLN / MODAL / LARU" />
           </div>
           <div>
             <label>Saldo Normal</label>
@@ -686,15 +686,15 @@
         <div class="grid-3" style="margin-bottom: 12px;">
           <div>
             <label>Kode Akun Kredit</label>
-            <input type="text" id="akKode" placeholder="Misal: 201" />
+            <input type="text" id="akKode" placeholder="Misal: 210.04" />
           </div>
           <div>
             <label>Nama Akun Kredit</label>
-            <input type="text" id="akNama" placeholder="Misal: Utang Dagang" />
+            <input type="text" id="akNama" placeholder="Misal: HUTANG PAJAK" />
           </div>
           <div>
-            <label>Group Rekening</label>
-            <input type="text" id="akKelompok" placeholder="Kewajiban / Ekuitas / Pendapatan" />
+            <label>Group Rekening (GREK)</label>
+            <input type="text" id="akKelompok" placeholder="HTGLN / MODAL / LARU / PENDT" />
           </div>
           <div>
             <label>Saldo Awal Kredit</label>
@@ -752,6 +752,7 @@
             <th>Group Rekening</th>
             <th class="center">Saldo Normal</th>
             <th class="num">Saldo</th>
+            <th class="center">Aksi</th>
           </tr>
         </thead>
         <tbody id="tabelTabrek"></tbody>
@@ -866,13 +867,139 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "akuntansi_rai_v1";
+    const STORAGE_KEY = "akuntansi_rai_v2";
+    const LEGACY_KEYS = ["akuntansi_rai_v1"];
     const DEFAULT_DRIVE_FOLDER_ID = "11fJa0JiO_7Vr7OZr_3IFIj9kswX9bmZv";
     const DEFAULT_DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/11fJa0JiO_7Vr7OZr_3IFIj9kswX9bmZv?usp=drive_link";
 
     function cloneObj(obj) {
       return JSON.parse(JSON.stringify(obj));
     }
+
+    const daftarTabrekFoto = [
+      // Kas & Bank
+      { kode: "11.109", nama: "Pinjaman Ronald", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "111", nama: "K A S", kelompok: "KAS", sn: "Debit", saldo: 0 },
+      { kode: "111.01", nama: "KAS JKT", kelompok: "KAS", sn: "Debit", saldo: 0 },
+      { kode: "111.02", nama: "KAS TBK", kelompok: "KAS", sn: "Debit", saldo: 0 },
+      { kode: "112", nama: "B A N K", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.01", nama: "bank jasa", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.02", nama: "BANK BNI BLK", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.03", nama: "BANK BNI PST", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.04", nama: "TBNG Bank BCA TBK", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.05", nama: "DEPOSITO", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.06", nama: "BANK JASA", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.07", nama: "BANK MANDIRI 8199", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.08", nama: "DEPOSITO BANK SAQU", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "113", nama: "PIHUTANG ROYALTY", kelompok: "PIUD", sn: "Debit", saldo: 0 },
+      { kode: "113.01", nama: "PIHUTANG ROYALTY", kelompok: "PIUD", sn: "Debit", saldo: 0 },
+      { kode: "113.02", nama: "PPN", kelompok: "PIUP", sn: "Debit", saldo: 0 },
+
+      // Piutang Lain-Lain & Karyawan
+      { kode: "114", nama: "PIHUTANG LAIN-LAIN", kelompok: "PIUL", sn: "Debit", saldo: 0 },
+      { kode: "114.01", nama: "PIHUTANG LAIN2", kelompok: "PIUL", sn: "Debit", saldo: 0 },
+      { kode: "114.02", nama: "PIHUTANG MGU", kelompok: "PIUL", sn: "Debit", saldo: 0 },
+      { kode: "114.03", nama: "PIUTANG KARYAWAN", kelompok: "PIUL", sn: "Debit", saldo: 0 },
+      { kode: "114.09", nama: "Piutang Trimegah", kelompok: "PIUL", sn: "Debit", saldo: 0 },
+      { kode: "115", nama: "PIHUTANG KARYAWAN", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.01", nama: "Piht Karyawan wawa", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.02", nama: "Piht titipan pph deposit", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.03", nama: "Pihutang Andries", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.04", nama: "Pihutang Pak Budi", kelompok: "PTHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.05", nama: "Pihutang jonaidi", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.06", nama: "pihutang hk", kelompok: "PIUD", sn: "Debit", saldo: 0 },
+      { kode: "115.07", nama: "pihutang PT ASP", kelompok: "PIUD", sn: "Debit", saldo: 0 },
+      { kode: "115.08", nama: "Pihutang pak kely", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.09", nama: "Pinjaman Komar", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.10", nama: "Pihutang ronal", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.11", nama: "pihutang sarah", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+
+      // Pembayaran Dimuka & Aktiva Tetap
+      { kode: "116", nama: "PEMBAYARAN DIMUKA", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
+      { kode: "116.01", nama: "PASAL 23", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
+      { kode: "116.012", nama: "Pph.23 tahun 2009", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
+      { kode: "116.013", nama: "Pph.23 tahun 2010", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
+      { kode: "116.02", nama: "UANG MUKA TANAH", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
+      { kode: "116.03", nama: "UM. ASURANSI", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
+      { kode: "116.04", nama: "PPh psl 25", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
+      { kode: "118", nama: "AKTIVA TETAP", kelompok: "AKT", sn: "Debit", saldo: 0 },
+      { kode: "118.01", nama: "TANAH", kelompok: "AKT", sn: "Debit", saldo: 0 },
+      { kode: "118.02", nama: "KENDARAAN", kelompok: "AKT", sn: "Debit", saldo: 0 },
+      { kode: "118.03", nama: "INVENTARIS KANTOR", kelompok: "AKT", sn: "Debit", saldo: 0 },
+      { kode: "118.04", nama: "BIAYA PRA OPERASIONAL", kelompok: "AKT", sn: "Debit", saldo: 0 },
+      { kode: "118.51", nama: "AK.PENY KENDARAAN", kelompok: "AKUM", sn: "Kredit", saldo: 0 },
+      { kode: "118.52", nama: "AK.PENY.INV KTR", kelompok: "AKUM", sn: "Kredit", saldo: 0 },
+      { kode: "118.53", nama: "AK.PENY BY PRA OPERASIONAL", kelompok: "AKUM", sn: "Kredit", saldo: 0 },
+
+      // Hutang, Modal & Laba Ditahan
+      { kode: "199.10", nama: "Uang jaminan", kelompok: "HUTD", sn: "Kredit", saldo: 0 },
+      { kode: "210", nama: "HUTANG DAGANG", kelompok: "HUTD", sn: "Kredit", saldo: 0 },
+      { kode: "210.01", nama: "HUTANG MGU", kelompok: "HUTD", sn: "Kredit", saldo: 0 },
+      { kode: "210.02", nama: "Hutang mobil", kelompok: "HUTD", sn: "Kredit", saldo: 0 },
+      { kode: "210.03", nama: "HUTANG PEMEGANG SHM", kelompok: "HUTD", sn: "Kredit", saldo: 0 },
+      { kode: "220", nama: "HUTANG LAIN-LAIN", kelompok: "HTGLN", sn: "Kredit", saldo: 0 },
+      { kode: "220.01", nama: "HUTANG LAIN-LAIN", kelompok: "HTGLN", sn: "Kredit", saldo: 0 },
+      { kode: "220.02", nama: "hutang bank jasa", kelompok: "HTGLN", sn: "Kredit", saldo: 0 },
+      { kode: "220.03", nama: "TITIPAN PPH DEPOSIT", kelompok: "HTGLN", sn: "Kredit", saldo: 0 },
+      { kode: "230.01", nama: "Hutang pph psl 21", kelompok: "HTGLN", sn: "Kredit", saldo: 0 },
+      { kode: "230.02", nama: "HutangPPH 25", kelompok: "HTGLN", sn: "Kredit", saldo: 0 },
+      { kode: "250.00", nama: "Biaya yg harus dibyr", kelompok: "HTGLN", sn: "Kredit", saldo: 0 },
+      { kode: "300", nama: "MODAL DISETOR", kelompok: "MODAL", sn: "Kredit", saldo: 0 },
+      { kode: "300.01", nama: "MODAL DISETOR", kelompok: "MODAL", sn: "Kredit", saldo: 0 },
+      { kode: "300.02", nama: "MDL SELISIH KURS", kelompok: "MODAL", sn: "Kredit", saldo: 0 },
+      { kode: "330", nama: "LABA DITAHAN", kelompok: "LARU", sn: "Kredit", saldo: 0 },
+      { kode: "330.01", nama: "LABA DITAHAN", kelompok: "LARU", sn: "Kredit", saldo: 0 },
+      { kode: "330.02", nama: "pembagian deviden", kelompok: "330", sn: "Debit", saldo: 0 },
+      { kode: "330.04", nama: "PAJAK TAHUN 2010", kelompok: "LARU", sn: "Debit", saldo: 0 },
+
+      // Pendapatan & Biaya Umum
+      { kode: "410", nama: "PENDAPATAN", kelompok: "PENDT", sn: "Kredit", saldo: 0 },
+      { kode: "410.01", nama: "PENDAPATAN ROYALTY(PB DR TBK )", kelompok: "PENDT", sn: "Kredit", saldo: 0 },
+      { kode: "510", nama: "BIAYA UMUM", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.01", nama: "GAJI", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.01A", nama: "jamsostek", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.01B", nama: "pendidikan sekolah", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.01C", nama: "Kesehatan", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.02", nama: "uangmakan", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.03", nama: "Transport/bbm", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.03A", nama: "perjln dinas", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.04", nama: "ATK & FOTOCOPY", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.05", nama: "ENTERTAIMENT & REP", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.06", nama: "POS & MATERAI", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.07", nama: "PERIZINAN", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.08", nama: "KONSULTAN", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.09", nama: "HUKUM", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.10", nama: "SUMBANGAN", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.11", nama: "BIAYA ADM BANK", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.12", nama: "PBB", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.13", nama: "BIAYA PRA OPERASIONAL", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.14", nama: "PENY KENDARAAN", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.15", nama: "PENY INV KANTOR", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.16", nama: "FISKAL", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.17", nama: "TELEPON dan listrik , air", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.18", nama: "SEWA GEDUNG", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.19", nama: "ASURANSI", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.20", nama: "PEMELIHARAAN AKTIVA", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.21", nama: "IURAN APGRI", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.22", nama: "BIAYA LAIN-LAIN", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.23", nama: "Pajak pph psl 25", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.24", nama: "Biaya profesional", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.25", nama: "Pajak psl 21", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.26", nama: "Pajak psl 23", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+
+      // Biaya Lain, Pendapatan Lain & Laba Rugi
+      { kode: "520", nama: "BIAYA LAIN-LAIN", kelompok: "BYLN", sn: "Debit", saldo: 0 },
+      { kode: "520.01", nama: "BIAYA SELISIH KURS", kelompok: "BYLN", sn: "Debit", saldo: 0 },
+      { kode: "610", nama: "PENDAPATAN LAIN-LAIN", kelompok: "PDTLN", sn: "Kredit", saldo: 0 },
+      { kode: "610.01", nama: "JASA GIRO", kelompok: "PDTLN", sn: "Kredit", saldo: 0 },
+      { kode: "610.02", nama: "BUNGA", kelompok: "PDTLN", sn: "Kredit", saldo: 0 },
+      { kode: "610.03", nama: "SELISIH KURS", kelompok: "PDTLN", sn: "Kredit", saldo: 0 },
+      { kode: "610.04", nama: "PENDT LAIN-LAIN", kelompok: "PDTLN", sn: "Kredit", saldo: 0 },
+      { kode: "610.05", nama: "Pajak & Denda Pajak", kelompok: "PDTLN", sn: "Kredit", saldo: 0 },
+      { kode: "900", nama: "LABA (RUGI)", kelompok: "LARU", sn: "Kredit", saldo: 0 },
+      { kode: "900.01", nama: "LABA (RUGI)", kelompok: "LARU", sn: "Kredit", saldo: 0 },
+      { kode: "002.05", nama: "", kelompok: "BBANA", sn: "Debit", saldo: 0 }
+    ];
 
     const dataDefault = {
       setup: {
@@ -885,11 +1012,15 @@
         driveFolderUrl: DEFAULT_DRIVE_FOLDER_URL,
         driveWebAppUrl: ""
       },
-      coa: [],
+      coa: cloneObj(daftarTabrekFoto),
       jurnal: []
     };
 
     function muatStateAwal() {
+      LEGACY_KEYS.forEach(k => {
+        try { localStorage.removeItem(k); } catch (e) {}
+      });
+
       let saved = null;
       try {
         saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -899,11 +1030,6 @@
 
       if (!saved) return cloneObj(dataDefault);
 
-      if (Array.isArray(saved.coa) && saved.coa.some(a => a && a.kode === "101" && a.nama === "Kas")) {
-        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-        return cloneObj(dataDefault);
-      }
-
       return {
         setup: {
           ...dataDefault.setup,
@@ -911,7 +1037,7 @@
           driveFolderId: (saved.setup && saved.setup.driveFolderId) || DEFAULT_DRIVE_FOLDER_ID,
           driveFolderUrl: (saved.setup && saved.setup.driveFolderUrl) || DEFAULT_DRIVE_FOLDER_URL
         },
-        coa: Array.isArray(saved.coa) ? saved.coa : [],
+        coa: Array.isArray(saved.coa) ? saved.coa : cloneObj(daftarTabrekFoto),
         jurnal: Array.isArray(saved.jurnal) ? saved.jurnal : []
       };
     }
@@ -1143,7 +1269,7 @@
     function renderSelectAkun() {
       const sorted = [...state.coa].sort((a, b) => String(a.kode).localeCompare(String(b.kode), undefined, { numeric: true }));
       const opts = sorted.length
-        ? sorted.map(a => `<option value="${escapeAttr(a.kode)}">${escapeHtml(a.kode)} — ${escapeHtml(a.nama)}</option>`).join("")
+        ? sorted.map(a => `<option value="${escapeAttr(a.kode)}">${escapeHtml(a.kode)} — ${escapeHtml(a.nama || "(Tanpa Nama)")}</option>`).join("")
         : `<option value="">-- Tabrek kosong (isi akun di menu 2. Tabrek) --</option>`;
 
       ["jDebitAkun", "jKreditAkun", "bpRekening", "saKode"].forEach(id => {
@@ -1157,7 +1283,14 @@
       const kbEl = document.getElementById("kbRekening");
       if (kbEl) {
         const kasOpts = sorted
-          .filter(a => String(a.nama).toLowerCase().includes("kas") || String(a.nama).toLowerCase().includes("bank") || String(a.kode).startsWith("101") || String(a.kode).startsWith("11"))
+          .filter(a =>
+            String(a.nama).toLowerCase().includes("kas") ||
+            String(a.nama).toLowerCase().includes("bank") ||
+            String(a.kelompok).toUpperCase() === "KAS" ||
+            String(a.kelompok).toUpperCase() === "BANK" ||
+            String(a.kode).startsWith("111") ||
+            String(a.kode).startsWith("112")
+          )
           .map(a => `<option value="${escapeAttr(a.kode)}">${escapeHtml(a.kode)} — ${escapeHtml(a.nama)}</option>`)
           .join("");
         const prevKb = kbEl.value;
@@ -1276,7 +1409,23 @@
         state.coa.push({ kode, nama, kelompok, sn, saldo });
         setElHtml("hasilTabrek", `<div class="status-box ok">Rekening baru <strong>${escapeHtml(kode)} — ${escapeHtml(nama)}</strong> berhasil ditambahkan.</div>`);
       }
+      setElVal("tKode", "");
+      setElVal("tNama", "");
+      setElVal("tKelompok", "");
+      setElVal("tSaldo", "0");
       simpanState();
+    }
+
+    function hapusAkun(kode) {
+      const target = state.coa.find(x => x.kode === kode);
+      if (!target) return;
+
+      const labelAkun = `${target.kode}${target.nama ? ` — ${target.nama}` : ""}`;
+      if (!confirm(`Hapus rekening "${labelAkun}" dari Tabrek?`)) return;
+
+      state.coa = state.coa.filter(x => x.kode !== kode);
+      simpanState();
+      setElHtml("hasilTabrek", `<div class="status-box info-box">Rekening <strong>${escapeHtml(labelAkun)}</strong> telah dihapus dari Tabrek.</div>`);
     }
 
     function simpanAkunKredit() {
@@ -1381,10 +1530,10 @@
 
     function cekArusKas() {
       const kasMasuk = state.jurnal
-        .filter(j => j.dKode === "101" || String(j.dNama).toLowerCase().includes("kas"))
+        .filter(j => j.dKode === "111" || String(j.dNama).toLowerCase().includes("kas"))
         .reduce((s, j) => s + Number(j.dNom), 0);
       const kasKeluar = state.jurnal
-        .filter(j => j.kKode === "101" || String(j.kNama).toLowerCase().includes("kas"))
+        .filter(j => j.kKode === "111" || String(j.kNama).toLowerCase().includes("kas"))
         .reduce((s, j) => s + Number(j.kNom), 0);
       setElHtml("hasilPosting", `
         <div class="status-box info-box">
@@ -1420,7 +1569,7 @@
     }
 
     function resetSemuaData() {
-      if (confirm("Kosongkan kembali data dan reset pengaturan ke awal?")) {
+      if (confirm("Kembalikan Tabrek ke daftar awal RAI 2019 dan reset pengaturan?")) {
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         state = cloneObj(dataDefault);
         simpanState();
@@ -1562,7 +1711,7 @@
         }
 
         const sortedCoa = [...state.coa].sort((a, b) => String(a.kode).localeCompare(String(b.kode), undefined, { numeric: true }));
-        const coaRows = sortedCoa.map(a => `
+        const saldoRows = sortedCoa.map(a => `
           <tr>
             <td>${escapeHtml(a.kode)}</td>
             <td>${escapeHtml(a.nama)}</td>
@@ -1572,8 +1721,21 @@
           </tr>
         `).join("");
 
-        setElHtml("tabelTabrek", coaRows);
-        setElHtml("tabelDaftarSaldo", coaRows);
+        const tabrekRows = sortedCoa.map(a => `
+          <tr>
+            <td>${escapeHtml(a.kode)}</td>
+            <td>${escapeHtml(a.nama)}</td>
+            <td>${escapeHtml(a.kelompok)}</td>
+            <td class="center">${escapeHtml(a.sn)}</td>
+            <td class="num">${fmt(a.saldo)}</td>
+            <td class="center">
+              <button type="button" class="btn btn-danger btn-sm" onclick="hapusAkun('${escapeAttr(a.kode)}')">Hapus</button>
+            </td>
+          </tr>
+        `).join("");
+
+        setElHtml("tabelTabrek", tabrekRows);
+        setElHtml("tabelDaftarSaldo", saldoRows);
 
         const akunKreditList = sortedCoa.filter(a => a.sn === "Kredit");
         const totalAkunKredit = akunKreditList.reduce((sum, a) => sum + Number(a.saldo || 0), 0);
