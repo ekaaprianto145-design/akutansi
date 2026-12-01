@@ -6,18 +6,18 @@
   <title>Sistem Akuntansi — RAI 2019 (GLG)</title>
   <style>
     :root {
-      --bg: #eef2f7;
-      --card: #ffffff;
-      --primary: #17357a;
-      --primary-dark: #0f2454;
-      --primary-light: #eff6ff;
-      --accent: #2563eb;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #d8dee9;
-      --success: #047857;
-      --danger: #b91c1c;
-      --warning: #b45309;
+      --bg: #153682;
+      --card: #102963;
+      --card-elev: #16367d;
+      --primary: #facc15;
+      --primary-dark: #09183d;
+      --primary-light: #1e408a;
+      --accent: #38bdf8;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --border: #4b74c9;
+      --success: #10b981;
+      --danger: #ef4444;
     }
 
     * {
@@ -27,27 +27,27 @@
 
     body {
       margin: 0;
-      background: var(--bg);
+      background: radial-gradient(circle at top left, #1d46a3 0%, var(--bg) 55%, var(--primary-dark) 100%);
       color: var(--text);
       display: flex;
       min-height: 100vh;
     }
 
-    /* Sidebar Menu Utama */
     .sidebar {
       width: 248px;
-      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      background: linear-gradient(180deg, #0c2152 0%, var(--primary-dark) 100%);
       color: #fff;
       padding: 18px 14px;
       display: flex;
       flex-direction: column;
       gap: 6px;
       flex-shrink: 0;
+      border-right: 2px solid var(--border);
     }
 
     .brand {
       padding: 0 10px 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      border-bottom: 1px solid rgba(250, 204, 21, 0.35);
       margin-bottom: 8px;
     }
 
@@ -58,14 +58,17 @@
       font-size: 16px;
       font-weight: 700;
       letter-spacing: 0.4px;
+      color: var(--primary);
     }
 
     .brand-tag {
       font-size: 11px;
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(250, 204, 21, 0.16);
+      color: var(--primary);
+      border: 1px solid rgba(250, 204, 21, 0.45);
       padding: 2px 7px;
       border-radius: 999px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .brand small {
@@ -79,8 +82,8 @@
 
     .menu-btn {
       background: transparent;
-      color: #e0e7ff;
-      border: none;
+      color: #e2e8f0;
+      border: 1px solid transparent;
       text-align: left;
       padding: 10px 14px;
       border-radius: 8px;
@@ -91,28 +94,30 @@
     }
 
     .menu-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(147, 197, 253, 0.35);
       color: #fff;
     }
 
     .menu-btn.active {
-      background: #ffffff;
-      color: var(--primary);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      background: var(--primary);
+      color: #09183d;
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
 
     .menu-btn.quit {
       margin-top: auto;
-      background: rgba(239, 68, 68, 0.2);
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(248, 113, 113, 0.4);
       color: #fecaca;
     }
 
     .menu-btn.quit:hover {
-      background: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.4);
       color: #fff;
     }
 
-    /* Main Content */
     .main {
       flex: 1;
       padding: 22px 24px;
@@ -143,7 +148,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 20px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 4px 14px rgba(5, 15, 40, 0.25);
       margin-bottom: 18px;
     }
 
@@ -170,8 +175,8 @@
 
     .sub-btn {
       background: var(--primary-light);
-      color: var(--primary);
-      border: 1px solid #bfdbfe;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
       padding: 7px 12px;
       border-radius: 7px;
       font-size: 12px;
@@ -179,9 +184,14 @@
       cursor: pointer;
     }
 
+    .sub-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
     .sub-btn.active {
       background: var(--primary);
-      color: #fff;
+      color: #09183d;
       border-color: var(--primary);
     }
 
@@ -202,21 +212,26 @@
       font-size: 12px;
       font-weight: 600;
       margin-bottom: 4px;
-      color: #374151;
+      color: #e2e8f0;
     }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
       padding: 9px 10px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #5b82d6;
       border-radius: 8px;
       font-size: 14px;
-      background: #fff;
+      background: #0b1e4b;
+      color: #f8fafc;
     }
 
-    input:focus, select:focus {
-      outline: 2px solid rgba(37, 99, 235, 0.22);
-      border-color: var(--accent);
+    input::placeholder, textarea::placeholder {
+      color: #93a8d4;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(250, 204, 21, 0.35);
+      border-color: var(--primary);
     }
 
     .btn-row {
@@ -227,9 +242,9 @@
     }
 
     .btn {
-      background: var(--primary);
+      background: #2563eb;
       color: #fff;
-      border: none;
+      border: 1px solid #60a5fa;
       padding: 9px 15px;
       border-radius: 8px;
       font-weight: 600;
@@ -241,13 +256,67 @@
       opacity: 0.92;
     }
 
-    .btn-success { background: var(--success); }
-    .btn-danger { background: var(--danger); }
-    .btn-secondary { background: #4b5563; }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .btn-success {
+      background: #059669;
+      border-color: #34d399;
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      border-color: #f87171;
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      border-color: #94a3b8;
+      color: #fff;
+    }
+
     .btn-outline {
-      background: #fff;
+      background: #0b1e4b;
       color: var(--primary);
-      border: 1px solid #93c5fd;
+      border: 1px solid var(--primary);
+    }
+
+    .bukti-panel {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px dashed #60a5fa;
+      background: var(--card-elev);
+      border-radius: 10px;
+    }
+
+    .bukti-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .bukti-preview-box {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .bukti-thumb {
+      max-width: 150px;
+      max-height: 110px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      object-fit: cover;
     }
 
     table {
@@ -255,6 +324,7 @@
       border-collapse: collapse;
       margin-top: 12px;
       font-size: 13.5px;
+      background: #0b1d47;
     }
 
     th, td {
@@ -265,13 +335,23 @@
     }
 
     th {
-      background: var(--primary-light);
+      background: #1d3f8f;
       color: var(--primary);
       font-weight: 700;
     }
 
-    .num { text-align: right; font-variant-numeric: tabular-nums; }
-    .center { text-align: center; }
+    tbody tr:nth-child(even) {
+      background: rgba(30, 64, 138, 0.28);
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .center {
+      text-align: center;
+    }
 
     .badge {
       padding: 3px 8px;
@@ -281,8 +361,17 @@
       display: inline-block;
     }
 
-    .badge-draft { background: #fef3c7; color: #92400e; }
-    .badge-posted { background: #d1fae5; color: #065f46; }
+    .badge-draft {
+      background: rgba(250, 204, 21, 0.2);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+    }
+
+    .badge-posted {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
 
     .status-box {
       padding: 12px 14px;
@@ -292,9 +381,27 @@
       font-size: 13.5px;
     }
 
-    .ok { background: #ecfdf5; color: var(--success); border: 1px solid #a7f3d0; }
-    .err { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
-    .info-box { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
+    .ok {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid #34d399;
+    }
+
+    .err {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid #f87171;
+    }
+
+    .info-box {
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+      border: 1px solid #38bdf8;
+    }
+
+    a {
+      color: var(--primary);
+    }
 
     .shortcut-hint {
       margin-top: 10px;
@@ -302,27 +409,28 @@
       color: var(--muted);
     }
 
-    .hidden { display: none; }
+    .hidden {
+      display: none;
+    }
   </style>
 </head>
 <body>
-
   <aside class="sidebar">
     <div class="brand" id="sidebarBrand">
       <div class="brand-top">
         <span>MENU UTAMA</span>
         <span class="brand-tag">RAI 2019</span>
       </div>
-      <small id="infoUsaha">USERNAME: IKA &lt;IKA&gt;<br>Usaha Jasa Maju • Nov 2026</small>
+      <small id="infoUsaha">USERNAME: IKA &lt;IKA&gt;<br>Usaha Jasa Maju • November 2026</small>
     </div>
 
-    <button class="menu-btn active" onclick="bukaMenu('jurnal', this)">1. Jurnal</button>
-    <button class="menu-btn" onclick="bukaMenu('tabrek', this)">2. Tabrek</button>
-    <button class="menu-btn" onclick="bukaMenu('posting', this)">3. Posting</button>
-    <button class="menu-btn" onclick="bukaMenu('report', this)">4. Report</button>
-    <button class="menu-btn" onclick="bukaMenu('utility', this)">5. Utility</button>
-    <button class="menu-btn" onclick="bukaMenu('setup', this)">6. Setup</button>
-    <button class="menu-btn quit" onclick="quitApp()">7. Quit</button>
+    <button type="button" class="menu-btn active" onclick="bukaMenu('jurnal', this)">1. Jurnal</button>
+    <button type="button" class="menu-btn" onclick="bukaMenu('tabrek', this)">2. Tabrek</button>
+    <button type="button" class="menu-btn" onclick="bukaMenu('posting', this)">3. Posting</button>
+    <button type="button" class="menu-btn" onclick="bukaMenu('report', this)">4. Report</button>
+    <button type="button" class="menu-btn" onclick="bukaMenu('utility', this)">5. Utility</button>
+    <button type="button" class="menu-btn" onclick="bukaMenu('setup', this)">6. Setup</button>
+    <button type="button" class="menu-btn quit" onclick="quitApp()">7. Quit</button>
   </aside>
 
   <main class="main">
@@ -331,21 +439,20 @@
       <div><strong>MODUL:</strong> <span id="metaModul">GLG.EXE — JURNAL</span></div>
     </div>
 
-    <!-- 1. JURNAL -->
     <section id="sec-jurnal" class="card">
       <h2>1. Jurnal</h2>
-      <div class="subtitle">Entry Jurnal Harian, Daftar Saldo, Ganti No. Bukti, Buku Jurnal, Buku Pembantu, dan Buku Kas/Bank.</div>
+      <div class="subtitle">Entry Jurnal Harian, Bukti Transaksi (Google Drive), Daftar Saldo, Daftar Akun Kredit, Ganti No. Bukti, Buku Jurnal, Buku Pembantu, dan Buku Kas/Bank.</div>
 
       <div class="subnav" id="subnav-jurnal">
         <button type="button" class="sub-btn active" onclick="bukaSubJurnal('entry', this)">Data Entry</button>
         <button type="button" class="sub-btn" onclick="bukaSubJurnal('daftar', this)">Daftar Saldo</button>
+        <button type="button" class="sub-btn" onclick="bukaSubJurnal('akun-kredit', this)">Daftar Akun Kredit</button>
         <button type="button" class="sub-btn" onclick="bukaSubJurnal('bukti', this)">Ganti No. Bukti</button>
         <button type="button" class="sub-btn" onclick="bukaSubJurnal('buku-jurnal', this)">Buku Jurnal</button>
         <button type="button" class="sub-btn" onclick="bukaSubJurnal('buku-pembantu', this)">Buku Pembantu</button>
         <button type="button" class="sub-btn" onclick="bukaSubJurnal('kas-bank', this)">Buku Kas/Bank</button>
       </div>
 
-      <!-- Sub: Data Entry -->
       <div id="sub-jurnal-entry">
         <form id="formJurnal" onsubmit="tambahJurnal(event)">
           <div class="grid-3">
@@ -379,6 +486,40 @@
             </div>
           </div>
 
+          <div class="bukti-panel">
+            <div class="bukti-header-row">
+              <label style="font-size:13px; color:var(--primary); margin:0;">
+                Penyimpanan Bukti Transaksi (Otomatis ke Google Drive)
+              </label>
+              <a id="linkFolderBuktiDrive" href="https://drive.google.com/drive/folders/11fJa0JiO_7Vr7OZr_3IFIj9kswX9bmZv?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+                Buka Folder Google Drive
+              </a>
+            </div>
+
+            <div class="grid-3">
+              <div>
+                <label>Pilih File Bukti (JPG / PNG / PDF)</label>
+                <input type="file" id="jBuktiFile" accept="image/*,application/pdf" onchange="handleBuktiFileChange(event)" />
+              </div>
+              <div>
+                <label>Link / URL Bukti Google Drive</label>
+                <input type="url" id="jBuktiUrl" placeholder="https://drive.google.com/..." />
+              </div>
+              <div>
+                <label>Nama File Bukti</label>
+                <input type="text" id="jBuktiNama" placeholder="Otomatis terisi dari file" />
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:10px;">
+              <button type="button" class="btn btn-success btn-sm" onclick="uploadBuktiKeDrive()">Upload Bukti ke Google Drive</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="bersihkanBuktiForm()">Hapus Lampiran Bukti</button>
+            </div>
+
+            <div id="statusUploadBukti"></div>
+            <div id="previewBuktiLampiran" class="bukti-preview-box"></div>
+          </div>
+
           <div class="btn-row">
             <button type="submit" class="btn">Simpan Jurnal</button>
             <button type="button" class="btn btn-outline" onclick="previewJurnal()">Preview</button>
@@ -386,6 +527,7 @@
         </form>
 
         <div id="boxPreviewJurnal"></div>
+        <div id="hasilJurnal"></div>
 
         <table>
           <thead>
@@ -397,14 +539,15 @@
               <th>Debet</th>
               <th>Kredit</th>
               <th class="num">Jumlah</th>
+              <th class="center">Bukti Drive</th>
               <th class="center">Status</th>
+              <th class="center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tabelJurnal"></tbody>
         </table>
       </div>
 
-      <!-- Sub: Daftar Saldo -->
       <div id="sub-jurnal-daftar" class="hidden">
         <div class="subtitle">Ringkasan saldo rekening berjalan saat ini.</div>
         <table>
@@ -415,13 +558,30 @@
               <th>Group Rekening</th>
               <th class="center">Saldo Normal</th>
               <th class="num">Saldo</th>
+              <th class="center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tabelDaftarSaldo"></tbody>
         </table>
       </div>
 
-      <!-- Sub: Ganti No. Bukti -->
+      <div id="sub-jurnal-akun-kredit" class="hidden">
+        <div class="subtitle">Daftar seluruh rekening dengan saldo normal <strong>Kredit</strong>.</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Kode Rekening</th>
+              <th>Nama Rekening</th>
+              <th>Group Rekening</th>
+              <th class="center">Saldo Normal</th>
+              <th class="num">Saldo</th>
+              <th class="center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tabelJurnalAkunKredit"></tbody>
+        </table>
+      </div>
+
       <div id="sub-jurnal-bukti" class="hidden">
         <div class="subtitle">Mengganti Nomor Bukti transaksi jurnal.</div>
         <div class="grid-3">
@@ -441,7 +601,6 @@
         <div class="shortcut-hint">Pintasan: Tekan <strong>F2</strong> untuk fokus ke No. Bukti.</div>
       </div>
 
-      <!-- Sub: Buku Jurnal -->
       <div id="sub-jurnal-buku-jurnal" class="hidden">
         <div class="subtitle">Filter Buku Jurnal berdasarkan rentang tanggal.</div>
         <div class="grid-3">
@@ -464,7 +623,9 @@
               <th>Debet</th>
               <th>Kredit</th>
               <th class="num">Jumlah</th>
+              <th class="center">Bukti Drive</th>
               <th class="center">Status</th>
+              <th class="center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tabelBukuJurnal"></tbody>
@@ -472,7 +633,6 @@
         <div class="shortcut-hint">Pintasan: <strong>F2: TABREK</strong> • <strong>F3: JURNAL</strong></div>
       </div>
 
-      <!-- Sub: Buku Pembantu -->
       <div id="sub-jurnal-buku-pembantu" class="hidden">
         <div class="subtitle">Mutasi transaksi per rentang tanggal dan kode perkiraan/rekening.</div>
         <div class="grid-3">
@@ -497,6 +657,7 @@
               <th>Keterangan</th>
               <th class="num">Debet</th>
               <th class="num">Kredit</th>
+              <th class="center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tabelBukuPembantu"></tbody>
@@ -504,7 +665,6 @@
         <div class="shortcut-hint">Pintasan: <strong>F2: TABREK</strong></div>
       </div>
 
-      <!-- Sub: Buku Kas/Bank -->
       <div id="sub-jurnal-kas-bank" class="hidden">
         <div class="subtitle">Mutasi khusus rekening Kas / Bank berdasarkan tanggal dan nomor rekening.</div>
         <div class="grid-3">
@@ -529,6 +689,7 @@
               <th>Keterangan</th>
               <th class="num">Masuk (Debet)</th>
               <th class="num">Keluar (Kredit)</th>
+              <th class="center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tabelBukuKasBank"></tbody>
@@ -537,13 +698,13 @@
       </div>
     </section>
 
-    <!-- 2. TABREK -->
     <section id="sec-tabrek" class="card hidden">
       <h2>2. Tabrek (Tabel Rekening)</h2>
-      <div class="subtitle">Update Tabel Rekening, Reindex, Print, Saldo Awal, dan Import rekening.</div>
+      <div class="subtitle">Tambah / Update Tabel Rekening, Hapus akun yang tidak diperlukan, Daftar Akun Kredit, Saldo Awal, dan Import rekening.</div>
 
       <div class="subnav" id="subnav-tabrek">
-        <button type="button" class="sub-btn active" onclick="bukaSubTabrek('update', this)">Update</button>
+        <button type="button" class="sub-btn active" onclick="bukaSubTabrek('update', this)">Update / Tambah</button>
+        <button type="button" class="sub-btn" onclick="bukaSubTabrek('akun-kredit', this)">Daftar Akun Kredit</button>
         <button type="button" class="sub-btn" onclick="bukaSubTabrek('sal-awal', this)">Sal. Awal</button>
         <button type="button" class="sub-btn" onclick="bukaSubTabrek('import', this)">Import</button>
       </div>
@@ -551,16 +712,16 @@
       <div id="sub-tabrek-update">
         <div class="grid-3" style="margin-bottom: 12px;">
           <div>
-            <label>Kode Rekening</label>
-            <input type="text" id="tKode" placeholder="Misal: 112.08 atau 505" />
+            <label>Kode Rekening (REK)</label>
+            <input type="text" id="tKode" placeholder="Misal: 111.03 atau 510.27" />
           </div>
           <div>
             <label>Nama Rekening</label>
-            <input type="text" id="tNama" placeholder="Misal: Kas Besar / Beban Telepon" />
+            <input type="text" id="tNama" placeholder="Misal: KAS KECIL / BIAYA FOTOCOPY" />
           </div>
           <div>
-            <label>Group Rekening</label>
-            <input type="text" id="tKelompok" placeholder="Aset Lancar / Kewajiban / Ekuitas / Pendapatan / Beban" />
+            <label>Group Rekening (GREK)</label>
+            <input type="text" id="tKelompok" placeholder="KAS / BANK / PIHKR / BYUM / PENDT / HTGLN / MODAL / LARU" />
           </div>
           <div>
             <label>Saldo Normal</label>
@@ -583,6 +744,46 @@
 
         <div id="hasilTabrek"></div>
         <div class="shortcut-hint">Pintasan: <strong>F2: TABREK</strong> • <strong>F3: GRPREK</strong></div>
+      </div>
+
+      <div id="sub-tabrek-akun-kredit" class="hidden">
+        <div class="subtitle">Pembuatan dan daftar akun bersaldo normal <strong>Kredit</strong>.</div>
+        <div class="grid-3" style="margin-bottom: 12px;">
+          <div>
+            <label>Kode Akun Kredit</label>
+            <input type="text" id="akKode" placeholder="Misal: 210.04" />
+          </div>
+          <div>
+            <label>Nama Akun Kredit</label>
+            <input type="text" id="akNama" placeholder="Misal: HUTANG PAJAK" />
+          </div>
+          <div>
+            <label>Group Rekening (GREK)</label>
+            <input type="text" id="akKelompok" placeholder="HTGLN / MODAL / LARU / PENDT" />
+          </div>
+          <div>
+            <label>Saldo Awal Kredit</label>
+            <input type="number" id="akSaldo" value="0" step="any" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-success" onclick="simpanAkunKredit()">Simpan Akun Kredit</button>
+          </div>
+        </div>
+        <div id="hasilAkunKredit"></div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Kode Rekening</th>
+              <th>Nama Rekening</th>
+              <th>Group Rekening</th>
+              <th class="center">Saldo Normal</th>
+              <th class="num">Saldo</th>
+              <th class="center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tabelTabrekAkunKredit"></tbody>
+        </table>
       </div>
 
       <div id="sub-tabrek-sal-awal" class="hidden">
@@ -617,13 +818,13 @@
             <th>Group Rekening</th>
             <th class="center">Saldo Normal</th>
             <th class="num">Saldo</th>
+            <th class="center">Aksi</th>
           </tr>
         </thead>
         <tbody id="tabelTabrek"></tbody>
       </table>
     </section>
 
-    <!-- 3. POSTING -->
     <section id="sec-posting" class="card hidden">
       <h2>3. Posting</h2>
       <div class="subtitle">Posting General Ledger (GL), Arus Kas, dan Hitung Semua.</div>
@@ -636,7 +837,6 @@
       <div id="hasilPosting"></div>
     </section>
 
-    <!-- 4. REPORT -->
     <section id="sec-report" class="card hidden">
       <h2>4. Report — Neraca Saldo</h2>
       <div class="subtitle" id="judulReport">Laporan Neraca Saldo</div>
@@ -657,7 +857,6 @@
       <div id="statusBalance" class="status-box"></div>
     </section>
 
-    <!-- 5. UTILITY -->
     <section id="sec-utility" class="card hidden">
       <h2>5. Utility</h2>
       <div class="subtitle">Pengecekan keseimbangan saldo, backup/restore JSON, dan reset data.</div>
@@ -669,10 +868,9 @@
       <div id="hasilUtility"></div>
     </section>
 
-    <!-- 6. SETUP -->
     <section id="sec-setup" class="card hidden">
       <h2>6. Setup</h2>
-      <div class="subtitle">Pengaturan identitas usaha, periode, username/jabatan, dan simbol mata uang.</div>
+      <div class="subtitle">Pengaturan identitas usaha, periode, username/jabatan, mata uang, dan penyimpanan bukti Google Drive.</div>
       <div class="grid-3">
         <div>
           <label>Nama Usaha</label>
@@ -694,14 +892,30 @@
           <label>Jabatan</label>
           <input type="text" id="sJabatan" />
         </div>
+        <div>
+          <label>Folder ID Google Drive</label>
+          <input type="text" id="sDriveFolderId" />
+        </div>
       </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div>
+          <label>Link Folder Google Drive</label>
+          <input type="url" id="sDriveFolderUrl" />
+        </div>
+        <div>
+          <label>Google Apps Script Web App URL (Auto-Upload Bukti)</label>
+          <input type="url" id="sDriveWebAppUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+        </div>
+      </div>
+
       <div class="btn-row">
         <button type="button" class="btn" onclick="simpanSetup()">Simpan Pengaturan</button>
       </div>
       <div id="hasilSetup"></div>
+      <div id="statusKoneksiDrive"></div>
     </section>
 
-    <!-- 7. QUIT -->
     <section id="sec-quit" class="card hidden">
       <h2>7. Quit — Keluar dari Sistem</h2>
       <div class="subtitle">Konfirmasi keluar dari sesi aplikasi (Exit / Batal). Data tersimpan otomatis di browser.</div>
@@ -714,7 +928,128 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "akuntansi_rai_v1";
+    const STORAGE_KEY = "akuntansi_rai_v2";
+    const LEGACY_KEYS = ["akuntansi_rai_v1"];
+    const DEFAULT_DRIVE_FOLDER_ID = "11fJa0JiO_7Vr7OZr_3IFIj9kswX9bmZv";
+    const DEFAULT_DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/11fJa0JiO_7Vr7OZr_3IFIj9kswX9bmZv?usp=drive_link";
+
+    function cloneObj(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    const daftarTabrekFoto = [
+      { kode: "11.109", nama: "Pinjaman Ronald", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "111", nama: "K A S", kelompok: "KAS", sn: "Debit", saldo: 0 },
+      { kode: "111.01", nama: "KAS JKT", kelompok: "KAS", sn: "Debit", saldo: 0 },
+      { kode: "111.02", nama: "KAS TBK", kelompok: "KAS", sn: "Debit", saldo: 0 },
+      { kode: "112", nama: "B A N K", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.01", nama: "bank jasa", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.02", nama: "BANK BNI BLK", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.03", nama: "BANK BNI PST", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.04", nama: "TBNG Bank BCA TBK", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.05", nama: "DEPOSITO", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.06", nama: "BANK JASA", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.07", nama: "BANK MANDIRI 8199", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "112.08", nama: "DEPOSITO BANK SAQU", kelompok: "BANK", sn: "Debit", saldo: 0 },
+      { kode: "113", nama: "PIHUTANG ROYALTY", kelompok: "PIUD", sn: "Debit", saldo: 0 },
+      { kode: "113.01", nama: "PIHUTANG ROYALTY", kelompok: "PIUD", sn: "Debit", saldo: 0 },
+      { kode: "113.02", nama: "PPN", kelompok: "PIUP", sn: "Debit", saldo: 0 },
+      { kode: "114", nama: "PIHUTANG LAIN-LAIN", kelompok: "PIUL", sn: "Debit", saldo: 0 },
+      { kode: "114.01", nama: "PIHUTANG LAIN2", kelompok: "PIUL", sn: "Debit", saldo: 0 },
+      { kode: "114.02", nama: "PIHUTANG MGU", kelompok: "PIUL", sn: "Debit", saldo: 0 },
+      { kode: "114.03", nama: "PIUTANG KARYAWAN", kelompok: "PIUL", sn: "Debit", saldo: 0 },
+      { kode: "114.09", nama: "Piutang Trimegah", kelompok: "PIUL", sn: "Debit", saldo: 0 },
+      { kode: "115", nama: "PIHUTANG KARYAWAN", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.01", nama: "Piht Karyawan wawa", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.02", nama: "Piht titipan pph deposit", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.03", nama: "Pihutang Andries", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.04", nama: "Pihutang Pak Budi", kelompok: "PTHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.05", nama: "Pihutang jonaidi", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.06", nama: "pihutang hk", kelompok: "PIUD", sn: "Debit", saldo: 0 },
+      { kode: "115.07", nama: "pihutang PT ASP", kelompok: "PIUD", sn: "Debit", saldo: 0 },
+      { kode: "115.08", nama: "Pihutang pak kely", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.09", nama: "Pinjaman Komar", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.10", nama: "Pihutang ronal", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "115.11", nama: "pihutang sarah", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+      { kode: "116", nama: "PEMBAYARAN DIMUKA", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
+      { kode: "116.01", nama: "PASAL 23", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
+      { kode: "116.012", nama: "Pph.23 tahun 2009", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
+      { kode: "116.013", nama: "Pph.23 tahun 2010", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
+      { kode: "116.02", nama: "UANG MUKA TANAH", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
+      { kode: "116.03", nama: "UM. ASURANSI", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
+      { kode: "116.04", nama: "PPh psl 25", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
+      { kode: "118", nama: "AKTIVA TETAP", kelompok: "AKT", sn: "Debit", saldo: 0 },
+      { kode: "118.01", nama: "TANAH", kelompok: "AKT", sn: "Debit", saldo: 0 },
+      { kode: "118.02", nama: "KENDARAAN", kelompok: "AKT", sn: "Debit", saldo: 0 },
+      { kode: "118.03", nama: "INVENTARIS KANTOR", kelompok: "AKT", sn: "Debit", saldo: 0 },
+      { kode: "118.04", nama: "BIAYA PRA OPERASIONAL", kelompok: "AKT", sn: "Debit", saldo: 0 },
+      { kode: "118.51", nama: "AK.PENY KENDARAAN", kelompok: "AKUM", sn: "Kredit", saldo: 0 },
+      { kode: "118.52", nama: "AK.PENY.INV KTR", kelompok: "AKUM", sn: "Kredit", saldo: 0 },
+      { kode: "118.53", nama: "AK.PENY BY PRA OPERASIONAL", kelompok: "AKUM", sn: "Kredit", saldo: 0 },
+      { kode: "199.10", nama: "Uang jaminan", kelompok: "HUTD", sn: "Kredit", saldo: 0 },
+      { kode: "210", nama: "HUTANG DAGANG", kelompok: "HUTD", sn: "Kredit", saldo: 0 },
+      { kode: "210.01", nama: "HUTANG MGU", kelompok: "HUTD", sn: "Kredit", saldo: 0 },
+      { kode: "210.02", nama: "Hutang mobil", kelompok: "HUTD", sn: "Kredit", saldo: 0 },
+      { kode: "210.03", nama: "HUTANG PEMEGANG SHM", kelompok: "HUTD", sn: "Kredit", saldo: 0 },
+      { kode: "220", nama: "HUTANG LAIN-LAIN", kelompok: "HTGLN", sn: "Kredit", saldo: 0 },
+      { kode: "220.01", nama: "HUTANG LAIN-LAIN", kelompok: "HTGLN", sn: "Kredit", saldo: 0 },
+      { kode: "220.02", nama: "hutang bank jasa", kelompok: "HTGLN", sn: "Kredit", saldo: 0 },
+      { kode: "220.03", nama: "TITIPAN PPH DEPOSIT", kelompok: "HTGLN", sn: "Kredit", saldo: 0 },
+      { kode: "230.01", nama: "Hutang pph psl 21", kelompok: "HTGLN", sn: "Kredit", saldo: 0 },
+      { kode: "230.02", nama: "HutangPPH 25", kelompok: "HTGLN", sn: "Kredit", saldo: 0 },
+      { kode: "250.00", nama: "Biaya yg harus dibyr", kelompok: "HTGLN", sn: "Kredit", saldo: 0 },
+      { kode: "300", nama: "MODAL DISETOR", kelompok: "MODAL", sn: "Kredit", saldo: 0 },
+      { kode: "300.01", nama: "MODAL DISETOR", kelompok: "MODAL", sn: "Kredit", saldo: 0 },
+      { kode: "300.02", nama: "MDL SELISIH KURS", kelompok: "MODAL", sn: "Kredit", saldo: 0 },
+      { kode: "330", nama: "LABA DITAHAN", kelompok: "LARU", sn: "Kredit", saldo: 0 },
+      { kode: "330.01", nama: "LABA DITAHAN", kelompok: "LARU", sn: "Kredit", saldo: 0 },
+      { kode: "330.02", nama: "pembagian deviden", kelompok: "330", sn: "Debit", saldo: 0 },
+      { kode: "330.04", nama: "PAJAK TAHUN 2010", kelompok: "LARU", sn: "Debit", saldo: 0 },
+      { kode: "410", nama: "PENDAPATAN", kelompok: "PENDT", sn: "Kredit", saldo: 0 },
+      { kode: "410.01", nama: "PENDAPATAN ROYALTY(PB DR TBK )", kelompok: "PENDT", sn: "Kredit", saldo: 0 },
+      { kode: "510", nama: "BIAYA UMUM", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.01", nama: "GAJI", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.01A", nama: "jamsostek", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.01B", nama: "pendidikan sekolah", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.01C", nama: "Kesehatan", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.02", nama: "uangmakan", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.03", nama: "Transport/bbm", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.03A", nama: "perjln dinas", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.04", nama: "ATK & FOTOCOPY", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.05", nama: "ENTERTAIMENT & REP", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.06", nama: "POS & MATERAI", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.07", nama: "PERIZINAN", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.08", nama: "KONSULTAN", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.09", nama: "HUKUM", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.10", nama: "SUMBANGAN", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.11", nama: "BIAYA ADM BANK", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.12", nama: "PBB", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.13", nama: "BIAYA PRA OPERASIONAL", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.14", nama: "PENY KENDARAAN", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.15", nama: "PENY INV KANTOR", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.16", nama: "FISKAL", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.17", nama: "TELEPON dan listrik , air", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.18", nama: "SEWA GEDUNG", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.19", nama: "ASURANSI", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.20", nama: "PEMELIHARAAN AKTIVA", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.21", nama: "IURAN APGRI", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.22", nama: "BIAYA LAIN-LAIN", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.23", nama: "Pajak pph psl 25", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.24", nama: "Biaya profesional", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.25", nama: "Pajak psl 21", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "510.26", nama: "Pajak psl 23", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+      { kode: "520", nama: "BIAYA LAIN-LAIN", kelompok: "BYLN", sn: "Debit", saldo: 0 },
+      { kode: "520.01", nama: "BIAYA SELISIH KURS", kelompok: "BYLN", sn: "Debit", saldo: 0 },
+      { kode: "610", nama: "PENDAPATAN LAIN-LAIN", kelompok: "PDTLN", sn: "Kredit", saldo: 0 },
+      { kode: "610.01", nama: "JASA GIRO", kelompok: "PDTLN", sn: "Kredit", saldo: 0 },
+      { kode: "610.02", nama: "BUNGA", kelompok: "PDTLN", sn: "Kredit", saldo: 0 },
+      { kode: "610.03", nama: "SELISIH KURS", kelompok: "PDTLN", sn: "Kredit", saldo: 0 },
+      { kode: "610.04", nama: "PENDT LAIN-LAIN", kelompok: "PDTLN", sn: "Kredit", saldo: 0 },
+      { kode: "610.05", nama: "Pajak & Denda Pajak", kelompok: "PDTLN", sn: "Kredit", saldo: 0 },
+      { kode: "900", nama: "LABA (RUGI)", kelompok: "LARU", sn: "Kredit", saldo: 0 },
+      { kode: "900.01", nama: "LABA (RUGI)", kelompok: "LARU", sn: "Kredit", saldo: 0 },
+      { kode: "002.05", nama: "", kelompok: "BBANA", sn: "Debit", saldo: 0 }
+    ];
 
     const dataDefault = {
       setup: {
@@ -722,32 +1057,80 @@
         periode: "November 2026",
         mataUang: "Rp",
         username: "IKA <IKA>",
-        jabatan: "Operator"
+        jabatan: "Operator",
+        driveFolderId: DEFAULT_DRIVE_FOLDER_ID,
+        driveFolderUrl: DEFAULT_DRIVE_FOLDER_URL,
+        driveWebAppUrl: ""
       },
-      coa: [
-        { kode: "101", nama: "Kas", kelompok: "Aset Lancar", sn: "Debit", saldo: 32200000 },
-        { kode: "102", nama: "Piutang Usaha", kelompok: "Aset Lancar", sn: "Debit", saldo: 5000000 },
-        { kode: "103", nama: "Perlengkapan Kantor", kelompok: "Aset Lancar", sn: "Debit", saldo: 2500000 },
-        { kode: "104", nama: "Peralatan Komputer", kelompok: "Aset Tetap", sn: "Debit", saldo: 12000000 },
-        { kode: "105", nama: "Sewa Dibayar di Muka", kelompok: "Aset Lancar", sn: "Debit", saldo: 6000000 },
-        { kode: "106", nama: "Asuransi Dibayar di Muka", kelompok: "Aset Lancar", sn: "Debit", saldo: 2400000 },
-        { kode: "107", nama: "Peralatan Kantor", kelompok: "Aset Tetap", sn: "Debit", saldo: 9000000 },
-        { kode: "202", nama: "Utang Usaha", kelompok: "Kewajiban", sn: "Kredit", saldo: 10800000 },
-        { kode: "301", nama: "Pendapatan Diterima di Muka", kelompok: "Kewajiban / Ekuitas", sn: "Kredit", saldo: 1800000 },
-        { kode: "302", nama: "Modal Pemilik", kelompok: "Ekuitas", sn: "Kredit", saldo: 44000000 },
-        { kode: "401", nama: "Pendapatan Jasa", kelompok: "Pendapatan", sn: "Kredit", saldo: 20200000 },
-        { kode: "501", nama: "Prive", kelompok: "Ekuitas / Prive", sn: "Debit", saldo: 1500000 },
-        { kode: "502", nama: "Beban Gaji", kelompok: "Beban", sn: "Debit", saldo: 5000000 },
-        { kode: "503", nama: "Beban Iklan dan Promosi", kelompok: "Beban", sn: "Debit", saldo: 1200000 },
-        { kode: "504", nama: "Beban Listrik", kelompok: "Beban", sn: "Debit", saldo: 700000 }
-      ],
+      coa: cloneObj(daftarTabrekFoto),
       jurnal: []
     };
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(dataDefault);
+    function muatStateAwal() {
+      LEGACY_KEYS.forEach(k => {
+        try { localStorage.removeItem(k); } catch (e) {}
+      });
+
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      } catch (e) {
+        saved = null;
+      }
+
+      if (!saved) return cloneObj(dataDefault);
+
+      return {
+        setup: {
+          ...dataDefault.setup,
+          ...(saved.setup || {}),
+          driveFolderId: (saved.setup && saved.setup.driveFolderId) || DEFAULT_DRIVE_FOLDER_ID,
+          driveFolderUrl: (saved.setup && saved.setup.driveFolderUrl) || DEFAULT_DRIVE_FOLDER_URL
+        },
+        coa: Array.isArray(saved.coa) ? saved.coa : cloneObj(daftarTabrekFoto),
+        jurnal: Array.isArray(saved.jurnal) ? saved.jurnal : []
+      };
+    }
+
+    let state = muatStateAwal();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+
+    let draftBuktiLampiran = {
+      name: "",
+      mimeType: "",
+      base64: "",
+      dataUrl: ""
+    };
+
+    function setElText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function setElHtml(id, html) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    }
+
+    function setElVal(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    }
+
+    function getElVal(id) {
+      const el = document.getElementById(id);
+      return el ? String(el.value || "") : "";
+    }
+
+    function ekstrakFolderIdDariUrl(urlOrId) {
+      const val = String(urlOrId || "").trim();
+      if (!val) return DEFAULT_DRIVE_FOLDER_ID;
+      const match = val.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+      return match ? match[1] : val;
+    }
 
     function simpanState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       renderSemua();
     }
 
@@ -758,28 +1141,37 @@
 
     function bukaMenu(namaMenu, btnEl) {
       document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
-      document.getElementById(`sec-${namaMenu}`).classList.remove("hidden");
+      const target = document.getElementById(`sec-${namaMenu}`);
+      if (target) target.classList.remove("hidden");
       document.querySelectorAll(".menu-btn").forEach(b => b.classList.remove("active"));
       if (btnEl) btnEl.classList.add("active");
-      document.getElementById("metaModul").textContent = `GLG.EXE — ${namaMenu.toUpperCase()}`;
+      setElText("metaModul", `GLG.EXE — ${String(namaMenu || "").toUpperCase()}`);
       renderSemua();
     }
 
     function bukaSubJurnal(sub, btnEl) {
-      ["entry", "daftar", "bukti", "buku-jurnal", "buku-pembantu", "kas-bank"].forEach(id => {
-        document.getElementById(`sub-jurnal-${id}`).classList.add("hidden");
+      const list = ["entry", "daftar", "akun-kredit", "bukti", "buku-jurnal", "buku-pembantu", "kas-bank"];
+      list.forEach(id => {
+        const el = document.getElementById(`sub-jurnal-${id}`);
+        if (el) el.classList.add("hidden");
       });
-      document.getElementById(`sub-jurnal-${sub}`).classList.remove("hidden");
+      const activeSub = document.getElementById(`sub-jurnal-${sub}`);
+      if (activeSub) activeSub.classList.remove("hidden");
+
       document.querySelectorAll("#subnav-jurnal .sub-btn").forEach(b => b.classList.remove("active"));
       if (btnEl) btnEl.classList.add("active");
       renderSemua();
     }
 
     function bukaSubTabrek(sub, btnEl) {
-      ["update", "sal-awal", "import"].forEach(id => {
-        document.getElementById(`sub-tabrek-${id}`).classList.add("hidden");
+      const list = ["update", "akun-kredit", "sal-awal", "import"];
+      list.forEach(id => {
+        const el = document.getElementById(`sub-tabrek-${id}`);
+        if (el) el.classList.add("hidden");
       });
-      document.getElementById(`sub-tabrek-${sub}`).classList.remove("hidden");
+      const activeSub = document.getElementById(`sub-tabrek-${sub}`);
+      if (activeSub) activeSub.classList.remove("hidden");
+
       document.querySelectorAll("#subnav-tabrek .sub-btn").forEach(b => b.classList.remove("active"));
       if (btnEl) btnEl.classList.add("active");
       renderSemua();
@@ -790,63 +1182,215 @@
     }
 
     function konfirmasiExit() {
-      document.getElementById("hasilQuit").innerHTML =
-        `<div class="status-box info-box">Sesi ditutup. Anda dapat menutup tab browser ini atau klik <strong>Batal</strong> untuk masuk kembali.</div>`;
+      setElHtml("hasilQuit", `<div class="status-box info-box">Sesi ditutup. Anda dapat menutup tab browser ini atau klik <strong>Batal</strong> untuk masuk kembali.</div>`);
+    }
+
+    async function handleBuktiFileChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const buktiInput = getElVal("jBukti").trim();
+      const ext = file.name.includes(".") ? "." + file.name.split(".").pop() : "";
+      const suggestedName = buktiInput
+        ? `${buktiInput.replace(/[\\/:*?"<>|]/g, "_")}${ext}`
+        : file.name;
+
+      setElVal("jBuktiNama", suggestedName);
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const resultStr = String(reader.result || "");
+        const base64Part = resultStr.includes(",") ? resultStr.split(",")[1] : "";
+        draftBuktiLampiran = {
+          name: suggestedName,
+          mimeType: file.type || "application/octet-stream",
+          base64: base64Part,
+          dataUrl: resultStr
+        };
+        renderPreviewBuktiLampiran();
+        if ((state.setup.driveWebAppUrl || "").trim()) {
+          await uploadBuktiKeDrive();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderPreviewBuktiLampiran() {
+      const url = getElVal("jBuktiUrl").trim();
+      const nama = getElVal("jBuktiNama").trim() || draftBuktiLampiran.name;
+
+      if (!draftBuktiLampiran.dataUrl && !url) {
+        setElHtml("previewBuktiLampiran", "");
+        return;
+      }
+
+      let thumbHtml = "";
+      if (draftBuktiLampiran.mimeType.startsWith("image/") && draftBuktiLampiran.dataUrl) {
+        thumbHtml = `<img src="${escapeAttr(draftBuktiLampiran.dataUrl)}" alt="Preview Bukti" class="bukti-thumb" />`;
+      }
+
+      const linkHtml = url
+        ? `<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer">Buka Link Bukti Drive</a>`
+        : `<span style="color:var(--muted); font-size:12px;">Belum ada URL Drive</span>`;
+
+      setElHtml("previewBuktiLampiran", `
+        ${thumbHtml}
+        <div style="font-size:12.5px;">
+          <div><strong>Lampiran:</strong> ${escapeHtml(nama || "Bukti Transaksi")}</div>
+          <div style="margin-top:4px;">${linkHtml}</div>
+        </div>
+      `);
+    }
+
+    function bersihkanBuktiForm() {
+      draftBuktiLampiran = { name: "", mimeType: "", base64: "", dataUrl: "" };
+      setElVal("jBuktiFile", "");
+      setElVal("jBuktiUrl", "");
+      setElVal("jBuktiNama", "");
+      setElHtml("statusUploadBukti", "");
+      setElHtml("previewBuktiLampiran", "");
+    }
+
+    async function uploadBuktiKeDrive() {
+      const webAppUrl = (state.setup.driveWebAppUrl || "").trim();
+      const folderId = ekstrakFolderIdDariUrl(state.setup.driveFolderId || state.setup.driveFolderUrl);
+
+      if (!webAppUrl) {
+        setElHtml("statusUploadBukti", `<div class="status-box err">URL Google Apps Script belum diatur. Buka menu <strong>6. Setup</strong> untuk mengisi URL Web App Google Drive.</div>`);
+        return "";
+      }
+
+      if (!draftBuktiLampiran.base64) {
+        return getElVal("jBuktiUrl").trim();
+      }
+
+      const fileName = getElVal("jBuktiNama").trim() || draftBuktiLampiran.name || `bukti_${Date.now()}`;
+      setElHtml("statusUploadBukti", `<div class="status-box info-box">Mengunggah <strong>${escapeHtml(fileName)}</strong> ke folder Google Drive...</div>`);
+
+      try {
+        const res = await fetch(webAppUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "uploadBukti",
+            fileName,
+            mimeType: draftBuktiLampiran.mimeType,
+            base64: draftBuktiLampiran.base64,
+            folderId
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.ok || !data.url) {
+          throw new Error(data.error || "Respon upload Google Drive tidak valid.");
+        }
+
+        setElVal("jBuktiUrl", data.url);
+        renderPreviewBuktiLampiran();
+        setElHtml("statusUploadBukti", `<div class="status-box ok">Bukti otomatis tersimpan di Google Drive: <a href="${escapeAttr(data.url)}" target="_blank" rel="noopener noreferrer">Lihat File</a></div>`);
+        return data.url;
+      } catch (err) {
+        setElHtml("statusUploadBukti", `<div class="status-box err">Gagal upload ke Google Drive: ${escapeHtml(err.message)}</div>`);
+        return getElVal("jBuktiUrl").trim();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/"/g, "&quot;");
+    }
+
+    function renderBuktiCell(j) {
+      if (j.buktiUrl) {
+        return `<a href="${escapeAttr(j.buktiUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Lihat Bukti</a>`;
+      }
+      if (j.buktiName) {
+        return `<span style="font-size:12px; color:var(--muted);">${escapeHtml(j.buktiName)}</span>`;
+      }
+      return `<span style="font-size:12px; color:var(--muted);">-</span>`;
     }
 
     function renderSelectAkun() {
-      const sorted = [...state.coa].sort((a, b) => a.kode.localeCompare(b.kode));
-      const opts = sorted.map(a => `<option value="${a.kode}">${a.kode} — ${a.nama}</option>`).join("");
+      const sorted = [...state.coa].sort((a, b) => String(a.kode).localeCompare(String(b.kode), undefined, { numeric: true }));
+      const opts = sorted.length
+        ? sorted.map(a => `<option value="${escapeAttr(a.kode)}">${escapeHtml(a.kode)} — ${escapeHtml(a.nama || "(Tanpa Nama)")}</option>`).join("")
+        : `<option value="">-- Tabrek kosong (isi akun di menu 2. Tabrek) --</option>`;
 
-      const prevD = document.getElementById("jDebitAkun").value;
-      const prevK = document.getElementById("jKreditAkun").value;
-      document.getElementById("jDebitAkun").innerHTML = opts;
-      document.getElementById("jKreditAkun").innerHTML = opts;
-      if (prevD) document.getElementById("jDebitAkun").value = prevD;
-      if (prevK) document.getElementById("jKreditAkun").value = prevK;
+      ["jDebitAkun", "jKreditAkun", "bpRekening", "saKode"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = opts;
+        if (prev && sorted.some(a => a.kode === prev)) el.value = prev;
+      });
 
-      const prevBp = document.getElementById("bpRekening").value;
-      document.getElementById("bpRekening").innerHTML = opts;
-      if (prevBp) document.getElementById("bpRekening").value = prevBp;
-
-      const kasOpts = sorted
-        .filter(a => a.nama.toLowerCase().includes("kas") || a.nama.toLowerCase().includes("bank") || a.kode.startsWith("101") || a.kode.startsWith("11"))
-        .map(a => `<option value="${a.kode}">${a.kode} — ${a.nama}</option>`)
-        .join("");
-      const prevKb = document.getElementById("kbRekening").value;
-      document.getElementById("kbRekening").innerHTML = kasOpts || opts;
-      if (prevKb) document.getElementById("kbRekening").value = prevKb;
-
-      const prevSa = document.getElementById("saKode").value;
-      document.getElementById("saKode").innerHTML = opts;
-      if (prevSa) document.getElementById("saKode").value = prevSa;
+      const kbEl = document.getElementById("kbRekening");
+      if (kbEl) {
+        const kasOpts = sorted
+          .filter(a =>
+            String(a.nama).toLowerCase().includes("kas") ||
+            String(a.nama).toLowerCase().includes("bank") ||
+            String(a.kelompok).toUpperCase() === "KAS" ||
+            String(a.kelompok).toUpperCase() === "BANK" ||
+            String(a.kode).startsWith("111") ||
+            String(a.kode).startsWith("112")
+          )
+          .map(a => `<option value="${escapeAttr(a.kode)}">${escapeHtml(a.kode)} — ${escapeHtml(a.nama)}</option>`)
+          .join("");
+        const prevKb = kbEl.value;
+        kbEl.innerHTML = kasOpts || opts;
+        if (prevKb) kbEl.value = prevKb;
+      }
     }
 
     function previewJurnal() {
-      const bukti = document.getElementById("jBukti").value.trim() || "(Auto)";
-      const tgl = document.getElementById("jTanggal").value;
-      const ket = document.getElementById("jKet").value.trim() || "-";
-      const dNom = Number(document.getElementById("jDebitNom").value || 0);
-      const kNom = Number(document.getElementById("jKreditNom").value || 0);
-      document.getElementById("boxPreviewJurnal").innerHTML = `
+      const bukti = getElVal("jBukti").trim() || "(Auto)";
+      const tgl = getElVal("jTanggal");
+      const ket = getElVal("jKet").trim() || "-";
+      const dNom = Number(getElVal("jDebitNom") || 0);
+      const kNom = Number(getElVal("jKreditNom") || 0);
+      const buktiUrl = getElVal("jBuktiUrl").trim();
+      const buktiNama = getElVal("jBuktiNama").trim() || draftBuktiLampiran.name;
+      const infoBukti = buktiUrl ? `Bukti Drive: ${buktiUrl}` : (buktiNama ? `File: ${buktiNama}` : "Tanpa bukti");
+
+      setElHtml("boxPreviewJurnal", `
         <div class="status-box info-box">
-          Preview: Bukti <strong>${bukti}</strong> | Tgl <strong>${tgl}</strong> | ${ket} | Debet ${fmt(dNom)} / Kredit ${fmt(kNom)}
-        </div>`;
+          Preview: Bukti <strong>${escapeHtml(bukti)}</strong> | Tgl <strong>${escapeHtml(tgl)}</strong> | ${escapeHtml(ket)} | Debet ${fmt(dNom)} / Kredit ${fmt(kNom)} | ${escapeHtml(infoBukti)}
+        </div>`);
     }
 
-    function tambahJurnal(e) {
+    async function tambahJurnal(e) {
       e.preventDefault();
-      const buktiInput = document.getElementById("jBukti").value.trim();
-      const tanggal = document.getElementById("jTanggal").value;
-      const ket = document.getElementById("jKet").value.trim();
-      const dKode = document.getElementById("jDebitAkun").value;
-      const dNom = Number(document.getElementById("jDebitNom").value);
-      const kKode = document.getElementById("jKreditAkun").value;
-      const kNom = Number(document.getElementById("jKreditNom").value);
+      const buktiInput = getElVal("jBukti").trim();
+      const tanggal = getElVal("jTanggal");
+      const ket = getElVal("jKet").trim();
+      const dKode = getElVal("jDebitAkun");
+      const dNom = Number(getElVal("jDebitNom"));
+      const kKode = getElVal("jKreditAkun");
+      const kNom = Number(getElVal("jKreditNom"));
+
+      if (!dKode || !kKode) {
+        alert("Tabrek masih kosong. Silakan buat akun terlebih dahulu di menu 2. Tabrek.");
+        return;
+      }
 
       if (dNom !== kNom || dNom <= 0) {
         alert("Nominal Debet dan Kredit harus sama dan lebih dari 0.");
         return;
+      }
+
+      let buktiUrl = getElVal("jBuktiUrl").trim();
+      const buktiName = getElVal("jBuktiNama").trim() || draftBuktiLampiran.name || "";
+
+      if (draftBuktiLampiran.base64 && !buktiUrl && (state.setup.driveWebAppUrl || "").trim()) {
+        buktiUrl = await uploadBuktiKeDrive();
       }
 
       const dAkun = state.coa.find(x => x.kode === dKode);
@@ -864,86 +1408,150 @@
         kKode,
         kNama: kAkun ? kAkun.nama : kKode,
         kNom,
+        buktiUrl,
+        buktiName,
         posted: false
       });
 
       e.target.reset();
-      document.getElementById("jTanggal").valueAsDate = new Date();
-      document.getElementById("boxPreviewJurnal").innerHTML = "";
+      bersihkanBuktiForm();
+      const tglInput = document.getElementById("jTanggal");
+      if (tglInput) tglInput.valueAsDate = new Date();
+      setElHtml("boxPreviewJurnal", "");
+      setElHtml("hasilJurnal", `<div class="status-box ok">Jurnal <strong>${escapeHtml(bukti)}</strong> berhasil disimpan (status DRAFT).</div>`);
       simpanState();
     }
 
+    function hapusJurnal(idx) {
+      const trx = state.jurnal[idx];
+      if (!trx) return;
+
+      const infoPosted = trx.posted ? " (saldo rekening POSTED akan dikembalikan otomatis)" : "";
+      if (!confirm(`Hapus jurnal No. Bukti "${trx.bukti}" — "${trx.ket}"${infoPosted}?`)) return;
+
+      if (trx.posted) {
+        const akD = state.coa.find(a => a.kode === trx.dKode);
+        const akK = state.coa.find(a => a.kode === trx.kKode);
+        if (akD) akD.saldo -= (akD.sn === "Debit" ? Number(trx.dNom) : -Number(trx.dNom));
+        if (akK) akK.saldo -= (akK.sn === "Kredit" ? Number(trx.kNom) : -Number(trx.kNom));
+      }
+
+      state.jurnal.splice(idx, 1);
+      setElVal("inputBuktiBaru", "");
+      simpanState();
+      setElHtml("hasilJurnal", `<div class="status-box info-box">Jurnal <strong>${escapeHtml(trx.bukti)}</strong> berhasil dihapus.</div>`);
+    }
+
     function isiFormBukti() {
-      const idx = Number(document.getElementById("pilihItemBukti").value);
+      const idx = Number(getElVal("pilihItemBukti"));
       if (state.jurnal[idx]) {
-        document.getElementById("inputBuktiBaru").value = state.jurnal[idx].bukti;
+        setElVal("inputBuktiBaru", state.jurnal[idx].bukti);
       }
     }
 
     function simpanGantiBukti() {
-      const idx = Number(document.getElementById("pilihItemBukti").value);
-      const baru = document.getElementById("inputBuktiBaru").value.trim();
-      const box = document.getElementById("hasilGantiBukti");
+      const idx = Number(getElVal("pilihItemBukti"));
+      const baru = getElVal("inputBuktiBaru").trim();
       if (!state.jurnal[idx] || !baru) {
-        box.innerHTML = `<div class="status-box err">Pilih transaksi dan isi nomor bukti baru.</div>`;
+        setElHtml("hasilGantiBukti", `<div class="status-box err">Pilih transaksi dan isi nomor bukti baru.</div>`);
         return;
       }
       state.jurnal[idx].bukti = baru;
       simpanState();
-      box.innerHTML = `<div class="status-box ok">Nomor bukti item #${idx + 1} diperbarui menjadi <strong>${baru}</strong>.</div>`;
+      setElHtml("hasilGantiBukti", `<div class="status-box ok">Nomor bukti item #${idx + 1} diperbarui menjadi <strong>${escapeHtml(baru)}</strong>.</div>`);
     }
 
     function simpanAkun() {
-      const kode = document.getElementById("tKode").value.trim();
-      const nama = document.getElementById("tNama").value.trim();
-      const kelompok = document.getElementById("tKelompok").value.trim() || "Umum";
-      const sn = document.getElementById("tSN").value;
-      const saldo = Number(document.getElementById("tSaldo").value || 0);
-      const box = document.getElementById("hasilTabrek");
+      const kode = getElVal("tKode").trim();
+      const nama = getElVal("tNama").trim();
+      const kelompok = getElVal("tKelompok").trim() || "Umum";
+      const sn = getElVal("tSN") || "Debit";
+      const saldo = Number(getElVal("tSaldo") || 0);
 
-      if (!kode || !nama) {
-        box.innerHTML = `<div class="status-box err">Kode Rekening dan Nama Rekening wajib diisi.</div>`;
+      if (!kode) {
+        setElHtml("hasilTabrek", `<div class="status-box err">Kode Rekening (REK) wajib diisi.</div>`);
         return;
       }
 
       const idx = state.coa.findIndex(x => x.kode === kode);
       if (idx >= 0) {
         state.coa[idx] = { kode, nama, kelompok, sn, saldo };
-        box.innerHTML = `<div class="status-box ok">Rekening <strong>${kode} — ${nama}</strong> berhasil diperbarui.</div>`;
+        setElHtml("hasilTabrek", `<div class="status-box ok">Rekening <strong>${escapeHtml(kode)}${nama ? ` — ${escapeHtml(nama)}` : ""}</strong> berhasil diperbarui.</div>`);
       } else {
         state.coa.push({ kode, nama, kelompok, sn, saldo });
-        box.innerHTML = `<div class="status-box ok">Rekening baru <strong>${kode} — ${nama}</strong> berhasil ditambahkan.</div>`;
+        setElHtml("hasilTabrek", `<div class="status-box ok">Rekening baru <strong>${escapeHtml(kode)}${nama ? ` — ${escapeHtml(nama)}` : ""}</strong> berhasil ditambahkan.</div>`);
       }
+      setElVal("tKode", "");
+      setElVal("tNama", "");
+      setElVal("tKelompok", "");
+      setElVal("tSaldo", "0");
+      simpanState();
+    }
+
+    function hapusAkun(kode) {
+      const target = state.coa.find(x => x.kode === kode);
+      if (!target) return;
+
+      const labelAkun = `${target.kode}${target.nama ? ` — ${target.nama}` : ""}`;
+      if (!confirm(`Hapus rekening "${labelAkun}" dari Tabrek?`)) return;
+
+      state.coa = state.coa.filter(x => x.kode !== kode);
+      simpanState();
+      setElHtml("hasilTabrek", `<div class="status-box info-box">Rekening <strong>${escapeHtml(labelAkun)}</strong> telah dihapus dari Tabrek.</div>`);
+    }
+
+    function simpanAkunKredit() {
+      const kode = getElVal("akKode").trim();
+      const nama = getElVal("akNama").trim();
+      const kelompok = getElVal("akKelompok").trim() || "Kewajiban / Ekuitas";
+      const saldo = Number(getElVal("akSaldo") || 0);
+
+      if (!kode || !nama) {
+        setElHtml("hasilAkunKredit", `<div class="status-box err">Kode Akun Kredit dan Nama Akun Kredit wajib diisi.</div>`);
+        return;
+      }
+
+      const row = { kode, nama, kelompok, sn: "Kredit", saldo };
+      const idx = state.coa.findIndex(x => x.kode === kode);
+      if (idx >= 0) {
+        state.coa[idx] = row;
+        setElHtml("hasilAkunKredit", `<div class="status-box ok">Akun Kredit <strong>${escapeHtml(kode)} — ${escapeHtml(nama)}</strong> berhasil diperbarui.</div>`);
+      } else {
+        state.coa.push(row);
+        setElHtml("hasilAkunKredit", `<div class="status-box ok">Akun Kredit baru <strong>${escapeHtml(kode)} — ${escapeHtml(nama)}</strong> berhasil ditambahkan.</div>`);
+      }
+
+      setElVal("akKode", "");
+      setElVal("akNama", "");
+      setElVal("akKelompok", "");
+      setElVal("akSaldo", "0");
       simpanState();
     }
 
     function reindexTabrek() {
-      state.coa.sort((a, b) => a.kode.localeCompare(b.kode, undefined, { numeric: true }));
+      state.coa.sort((a, b) => String(a.kode).localeCompare(String(b.kode), undefined, { numeric: true }));
       simpanState();
-      document.getElementById("hasilTabrek").innerHTML =
-        `<div class="status-box ok">Tabel Rekening berhasil di-reindex berdasarkan kode rekening.</div>`;
+      setElHtml("hasilTabrek", `<div class="status-box ok">Tabel Rekening berhasil di-reindex berdasarkan kode rekening.</div>`);
     }
 
     function isiSaldoAwalInput() {
-      const kode = document.getElementById("saKode").value;
+      const kode = getElVal("saKode");
       const ak = state.coa.find(x => x.kode === kode);
-      if (ak) document.getElementById("saNilai").value = ak.saldo;
+      if (ak) setElVal("saNilai", ak.saldo);
     }
 
     function simpanSaldoAwal() {
-      const kode = document.getElementById("saKode").value;
-      const nilai = Number(document.getElementById("saNilai").value || 0);
+      const kode = getElVal("saKode");
+      const nilai = Number(getElVal("saNilai") || 0);
       const ak = state.coa.find(x => x.kode === kode);
       if (!ak) return;
       ak.saldo = nilai;
       simpanState();
-      document.getElementById("hasilSaldoAwal").innerHTML =
-        `<div class="status-box ok">Saldo awal <strong>${ak.kode} — ${ak.nama}</strong> diset ke <strong>${fmt(nilai)}</strong>.</div>`;
+      setElHtml("hasilSaldoAwal", `<div class="status-box ok">Saldo awal <strong>${escapeHtml(ak.kode)} — ${escapeHtml(ak.nama)}</strong> diset ke <strong>${fmt(nilai)}</strong>.</div>`);
     }
 
     function importCoaJSON(e) {
-      const file = e.target.files[0];
-      const box = document.getElementById("hasilImportCoa");
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
@@ -952,7 +1560,7 @@
           const list = Array.isArray(parsed) ? parsed : parsed.coa;
           if (!Array.isArray(list)) throw new Error("Format JSON tidak sesuai.");
           list.forEach(item => {
-            if (!item.kode || !item.nama) return;
+            if (!item || !item.kode || !item.nama) return;
             const idx = state.coa.findIndex(x => x.kode === String(item.kode));
             const row = {
               kode: String(item.kode),
@@ -965,9 +1573,9 @@
             else state.coa.push(row);
           });
           simpanState();
-          box.innerHTML = `<div class="status-box ok">Berhasil mengimpor ${list.length} rekening.</div>`;
+          setElHtml("hasilImportCoa", `<div class="status-box ok">Berhasil mengimpor ${list.length} rekening.</div>`);
         } catch (err) {
-          box.innerHTML = `<div class="status-box err">Gagal impor: ${err.message}</div>`;
+          setElHtml("hasilImportCoa", `<div class="status-box err">Gagal impor: ${escapeHtml(err.message)}</div>`);
         }
       };
       reader.readAsText(file);
@@ -975,9 +1583,8 @@
 
     function prosesPostingGL() {
       const belum = state.jurnal.filter(j => !j.posted);
-      const box = document.getElementById("hasilPosting");
       if (!belum.length) {
-        box.innerHTML = `<div class="status-box ok">Tidak ada jurnal DRAFT yang perlu diposting ke General Ledger.</div>`;
+        setElHtml("hasilPosting", `<div class="status-box ok">Tidak ada jurnal DRAFT yang perlu diposting ke General Ledger.</div>`);
         return;
       }
 
@@ -990,21 +1597,20 @@
       });
 
       simpanState();
-      document.getElementById("hasilPosting").innerHTML =
-        `<div class="status-box ok">Posting GL selesai: ${belum.length} transaksi jurnal dipindahkan ke saldo rekening.</div>`;
+      setElHtml("hasilPosting", `<div class="status-box ok">Posting GL selesai: ${belum.length} transaksi jurnal dipindahkan ke saldo rekening.</div>`);
     }
 
     function cekArusKas() {
       const kasMasuk = state.jurnal
-        .filter(j => j.dKode === "101" || j.dNama.toLowerCase().includes("kas"))
+        .filter(j => j.dKode === "111" || String(j.dNama).toLowerCase().includes("kas"))
         .reduce((s, j) => s + Number(j.dNom), 0);
       const kasKeluar = state.jurnal
-        .filter(j => j.kKode === "101" || j.kNama.toLowerCase().includes("kas"))
+        .filter(j => j.kKode === "111" || String(j.kNama).toLowerCase().includes("kas"))
         .reduce((s, j) => s + Number(j.kNom), 0);
-      document.getElementById("hasilPosting").innerHTML = `
+      setElHtml("hasilPosting", `
         <div class="status-box info-box">
           Ringkasan Arus Kas (dari Jurnal): Kas Masuk ${fmt(kasMasuk)} | Kas Keluar ${fmt(kasKeluar)} | Selisih Bersih ${fmt(kasMasuk - kasKeluar)}
-        </div>`;
+        </div>`);
     }
 
     function hitungSemua() {
@@ -1020,7 +1626,7 @@
         <div class="status-box ${selisih === 0 ? "ok" : "err"}">
           Total Debet: ${fmt(totD)} | Total Kredit: ${fmt(totK)} | Selisih: ${fmt(selisih)}
         </div>`;
-      document.getElementById("hasilUtility").innerHTML = html;
+      setElHtml("hasilUtility", html);
       return selisih;
     }
 
@@ -1035,20 +1641,40 @@
     }
 
     function resetSemuaData() {
-      if (confirm("Kembalikan semua data ke pengaturan dan saldo awal?")) {
-        state = structuredClone(dataDefault);
+      if (confirm("Kembalikan Tabrek ke daftar awal RAI 2019 dan reset pengaturan?")) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = cloneObj(dataDefault);
         simpanState();
       }
     }
 
     function simpanSetup() {
-      state.setup.namaUsaha = document.getElementById("sNamaUsaha").value.trim() || dataDefault.setup.namaUsaha;
-      state.setup.periode = document.getElementById("sPeriode").value.trim() || dataDefault.setup.periode;
-      state.setup.mataUang = document.getElementById("sMataUang").value.trim() || "Rp";
-      state.setup.username = document.getElementById("sUsername").value.trim() || dataDefault.setup.username;
-      state.setup.jabatan = document.getElementById("sJabatan").value.trim() || dataDefault.setup.jabatan;
+      const folderUrlInput = getElVal("sDriveFolderUrl").trim() || DEFAULT_DRIVE_FOLDER_URL;
+      const folderIdInput = ekstrakFolderIdDariUrl(getElVal("sDriveFolderId").trim() || folderUrlInput);
+
+      state.setup.namaUsaha = getElVal("sNamaUsaha").trim() || dataDefault.setup.namaUsaha;
+      state.setup.periode = getElVal("sPeriode").trim() || dataDefault.setup.periode;
+      state.setup.mataUang = getElVal("sMataUang").trim() || "Rp";
+      state.setup.username = getElVal("sUsername").trim() || dataDefault.setup.username;
+      state.setup.jabatan = getElVal("sJabatan").trim() || dataDefault.setup.jabatan;
+      state.setup.driveFolderId = folderIdInput;
+      state.setup.driveFolderUrl = folderUrlInput;
+      state.setup.driveWebAppUrl = getElVal("sDriveWebAppUrl").trim();
       simpanState();
-      document.getElementById("hasilSetup").innerHTML = `<div class="status-box ok">Pengaturan berhasil disimpan.</div>`;
+      setElHtml("hasilSetup", `<div class="status-box ok">Pengaturan &amp; folder Google Drive berhasil disimpan.</div>`);
+    }
+
+    function renderStatusDrive() {
+      const folderId = ekstrakFolderIdDariUrl(state.setup.driveFolderId || state.setup.driveFolderUrl);
+      const folderUrl = state.setup.driveFolderUrl || `https://drive.google.com/drive/folders/${folderId}?usp=drive_link`;
+      const linkBtn = document.getElementById("linkFolderBuktiDrive");
+      if (linkBtn) linkBtn.href = folderUrl;
+
+      const hasUrl = Boolean((state.setup.driveWebAppUrl || "").trim());
+      setElHtml("statusKoneksiDrive", hasUrl
+        ? `<div class="status-box ok">Auto-upload ke Google Drive aktif → Folder ID: <strong>${escapeHtml(folderId)}</strong> (<a href="${escapeAttr(folderUrl)}" target="_blank" rel="noopener noreferrer">Buka Folder</a>).</div>`
+        : `<div class="status-box info-box">Folder tujuan terpasang: <strong>${escapeHtml(folderId)}</strong> (<a href="${escapeAttr(folderUrl)}" target="_blank" rel="noopener noreferrer">Buka Folder</a>). Isi Web App URL di atas untuk mengaktifkan auto-upload file bukti.</div>`
+      );
     }
 
     function filterTanggal(itemTgl, dari, sampai) {
@@ -1058,161 +1684,224 @@
     }
 
     function renderBukuJurnal() {
-      const dari = document.getElementById("bjTglDari").value;
-      const sampai = document.getElementById("bjTglSampai").value;
+      const dari = getElVal("bjTglDari");
+      const sampai = getElVal("bjTglSampai");
       const rows = state.jurnal
-        .map((j, i) => ({ ...j, no: i + 1 }))
+        .map((j, idx) => ({ ...j, idx, no: idx + 1 }))
         .filter(j => filterTanggal(j.tanggal, dari, sampai));
 
-      document.getElementById("tabelBukuJurnal").innerHTML = rows.map(j => `
+      setElHtml("tabelBukuJurnal", rows.map(j => `
         <tr>
           <td>${j.no}</td>
-          <td>${j.bukti}</td>
-          <td>${j.tanggal}</td>
-          <td>${j.ket}</td>
-          <td>${j.dKode} ${j.dNama}</td>
-          <td>${j.kKode} ${j.kNama}</td>
+          <td>${escapeHtml(j.bukti)}</td>
+          <td>${escapeHtml(j.tanggal)}</td>
+          <td>${escapeHtml(j.ket)}</td>
+          <td>${escapeHtml(j.dKode)} ${escapeHtml(j.dNama)}</td>
+          <td>${escapeHtml(j.kKode)} ${escapeHtml(j.kNama)}</td>
           <td class="num">${fmt(j.dNom)}</td>
+          <td class="center">${renderBuktiCell(j)}</td>
           <td class="center"><span class="badge ${j.posted ? "badge-posted" : "badge-draft"}">${j.posted ? "POSTED" : "DRAFT"}</span></td>
+          <td class="center">
+            <button type="button" class="btn btn-danger btn-sm" onclick="hapusJurnal(${j.idx})">Hapus</button>
+          </td>
         </tr>
-      `).join("") || `<tr><td colspan="8" class="center">Tidak ada data jurnal pada rentang tanggal ini.</td></tr>`;
+      `).join("") || "");
     }
 
     function renderBukuPembantu() {
-      const dari = document.getElementById("bpTglDari").value;
-      const sampai = document.getElementById("bpTglSampai").value;
-      const rek = document.getElementById("bpRekening").value;
-      const rows = state.jurnal.filter(j => filterTanggal(j.tanggal, dari, sampai) && (j.dKode === rek || j.kKode === rek));
+      const dari = getElVal("bpTglDari");
+      const sampai = getElVal("bpTglSampai");
+      const rek = getElVal("bpRekening");
+      const rows = rek
+        ? state.jurnal
+            .map((j, idx) => ({ ...j, idx }))
+            .filter(j => filterTanggal(j.tanggal, dari, sampai) && (j.dKode === rek || j.kKode === rek))
+        : [];
 
-      document.getElementById("tabelBukuPembantu").innerHTML = rows.map(j => `
+      setElHtml("tabelBukuPembantu", rows.map(j => `
         <tr>
-          <td>${j.tanggal}</td>
-          <td>${j.bukti}</td>
-          <td>${j.ket}</td>
+          <td>${escapeHtml(j.tanggal)}</td>
+          <td>${escapeHtml(j.bukti)}</td>
+          <td>${escapeHtml(j.ket)}</td>
           <td class="num">${j.dKode === rek ? fmt(j.dNom) : "-"}</td>
           <td class="num">${j.kKode === rek ? fmt(j.kNom) : "-"}</td>
+          <td class="center">
+            <button type="button" class="btn btn-danger btn-sm" onclick="hapusJurnal(${j.idx})">Hapus</button>
+          </td>
         </tr>
-      `).join("") || `<tr><td colspan="5" class="center">Belum ada mutasi pada rekening ini.</td></tr>`;
+      `).join("") || "");
     }
 
     function renderBukuKasBank() {
-      const dari = document.getElementById("kbTglDari").value;
-      const sampai = document.getElementById("kbTglSampai").value;
-      const rek = document.getElementById("kbRekening").value;
-      const rows = state.jurnal.filter(j => filterTanggal(j.tanggal, dari, sampai) && (j.dKode === rek || j.kKode === rek));
+      const dari = getElVal("kbTglDari");
+      const sampai = getElVal("kbTglSampai");
+      const rek = getElVal("kbRekening");
+      const rows = rek
+        ? state.jurnal
+            .map((j, idx) => ({ ...j, idx }))
+            .filter(j => filterTanggal(j.tanggal, dari, sampai) && (j.dKode === rek || j.kKode === rek))
+        : [];
 
-      document.getElementById("tabelBukuKasBank").innerHTML = rows.map(j => `
+      setElHtml("tabelBukuKasBank", rows.map(j => `
         <tr>
-          <td>${j.tanggal}</td>
-          <td>${j.bukti}</td>
-          <td>${j.ket}</td>
+          <td>${escapeHtml(j.tanggal)}</td>
+          <td>${escapeHtml(j.bukti)}</td>
+          <td>${escapeHtml(j.ket)}</td>
           <td class="num">${j.dKode === rek ? fmt(j.dNom) : "-"}</td>
           <td class="num">${j.kKode === rek ? fmt(j.kNom) : "-"}</td>
+          <td class="center">
+            <button type="button" class="btn btn-danger btn-sm" onclick="hapusJurnal(${j.idx})">Hapus</button>
+          </td>
         </tr>
-      `).join("") || `<tr><td colspan="5" class="center">Belum ada mutasi kas/bank pada filter ini.</td></tr>`;
+      `).join("") || "");
     }
 
     function renderSemua() {
-      document.getElementById("infoUsaha").innerHTML =
-        `USERNAME: ${state.setup.username}<br>${state.setup.namaUsaha} • ${state.setup.periode}`;
-      document.getElementById("metaUser").textContent = state.setup.username;
-      document.getElementById("metaJabatan").textContent = state.setup.jabatan;
-      document.getElementById("judulReport").textContent = `${state.setup.namaUsaha} — Periode ${state.setup.periode}`;
+      try {
+        setElHtml("infoUsaha", `USERNAME: ${escapeHtml(state.setup.username)}<br>${escapeHtml(state.setup.namaUsaha)} • ${escapeHtml(state.setup.periode)}`);
+        setElText("metaUser", state.setup.username);
+        setElText("metaJabatan", state.setup.jabatan);
+        setElText("judulReport", `${state.setup.namaUsaha} — Periode ${state.setup.periode}`);
 
-      document.getElementById("sNamaUsaha").value = state.setup.namaUsaha;
-      document.getElementById("sPeriode").value = state.setup.periode;
-      document.getElementById("sMataUang").value = state.setup.mataUang;
-      document.getElementById("sUsername").value = state.setup.username;
-      document.getElementById("sJabatan").value = state.setup.jabatan;
+        setElVal("sNamaUsaha", state.setup.namaUsaha);
+        setElVal("sPeriode", state.setup.periode);
+        setElVal("sMataUang", state.setup.mataUang);
+        setElVal("sUsername", state.setup.username);
+        setElVal("sJabatan", state.setup.jabatan);
+        setElVal("sDriveFolderId", state.setup.driveFolderId || DEFAULT_DRIVE_FOLDER_ID);
+        setElVal("sDriveFolderUrl", state.setup.driveFolderUrl || DEFAULT_DRIVE_FOLDER_URL);
+        setElVal("sDriveWebAppUrl", state.setup.driveWebAppUrl || "");
 
-      renderSelectAkun();
+        renderStatusDrive();
+        renderSelectAkun();
 
-      // Render Jurnal
-      document.getElementById("tabelJurnal").innerHTML = state.jurnal.map((j, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>${j.bukti}</td>
-          <td>${j.tanggal}</td>
-          <td>${j.ket}</td>
-          <td>${j.dKode} ${j.dNama}</td>
-          <td>${j.kKode} ${j.kNama}</td>
-          <td class="num">${fmt(j.dNom)}</td>
-          <td class="center"><span class="badge ${j.posted ? "badge-posted" : "badge-draft"}">${j.posted ? "POSTED" : "DRAFT"}</span></td>
-        </tr>
-      `).join("") || `<tr><td colspan="8" class="center">Belum ada transaksi jurnal.</td></tr>`;
-
-      // Pilihan Ganti No. Bukti
-      const selBukti = document.getElementById("pilihItemBukti");
-      selBukti.innerHTML = state.jurnal.length
-        ? state.jurnal.map((j, i) => `<option value="${i}">ITM ${i + 1} — ${j.bukti} (${j.ket})</option>`).join("")
-        : `<option value="">Belum ada jurnal</option>`;
-      if (state.jurnal.length && !document.getElementById("inputBuktiBaru").value) {
-        document.getElementById("inputBuktiBaru").value = state.jurnal[0].bukti;
-      }
-
-      // Render Tabrek & Daftar Saldo
-      const sortedCoa = [...state.coa].sort((a, b) => a.kode.localeCompare(b.kode, undefined, { numeric: true }));
-      const coaRows = sortedCoa.map(a => `
-        <tr>
-          <td>${a.kode}</td>
-          <td>${a.nama}</td>
-          <td>${a.kelompok}</td>
-          <td class="center">${a.sn}</td>
-          <td class="num">${fmt(a.saldo)}</td>
-        </tr>
-      `).join("");
-      document.getElementById("tabelTabrek").innerHTML = coaRows;
-      document.getElementById("tabelDaftarSaldo").innerHTML = coaRows;
-
-      if (!document.getElementById("saNilai").value && sortedCoa[0]) {
-        document.getElementById("saNilai").value = sortedCoa[0].saldo;
-      }
-
-      // Info Posting
-      const jmlDraft = state.jurnal.filter(j => !j.posted).length;
-      document.getElementById("infoPosting").textContent =
-        `Jumlah jurnal berstatus DRAFT siap diposting: ${jmlDraft} transaksi.`;
-
-      // Render Report (Neraca Saldo)
-      let totD = 0, totK = 0;
-      const rowsReport = sortedCoa.map(a => {
-        const dVal = a.sn === "Debit" ? Number(a.saldo) : 0;
-        const kVal = a.sn === "Kredit" ? Number(a.saldo) : 0;
-        totD += dVal;
-        totK += kVal;
-        return `
+        setElHtml("tabelJurnal", state.jurnal.map((j, i) => `
           <tr>
-            <td>${a.kode}</td>
-            <td>${a.nama}</td>
-            <td class="num">${dVal ? fmt(dVal) : ""}</td>
-            <td class="num">${kVal ? fmt(kVal) : ""}</td>
-          </tr>`;
-      }).join("");
+            <td>${i + 1}</td>
+            <td>${escapeHtml(j.bukti)}</td>
+            <td>${escapeHtml(j.tanggal)}</td>
+            <td>${escapeHtml(j.ket)}</td>
+            <td>${escapeHtml(j.dKode)} ${escapeHtml(j.dNama)}</td>
+            <td>${escapeHtml(j.kKode)} ${escapeHtml(j.kNama)}</td>
+            <td class="num">${fmt(j.dNom)}</td>
+            <td class="center">${renderBuktiCell(j)}</td>
+            <td class="center"><span class="badge ${j.posted ? "badge-posted" : "badge-draft"}">${j.posted ? "POSTED" : "DRAFT"}</span></td>
+            <td class="center">
+              <button type="button" class="btn btn-danger btn-sm" onclick="hapusJurnal(${i})">Hapus</button>
+            </td>
+          </tr>
+        `).join("") || "");
 
-      document.getElementById("tabelReport").innerHTML = rowsReport + `
-        <tr>
-          <td colspan="2"><strong>TOTAL</strong></td>
-          <td class="num"><strong>${fmt(totD)}</strong></td>
-          <td class="num"><strong>${fmt(totK)}</strong></td>
-        </tr>`;
+        const selBukti = document.getElementById("pilihItemBukti");
+        if (selBukti) {
+          selBukti.innerHTML = state.jurnal.length
+            ? state.jurnal.map((j, i) => `<option value="${i}">ITM ${i + 1} — ${escapeHtml(j.bukti)} (${escapeHtml(j.ket)})</option>`).join("")
+            : `<option value="">Belum ada jurnal</option>`;
+          if (state.jurnal.length && !getElVal("inputBuktiBaru")) {
+            setElVal("inputBuktiBaru", state.jurnal[0].bukti);
+          }
+        }
 
-      const sel = totD - totK;
-      const stBox = document.getElementById("statusBalance");
-      stBox.className = `status-box ${sel === 0 ? "ok" : "err"}`;
-      stBox.textContent = sel === 0
-        ? `BALANCE (Seimbang: ${fmt(totD)})`
-        : `TIDAK BALANCE (Selisih: ${fmt(sel)})`;
+        const sortedCoa = [...state.coa].sort((a, b) => String(a.kode).localeCompare(String(b.kode), undefined, { numeric: true }));
+        const saldoRows = sortedCoa.map(a => `
+          <tr>
+            <td>${escapeHtml(a.kode)}</td>
+            <td>${escapeHtml(a.nama)}</td>
+            <td>${escapeHtml(a.kelompok)}</td>
+            <td class="center">${escapeHtml(a.sn)}</td>
+            <td class="num">${fmt(a.saldo)}</td>
+            <td class="center">
+              <button type="button" class="btn btn-danger btn-sm" onclick="hapusAkun('${escapeAttr(a.kode)}')">Hapus</button>
+            </td>
+          </tr>
+        `).join("");
 
-      renderBukuJurnal();
-      renderBukuPembantu();
-      renderBukuKasBank();
+        setElHtml("tabelTabrek", saldoRows);
+        setElHtml("tabelDaftarSaldo", saldoRows);
+
+        const akunKreditList = sortedCoa.filter(a => a.sn === "Kredit");
+        const totalAkunKredit = akunKreditList.reduce((sum, a) => sum + Number(a.saldo || 0), 0);
+        const kreditRowsHtml = akunKreditList.length
+          ? akunKreditList.map(a => `
+              <tr>
+                <td>${escapeHtml(a.kode)}</td>
+                <td>${escapeHtml(a.nama)}</td>
+                <td>${escapeHtml(a.kelompok)}</td>
+                <td class="center">${escapeHtml(a.sn)}</td>
+                <td class="num">${fmt(a.saldo)}</td>
+                <td class="center">
+                  <button type="button" class="btn btn-danger btn-sm" onclick="hapusAkun('${escapeAttr(a.kode)}')">Hapus</button>
+                </td>
+              </tr>
+            `).join("") + `
+              <tr>
+                <td colspan="4"><strong>TOTAL SALDO AKUN KREDIT</strong></td>
+                <td class="num"><strong>${fmt(totalAkunKredit)}</strong></td>
+                <td class="center">-</td>
+              </tr>`
+          : "";
+
+        setElHtml("tabelJurnalAkunKredit", kreditRowsHtml);
+        setElHtml("tabelTabrekAkunKredit", kreditRowsHtml);
+
+        if (!getElVal("saNilai") && sortedCoa[0]) {
+          setElVal("saNilai", sortedCoa[0].saldo);
+        }
+
+        const jmlDraft = state.jurnal.filter(j => !j.posted).length;
+        setElText("infoPosting", `Jumlah jurnal berstatus DRAFT siap diposting: ${jmlDraft} transaksi.`);
+
+        let totD = 0, totK = 0;
+        const rowsReport = sortedCoa.map(a => {
+          const dVal = a.sn === "Debit" ? Number(a.saldo) : 0;
+          const kVal = a.sn === "Kredit" ? Number(a.saldo) : 0;
+          totD += dVal;
+          totK += kVal;
+          return `
+            <tr>
+              <td>${escapeHtml(a.kode)}</td>
+              <td>${escapeHtml(a.nama)}</td>
+              <td class="num">${dVal ? fmt(dVal) : ""}</td>
+              <td class="num">${kVal ? fmt(kVal) : ""}</td>
+            </tr>`;
+        }).join("");
+
+        setElHtml("tabelReport", rowsReport + `
+          <tr>
+            <td colspan="2"><strong>TOTAL</strong></td>
+            <td class="num"><strong>${fmt(totD)}</strong></td>
+            <td class="num"><strong>${fmt(totK)}</strong></td>
+          </tr>`);
+
+        const sel = totD - totK;
+        const stBox = document.getElementById("statusBalance");
+        if (stBox) {
+          stBox.className = `status-box ${sel === 0 ? "ok" : "err"}`;
+          stBox.textContent = sel === 0
+            ? `BALANCE (Seimbang: ${fmt(totD)})`
+            : `TIDAK BALANCE (Selisih: ${fmt(sel)})`;
+        }
+
+        renderBukuJurnal();
+        renderBukuPembantu();
+        renderBukuKasBank();
+        renderPreviewBuktiLampiran();
+      } catch (err) {
+        console.error("Render error:", err);
+      }
     }
+
+    const urlEl = document.getElementById("jBuktiUrl");
+    const namaEl = document.getElementById("jBuktiNama");
+    if (urlEl) urlEl.addEventListener("input", renderPreviewBuktiLampiran);
+    if (namaEl) namaEl.addEventListener("input", renderPreviewBuktiLampiran);
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "F2") {
         e.preventDefault();
         const buktiInput = document.getElementById("inputBuktiBaru");
-        if (!document.getElementById("sub-jurnal-bukti").classList.contains("hidden")) {
+        const buktiSec = document.getElementById("sub-jurnal-bukti");
+        if (buktiSec && !buktiSec.classList.contains("hidden") && buktiInput) {
           buktiInput.focus();
         } else {
           bukaMenu("tabrek", document.querySelectorAll(".menu-btn")[1]);
@@ -1223,7 +1912,8 @@
       }
     });
 
-    document.getElementById("jTanggal").valueAsDate = new Date();
+    const tglAwal = document.getElementById("jTanggal");
+    if (tglAwal) tglAwal.valueAsDate = new Date();
     renderSemua();
   </script>
 </body>
