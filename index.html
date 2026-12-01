@@ -175,7 +175,7 @@
     <!-- 2. TABREK (TABEL REKENING) -->
     <section id="sec-tabrek" class="card hidden">
       <h2>2. Tabrek (Tabel Rekening / COA)</h2>
-      <div class="subtitle">Daftar kode akun, nama akun, kelompok, saldo normal, dan saldo berjalan.</div>
+      <div class="subtitle">Tambah atau perbarui kode akun, nama akun, kelompok, saldo normal, dan saldo berjalan.</div>
       <div class="grid-2" style="margin-bottom: 12px;">
         <div>
           <label>Kode Akun</label>
@@ -204,19 +204,7 @@
           <button type="button" class="btn" onclick="simpanAkun()">Tambah / Update Akun</button>
         </div>
       </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>No</th>
-            <th>Nama Akun</th>
-            <th>Kelompok</th>
-            <th class="center">Saldo Normal</th>
-            <th class="num">Saldo</th>
-          </tr>
-        </thead>
-        <tbody id="tabelTabrek"></tbody>
-      </table>
+      <div id="hasilTabrek"></div>
     </section>
 
     <!-- 3. POSTING -->
@@ -394,6 +382,8 @@
         state.coa.push({ kode, nama, kelompok, sn, saldo });
       }
       simpanState();
+      document.getElementById("hasilTabrek").innerHTML =
+        `<div class="status-box ok">Rekening ${kode} — ${nama} tersimpan (${fmt(saldo)}).</div>`;
     }
 
     function prosesPosting() {
@@ -473,17 +463,7 @@
         </tr>
       `).join("") || `<tr><td colspan="6" class="center">Belum ada transaksi jurnal.</td></tr>`;
 
-      // Render Tabrek
       const sortedCoa = [...state.coa].sort((a, b) => a.kode.localeCompare(b.kode));
-      document.getElementById("tabelTabrek").innerHTML = sortedCoa.map(a => `
-        <tr>
-          <td>${a.kode}</td>
-          <td>${a.nama}</td>
-          <td>${a.kelompok}</td>
-          <td class="center">${a.sn}</td>
-          <td class="num">${fmt(a.saldo)}</td>
-        </tr>
-      `).join("");
 
       // Info Posting
       const jmlDraft = state.jurnal.filter(j => !j.posted).length;
