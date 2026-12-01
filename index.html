@@ -6,18 +6,18 @@
   <title>Sistem Akuntansi — RAI 2019 (GLG)</title>
   <style>
     :root {
-      --bg: #153682;
-      --card: #102963;
-      --card-elev: #16367d;
-      --primary: #facc15;
-      --primary-dark: #09183d;
-      --primary-light: #1e408a;
-      --accent: #38bdf8;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --border: #4b74c9;
-      --success: #10b981;
-      --danger: #ef4444;
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --primary: #17357a;
+      --primary-dark: #0f2454;
+      --primary-light: #eff6ff;
+      --accent: #2563eb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d8dee9;
+      --success: #047857;
+      --danger: #b91c1c;
+      --warning: #b45309;
     }
 
     * {
@@ -27,27 +27,27 @@
 
     body {
       margin: 0;
-      background: radial-gradient(circle at top left, #1d46a3 0%, var(--bg) 55%, var(--primary-dark) 100%);
+      background: var(--bg);
       color: var(--text);
       display: flex;
       min-height: 100vh;
     }
 
+    /* Sidebar Menu Utama */
     .sidebar {
       width: 248px;
-      background: linear-gradient(180deg, #0c2152 0%, var(--primary-dark) 100%);
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #fff;
       padding: 18px 14px;
       display: flex;
       flex-direction: column;
       gap: 6px;
       flex-shrink: 0;
-      border-right: 2px solid var(--border);
     }
 
     .brand {
       padding: 0 10px 14px;
-      border-bottom: 1px solid rgba(250, 204, 21, 0.35);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
       margin-bottom: 8px;
     }
 
@@ -58,17 +58,14 @@
       font-size: 16px;
       font-weight: 700;
       letter-spacing: 0.4px;
-      color: var(--primary);
     }
 
     .brand-tag {
       font-size: 11px;
-      background: rgba(250, 204, 21, 0.16);
-      color: var(--primary);
-      border: 1px solid rgba(250, 204, 21, 0.45);
+      background: rgba(255, 255, 255, 0.16);
       padding: 2px 7px;
       border-radius: 999px;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .brand small {
@@ -82,8 +79,8 @@
 
     .menu-btn {
       background: transparent;
-      color: #e2e8f0;
-      border: 1px solid transparent;
+      color: #e0e7ff;
+      border: none;
       text-align: left;
       padding: 10px 14px;
       border-radius: 8px;
@@ -94,30 +91,28 @@
     }
 
     .menu-btn:hover {
-      background: rgba(56, 189, 248, 0.14);
-      border-color: rgba(147, 197, 253, 0.35);
+      background: rgba(255, 255, 255, 0.12);
       color: #fff;
     }
 
     .menu-btn.active {
-      background: var(--primary);
-      color: #09183d;
-      border-color: var(--primary);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     }
 
     .menu-btn.quit {
       margin-top: auto;
-      background: rgba(239, 68, 68, 0.22);
-      border-color: rgba(248, 113, 113, 0.4);
+      background: rgba(239, 68, 68, 0.2);
       color: #fecaca;
     }
 
     .menu-btn.quit:hover {
-      background: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.35);
       color: #fff;
     }
 
+    /* Main Content */
     .main {
       flex: 1;
       padding: 22px 24px;
@@ -148,7 +143,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 20px;
-      box-shadow: 0 4px 14px rgba(5, 15, 40, 0.25);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       margin-bottom: 18px;
     }
 
@@ -175,8 +170,8 @@
 
     .sub-btn {
       background: var(--primary-light);
-      color: #e2e8f0;
-      border: 1px solid var(--border);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
       padding: 7px 12px;
       border-radius: 7px;
       font-size: 12px;
@@ -184,14 +179,9 @@
       cursor: pointer;
     }
 
-    .sub-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
     .sub-btn.active {
       background: var(--primary);
-      color: #09183d;
+      color: #fff;
       border-color: var(--primary);
     }
 
@@ -212,26 +202,22 @@
       font-size: 12px;
       font-weight: 600;
       margin-bottom: 4px;
-      color: #e2e8f0;
+      color: #374151;
     }
 
     input, select, textarea {
       width: 100%;
       padding: 9px 10px;
-      border: 1px solid #5b82d6;
+      border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 14px;
-      background: #0b1e4b;
-      color: #f8fafc;
-    }
-
-    input::placeholder, textarea::placeholder {
-      color: #93a8d4;
+      background: #fff;
+      color: var(--text);
     }
 
     input:focus, select:focus, textarea:focus {
-      outline: 2px solid rgba(250, 204, 21, 0.35);
-      border-color: var(--primary);
+      outline: 2px solid rgba(37, 99, 235, 0.22);
+      border-color: var(--accent);
     }
 
     .btn-row {
@@ -242,9 +228,9 @@
     }
 
     .btn {
-      background: #2563eb;
+      background: var(--primary);
       color: #fff;
-      border: 1px solid #60a5fa;
+      border: none;
       padding: 9px 15px;
       border-radius: 8px;
       font-weight: 600;
@@ -262,35 +248,20 @@
       border-radius: 6px;
     }
 
-    .btn-success {
-      background: #059669;
-      border-color: #34d399;
-      color: #fff;
-    }
-
-    .btn-danger {
-      background: #dc2626;
-      border-color: #f87171;
-      color: #fff;
-    }
-
-    .btn-secondary {
-      background: #334155;
-      border-color: #94a3b8;
-      color: #fff;
-    }
-
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+    .btn-secondary { background: #4b5563; }
     .btn-outline {
-      background: #0b1e4b;
+      background: #fff;
       color: var(--primary);
-      border: 1px solid var(--primary);
+      border: 1px solid #93c5fd;
     }
 
     .bukti-panel {
       margin-top: 14px;
       padding: 14px;
-      border: 1px dashed #60a5fa;
-      background: var(--card-elev);
+      border: 1px dashed #93c5fd;
+      background: #f8fafc;
       border-radius: 10px;
     }
 
@@ -324,7 +295,6 @@
       border-collapse: collapse;
       margin-top: 12px;
       font-size: 13.5px;
-      background: #0b1d47;
     }
 
     th, td {
@@ -335,23 +305,13 @@
     }
 
     th {
-      background: #1d3f8f;
+      background: var(--primary-light);
       color: var(--primary);
       font-weight: 700;
     }
 
-    tbody tr:nth-child(even) {
-      background: rgba(30, 64, 138, 0.28);
-    }
-
-    .num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .center {
-      text-align: center;
-    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .center { text-align: center; }
 
     .badge {
       padding: 3px 8px;
@@ -361,17 +321,8 @@
       display: inline-block;
     }
 
-    .badge-draft {
-      background: rgba(250, 204, 21, 0.2);
-      color: #fde047;
-      border: 1px solid rgba(250, 204, 21, 0.45);
-    }
-
-    .badge-posted {
-      background: rgba(16, 185, 129, 0.2);
-      color: #6ee7b7;
-      border: 1px solid rgba(52, 211, 153, 0.45);
-    }
+    .badge-draft { background: #fef3c7; color: #92400e; }
+    .badge-posted { background: #d1fae5; color: #065f46; }
 
     .status-box {
       padding: 12px 14px;
@@ -381,27 +332,9 @@
       font-size: 13.5px;
     }
 
-    .ok {
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border: 1px solid #34d399;
-    }
-
-    .err {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border: 1px solid #f87171;
-    }
-
-    .info-box {
-      background: rgba(56, 189, 248, 0.16);
-      color: #bae6fd;
-      border: 1px solid #38bdf8;
-    }
-
-    a {
-      color: var(--primary);
-    }
+    .ok { background: #ecfdf5; color: var(--success); border: 1px solid #a7f3d0; }
+    .err { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .info-box { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
 
     .shortcut-hint {
       margin-top: 10px;
@@ -409,12 +342,11 @@
       color: var(--muted);
     }
 
-    .hidden {
-      display: none;
-    }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
+
   <aside class="sidebar">
     <div class="brand" id="sidebarBrand">
       <div class="brand-top">
@@ -439,6 +371,7 @@
       <div><strong>MODUL:</strong> <span id="metaModul">GLG.EXE — JURNAL</span></div>
     </div>
 
+    <!-- 1. JURNAL -->
     <section id="sec-jurnal" class="card">
       <h2>1. Jurnal</h2>
       <div class="subtitle">Entry Jurnal Harian, Bukti Transaksi (Google Drive), Daftar Saldo, Daftar Akun Kredit, Ganti No. Bukti, Buku Jurnal, Buku Pembantu, dan Buku Kas/Bank.</div>
@@ -453,6 +386,7 @@
         <button type="button" class="sub-btn" onclick="bukaSubJurnal('kas-bank', this)">Buku Kas/Bank</button>
       </div>
 
+      <!-- Sub: Data Entry -->
       <div id="sub-jurnal-entry">
         <form id="formJurnal" onsubmit="tambahJurnal(event)">
           <div class="grid-3">
@@ -486,6 +420,7 @@
             </div>
           </div>
 
+          <!-- Penyimpanan Bukti Transaksi ke Google Drive -->
           <div class="bukti-panel">
             <div class="bukti-header-row">
               <label style="font-size:13px; color:var(--primary); margin:0;">
@@ -527,7 +462,6 @@
         </form>
 
         <div id="boxPreviewJurnal"></div>
-        <div id="hasilJurnal"></div>
 
         <table>
           <thead>
@@ -541,13 +475,13 @@
               <th class="num">Jumlah</th>
               <th class="center">Bukti Drive</th>
               <th class="center">Status</th>
-              <th class="center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tabelJurnal"></tbody>
         </table>
       </div>
 
+      <!-- Sub: Daftar Saldo -->
       <div id="sub-jurnal-daftar" class="hidden">
         <div class="subtitle">Ringkasan saldo rekening berjalan saat ini.</div>
         <table>
@@ -558,15 +492,15 @@
               <th>Group Rekening</th>
               <th class="center">Saldo Normal</th>
               <th class="num">Saldo</th>
-              <th class="center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tabelDaftarSaldo"></tbody>
         </table>
       </div>
 
+      <!-- Sub: Daftar Akun Kredit -->
       <div id="sub-jurnal-akun-kredit" class="hidden">
-        <div class="subtitle">Daftar seluruh rekening dengan saldo normal <strong>Kredit</strong>.</div>
+        <div class="subtitle">Daftar seluruh rekening dengan saldo normal <strong>Kredit</strong> (Kewajiban, Ekuitas, Pendapatan, dll.).</div>
         <table>
           <thead>
             <tr>
@@ -575,13 +509,13 @@
               <th>Group Rekening</th>
               <th class="center">Saldo Normal</th>
               <th class="num">Saldo</th>
-              <th class="center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tabelJurnalAkunKredit"></tbody>
         </table>
       </div>
 
+      <!-- Sub: Ganti No. Bukti -->
       <div id="sub-jurnal-bukti" class="hidden">
         <div class="subtitle">Mengganti Nomor Bukti transaksi jurnal.</div>
         <div class="grid-3">
@@ -601,6 +535,7 @@
         <div class="shortcut-hint">Pintasan: Tekan <strong>F2</strong> untuk fokus ke No. Bukti.</div>
       </div>
 
+      <!-- Sub: Buku Jurnal -->
       <div id="sub-jurnal-buku-jurnal" class="hidden">
         <div class="subtitle">Filter Buku Jurnal berdasarkan rentang tanggal.</div>
         <div class="grid-3">
@@ -625,7 +560,6 @@
               <th class="num">Jumlah</th>
               <th class="center">Bukti Drive</th>
               <th class="center">Status</th>
-              <th class="center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tabelBukuJurnal"></tbody>
@@ -633,6 +567,7 @@
         <div class="shortcut-hint">Pintasan: <strong>F2: TABREK</strong> • <strong>F3: JURNAL</strong></div>
       </div>
 
+      <!-- Sub: Buku Pembantu -->
       <div id="sub-jurnal-buku-pembantu" class="hidden">
         <div class="subtitle">Mutasi transaksi per rentang tanggal dan kode perkiraan/rekening.</div>
         <div class="grid-3">
@@ -657,7 +592,6 @@
               <th>Keterangan</th>
               <th class="num">Debet</th>
               <th class="num">Kredit</th>
-              <th class="center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tabelBukuPembantu"></tbody>
@@ -665,6 +599,7 @@
         <div class="shortcut-hint">Pintasan: <strong>F2: TABREK</strong></div>
       </div>
 
+      <!-- Sub: Buku Kas/Bank -->
       <div id="sub-jurnal-kas-bank" class="hidden">
         <div class="subtitle">Mutasi khusus rekening Kas / Bank berdasarkan tanggal dan nomor rekening.</div>
         <div class="grid-3">
@@ -689,7 +624,6 @@
               <th>Keterangan</th>
               <th class="num">Masuk (Debet)</th>
               <th class="num">Keluar (Kredit)</th>
-              <th class="center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tabelBukuKasBank"></tbody>
@@ -698,6 +632,7 @@
       </div>
     </section>
 
+    <!-- 2. TABREK -->
     <section id="sec-tabrek" class="card hidden">
       <h2>2. Tabrek (Tabel Rekening)</h2>
       <div class="subtitle">Tambah / Update Tabel Rekening, Hapus akun yang tidak diperlukan, Daftar Akun Kredit, Saldo Awal, dan Import rekening.</div>
@@ -779,7 +714,6 @@
               <th>Group Rekening</th>
               <th class="center">Saldo Normal</th>
               <th class="num">Saldo</th>
-              <th class="center">Aksi</th>
             </tr>
           </thead>
           <tbody id="tabelTabrekAkunKredit"></tbody>
@@ -825,6 +759,7 @@
       </table>
     </section>
 
+    <!-- 3. POSTING -->
     <section id="sec-posting" class="card hidden">
       <h2>3. Posting</h2>
       <div class="subtitle">Posting General Ledger (GL), Arus Kas, dan Hitung Semua.</div>
@@ -837,6 +772,7 @@
       <div id="hasilPosting"></div>
     </section>
 
+    <!-- 4. REPORT -->
     <section id="sec-report" class="card hidden">
       <h2>4. Report — Neraca Saldo</h2>
       <div class="subtitle" id="judulReport">Laporan Neraca Saldo</div>
@@ -857,6 +793,7 @@
       <div id="statusBalance" class="status-box"></div>
     </section>
 
+    <!-- 5. UTILITY -->
     <section id="sec-utility" class="card hidden">
       <h2>5. Utility</h2>
       <div class="subtitle">Pengecekan keseimbangan saldo, backup/restore JSON, dan reset data.</div>
@@ -868,6 +805,7 @@
       <div id="hasilUtility"></div>
     </section>
 
+    <!-- 6. SETUP -->
     <section id="sec-setup" class="card hidden">
       <h2>6. Setup</h2>
       <div class="subtitle">Pengaturan identitas usaha, periode, username/jabatan, mata uang, dan penyimpanan bukti Google Drive.</div>
@@ -916,6 +854,7 @@
       <div id="statusKoneksiDrive"></div>
     </section>
 
+    <!-- 7. QUIT -->
     <section id="sec-quit" class="card hidden">
       <h2>7. Quit — Keluar dari Sistem</h2>
       <div class="subtitle">Konfirmasi keluar dari sesi aplikasi (Exit / Batal). Data tersimpan otomatis di browser.</div>
@@ -938,6 +877,7 @@
     }
 
     const daftarTabrekFoto = [
+      // Kas & Bank
       { kode: "11.109", nama: "Pinjaman Ronald", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
       { kode: "111", nama: "K A S", kelompok: "KAS", sn: "Debit", saldo: 0 },
       { kode: "111.01", nama: "KAS JKT", kelompok: "KAS", sn: "Debit", saldo: 0 },
@@ -954,6 +894,8 @@
       { kode: "113", nama: "PIHUTANG ROYALTY", kelompok: "PIUD", sn: "Debit", saldo: 0 },
       { kode: "113.01", nama: "PIHUTANG ROYALTY", kelompok: "PIUD", sn: "Debit", saldo: 0 },
       { kode: "113.02", nama: "PPN", kelompok: "PIUP", sn: "Debit", saldo: 0 },
+
+      // Piutang Lain-Lain & Karyawan
       { kode: "114", nama: "PIHUTANG LAIN-LAIN", kelompok: "PIUL", sn: "Debit", saldo: 0 },
       { kode: "114.01", nama: "PIHUTANG LAIN2", kelompok: "PIUL", sn: "Debit", saldo: 0 },
       { kode: "114.02", nama: "PIHUTANG MGU", kelompok: "PIUL", sn: "Debit", saldo: 0 },
@@ -971,6 +913,8 @@
       { kode: "115.09", nama: "Pinjaman Komar", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
       { kode: "115.10", nama: "Pihutang ronal", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
       { kode: "115.11", nama: "pihutang sarah", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
+
+      // Pembayaran Dimuka & Aktiva Tetap
       { kode: "116", nama: "PEMBAYARAN DIMUKA", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
       { kode: "116.01", nama: "PASAL 23", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
       { kode: "116.012", nama: "Pph.23 tahun 2009", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
@@ -986,6 +930,8 @@
       { kode: "118.51", nama: "AK.PENY KENDARAAN", kelompok: "AKUM", sn: "Kredit", saldo: 0 },
       { kode: "118.52", nama: "AK.PENY.INV KTR", kelompok: "AKUM", sn: "Kredit", saldo: 0 },
       { kode: "118.53", nama: "AK.PENY BY PRA OPERASIONAL", kelompok: "AKUM", sn: "Kredit", saldo: 0 },
+
+      // Hutang, Modal & Laba Ditahan
       { kode: "199.10", nama: "Uang jaminan", kelompok: "HUTD", sn: "Kredit", saldo: 0 },
       { kode: "210", nama: "HUTANG DAGANG", kelompok: "HUTD", sn: "Kredit", saldo: 0 },
       { kode: "210.01", nama: "HUTANG MGU", kelompok: "HUTD", sn: "Kredit", saldo: 0 },
@@ -1005,6 +951,8 @@
       { kode: "330.01", nama: "LABA DITAHAN", kelompok: "LARU", sn: "Kredit", saldo: 0 },
       { kode: "330.02", nama: "pembagian deviden", kelompok: "330", sn: "Debit", saldo: 0 },
       { kode: "330.04", nama: "PAJAK TAHUN 2010", kelompok: "LARU", sn: "Debit", saldo: 0 },
+
+      // Pendapatan & Biaya Umum
       { kode: "410", nama: "PENDAPATAN", kelompok: "PENDT", sn: "Kredit", saldo: 0 },
       { kode: "410.01", nama: "PENDAPATAN ROYALTY(PB DR TBK )", kelompok: "PENDT", sn: "Kredit", saldo: 0 },
       { kode: "510", nama: "BIAYA UMUM", kelompok: "BYUM", sn: "Debit", saldo: 0 },
@@ -1038,6 +986,8 @@
       { kode: "510.24", nama: "Biaya profesional", kelompok: "BYUM", sn: "Debit", saldo: 0 },
       { kode: "510.25", nama: "Pajak psl 21", kelompok: "BYUM", sn: "Debit", saldo: 0 },
       { kode: "510.26", nama: "Pajak psl 23", kelompok: "BYUM", sn: "Debit", saldo: 0 },
+
+      // Biaya Lain, Pendapatan Lain & Laba Rugi
       { kode: "520", nama: "BIAYA LAIN-LAIN", kelompok: "BYLN", sn: "Debit", saldo: 0 },
       { kode: "520.01", nama: "BIAYA SELISIH KURS", kelompok: "BYLN", sn: "Debit", saldo: 0 },
       { kode: "610", nama: "PENDAPATAN LAIN-LAIN", kelompok: "PDTLN", sn: "Kredit", saldo: 0 },
@@ -1272,7 +1222,6 @@
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
-            action: "uploadBukti",
             fileName,
             mimeType: draftBuktiLampiran.mimeType,
             base64: draftBuktiLampiran.base64,
@@ -1418,28 +1367,7 @@
       const tglInput = document.getElementById("jTanggal");
       if (tglInput) tglInput.valueAsDate = new Date();
       setElHtml("boxPreviewJurnal", "");
-      setElHtml("hasilJurnal", `<div class="status-box ok">Jurnal <strong>${escapeHtml(bukti)}</strong> berhasil disimpan (status DRAFT).</div>`);
       simpanState();
-    }
-
-    function hapusJurnal(idx) {
-      const trx = state.jurnal[idx];
-      if (!trx) return;
-
-      const infoPosted = trx.posted ? " (saldo rekening POSTED akan dikembalikan otomatis)" : "";
-      if (!confirm(`Hapus jurnal No. Bukti "${trx.bukti}" — "${trx.ket}"${infoPosted}?`)) return;
-
-      if (trx.posted) {
-        const akD = state.coa.find(a => a.kode === trx.dKode);
-        const akK = state.coa.find(a => a.kode === trx.kKode);
-        if (akD) akD.saldo -= (akD.sn === "Debit" ? Number(trx.dNom) : -Number(trx.dNom));
-        if (akK) akK.saldo -= (akK.sn === "Kredit" ? Number(trx.kNom) : -Number(trx.kNom));
-      }
-
-      state.jurnal.splice(idx, 1);
-      setElVal("inputBuktiBaru", "");
-      simpanState();
-      setElHtml("hasilJurnal", `<div class="status-box info-box">Jurnal <strong>${escapeHtml(trx.bukti)}</strong> berhasil dihapus.</div>`);
     }
 
     function isiFormBukti() {
@@ -1468,18 +1396,18 @@
       const sn = getElVal("tSN") || "Debit";
       const saldo = Number(getElVal("tSaldo") || 0);
 
-      if (!kode) {
-        setElHtml("hasilTabrek", `<div class="status-box err">Kode Rekening (REK) wajib diisi.</div>`);
+      if (!kode || !nama) {
+        setElHtml("hasilTabrek", `<div class="status-box err">Kode Rekening dan Nama Rekening wajib diisi.</div>`);
         return;
       }
 
       const idx = state.coa.findIndex(x => x.kode === kode);
       if (idx >= 0) {
         state.coa[idx] = { kode, nama, kelompok, sn, saldo };
-        setElHtml("hasilTabrek", `<div class="status-box ok">Rekening <strong>${escapeHtml(kode)}${nama ? ` — ${escapeHtml(nama)}` : ""}</strong> berhasil diperbarui.</div>`);
+        setElHtml("hasilTabrek", `<div class="status-box ok">Rekening <strong>${escapeHtml(kode)} — ${escapeHtml(nama)}</strong> berhasil diperbarui.</div>`);
       } else {
         state.coa.push({ kode, nama, kelompok, sn, saldo });
-        setElHtml("hasilTabrek", `<div class="status-box ok">Rekening baru <strong>${escapeHtml(kode)}${nama ? ` — ${escapeHtml(nama)}` : ""}</strong> berhasil ditambahkan.</div>`);
+        setElHtml("hasilTabrek", `<div class="status-box ok">Rekening baru <strong>${escapeHtml(kode)} — ${escapeHtml(nama)}</strong> berhasil ditambahkan.</div>`);
       }
       setElVal("tKode", "");
       setElVal("tNama", "");
@@ -1687,7 +1615,7 @@
       const dari = getElVal("bjTglDari");
       const sampai = getElVal("bjTglSampai");
       const rows = state.jurnal
-        .map((j, idx) => ({ ...j, idx, no: idx + 1 }))
+        .map((j, i) => ({ ...j, no: i + 1 }))
         .filter(j => filterTanggal(j.tanggal, dari, sampai));
 
       setElHtml("tabelBukuJurnal", rows.map(j => `
@@ -1701,9 +1629,6 @@
           <td class="num">${fmt(j.dNom)}</td>
           <td class="center">${renderBuktiCell(j)}</td>
           <td class="center"><span class="badge ${j.posted ? "badge-posted" : "badge-draft"}">${j.posted ? "POSTED" : "DRAFT"}</span></td>
-          <td class="center">
-            <button type="button" class="btn btn-danger btn-sm" onclick="hapusJurnal(${j.idx})">Hapus</button>
-          </td>
         </tr>
       `).join("") || "");
     }
@@ -1712,11 +1637,7 @@
       const dari = getElVal("bpTglDari");
       const sampai = getElVal("bpTglSampai");
       const rek = getElVal("bpRekening");
-      const rows = rek
-        ? state.jurnal
-            .map((j, idx) => ({ ...j, idx }))
-            .filter(j => filterTanggal(j.tanggal, dari, sampai) && (j.dKode === rek || j.kKode === rek))
-        : [];
+      const rows = rek ? state.jurnal.filter(j => filterTanggal(j.tanggal, dari, sampai) && (j.dKode === rek || j.kKode === rek)) : [];
 
       setElHtml("tabelBukuPembantu", rows.map(j => `
         <tr>
@@ -1725,9 +1646,6 @@
           <td>${escapeHtml(j.ket)}</td>
           <td class="num">${j.dKode === rek ? fmt(j.dNom) : "-"}</td>
           <td class="num">${j.kKode === rek ? fmt(j.kNom) : "-"}</td>
-          <td class="center">
-            <button type="button" class="btn btn-danger btn-sm" onclick="hapusJurnal(${j.idx})">Hapus</button>
-          </td>
         </tr>
       `).join("") || "");
     }
@@ -1736,11 +1654,7 @@
       const dari = getElVal("kbTglDari");
       const sampai = getElVal("kbTglSampai");
       const rek = getElVal("kbRekening");
-      const rows = rek
-        ? state.jurnal
-            .map((j, idx) => ({ ...j, idx }))
-            .filter(j => filterTanggal(j.tanggal, dari, sampai) && (j.dKode === rek || j.kKode === rek))
-        : [];
+      const rows = rek ? state.jurnal.filter(j => filterTanggal(j.tanggal, dari, sampai) && (j.dKode === rek || j.kKode === rek)) : [];
 
       setElHtml("tabelBukuKasBank", rows.map(j => `
         <tr>
@@ -1749,9 +1663,6 @@
           <td>${escapeHtml(j.ket)}</td>
           <td class="num">${j.dKode === rek ? fmt(j.dNom) : "-"}</td>
           <td class="num">${j.kKode === rek ? fmt(j.kNom) : "-"}</td>
-          <td class="center">
-            <button type="button" class="btn btn-danger btn-sm" onclick="hapusJurnal(${j.idx})">Hapus</button>
-          </td>
         </tr>
       `).join("") || "");
     }
@@ -1786,9 +1697,6 @@
             <td class="num">${fmt(j.dNom)}</td>
             <td class="center">${renderBuktiCell(j)}</td>
             <td class="center"><span class="badge ${j.posted ? "badge-posted" : "badge-draft"}">${j.posted ? "POSTED" : "DRAFT"}</span></td>
-            <td class="center">
-              <button type="button" class="btn btn-danger btn-sm" onclick="hapusJurnal(${i})">Hapus</button>
-            </td>
           </tr>
         `).join("") || "");
 
@@ -1810,13 +1718,23 @@
             <td>${escapeHtml(a.kelompok)}</td>
             <td class="center">${escapeHtml(a.sn)}</td>
             <td class="num">${fmt(a.saldo)}</td>
+          </tr>
+        `).join("");
+
+        const tabrekRows = sortedCoa.map(a => `
+          <tr>
+            <td>${escapeHtml(a.kode)}</td>
+            <td>${escapeHtml(a.nama)}</td>
+            <td>${escapeHtml(a.kelompok)}</td>
+            <td class="center">${escapeHtml(a.sn)}</td>
+            <td class="num">${fmt(a.saldo)}</td>
             <td class="center">
               <button type="button" class="btn btn-danger btn-sm" onclick="hapusAkun('${escapeAttr(a.kode)}')">Hapus</button>
             </td>
           </tr>
         `).join("");
 
-        setElHtml("tabelTabrek", saldoRows);
+        setElHtml("tabelTabrek", tabrekRows);
         setElHtml("tabelDaftarSaldo", saldoRows);
 
         const akunKreditList = sortedCoa.filter(a => a.sn === "Kredit");
@@ -1829,15 +1747,11 @@
                 <td>${escapeHtml(a.kelompok)}</td>
                 <td class="center">${escapeHtml(a.sn)}</td>
                 <td class="num">${fmt(a.saldo)}</td>
-                <td class="center">
-                  <button type="button" class="btn btn-danger btn-sm" onclick="hapusAkun('${escapeAttr(a.kode)}')">Hapus</button>
-                </td>
               </tr>
             `).join("") + `
               <tr>
                 <td colspan="4"><strong>TOTAL SALDO AKUN KREDIT</strong></td>
                 <td class="num"><strong>${fmt(totalAkunKredit)}</strong></td>
-                <td class="center">-</td>
               </tr>`
           : "";
 
