@@ -48,7 +48,9 @@
     }
     .menu-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
     .menu-btn.active { background: #fff; color: var(--primary); }
-    .menu-btn.quit { margin-top: auto; background: rgba(239,68,68,0.2); color: #fecaca; }
+    .menu-btn.gs { margin-top: auto; background: rgba(16,185,129,0.22); color: #d1fae5; }
+    .menu-btn.gs:hover { background: rgba(16,185,129,0.4); color: #fff; }
+    .menu-btn.quit { background: rgba(239,68,68,0.2); color: #fecaca; }
     .menu-btn.quit:hover { background: rgba(239,68,68,0.35); color: #fff; }
 
     /* Main Content */
@@ -140,6 +142,8 @@
     <button class="menu-btn" onclick="bukaMenu('repotr', this)">4. Repotr</button>
     <button class="menu-btn" onclick="bukaMenu('utility', this)">5. Utility</button>
     <button class="menu-btn" onclick="bukaMenu('setup', this)">6. Setup</button>
+    <button class="menu-btn gs" onclick="bukaGS()">📊 Buka Google Sheet ↗</button>
+    <small id="gsInfo" style="padding:0 14px;color:#c7d2fe;font-size:11px"></small>
     <button class="menu-btn quit" onclick="quitApp()">7. Quit</button>
   </aside>
 
@@ -187,7 +191,7 @@
     <!-- 6. SETUP -->
     <section id="sec-setup" class="card hidden">
       <h2>6. Setup</h2>
-      <div class="subtitle">Pengaturan identitas usaha, periode akuntansi, dan format mata uang.</div>
+      <div class="subtitle">Pengaturan identitas usaha, periode akuntansi, format mata uang, dan koneksi Google Sheet.</div>
       <div class="subtabs"></div>
       <div class="view"></div>
     </section>
@@ -396,6 +400,7 @@
     function simpanState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       renderHeader();
+      kirimSheet();
     }
 
     /* ====================== HELPER ====================== */
@@ -473,7 +478,7 @@
       repotr: [["Neraca Saldo", vNS], ["Neraca", vNeraca], ["Laba Rugi", vLR], ["Arus Kas", vArusKas]],
       utility: [["Cek Balance & Backup", vUtil], ["Modify Jurnal", vModify], ["Import Jurnal", () => vImpJ(0)],
                 ["Append Jurnal", () => vImpJ(1)], ["Setup Kolom", vKolom]],
-      setup: [["Identitas Usaha", vSetup], ["Periode", vPeriode], ["Ekspor Teks (Excel)", vXls]]
+      setup: [["Identitas Usaha", vSetup], ["Periode", vPeriode], ["Ekspor Teks (Excel)", vXls], ["Google Sheet", vGS]]
     };
 
     function showSub(menu, i, arg) {
@@ -967,6 +972,86 @@
     function vXls() {
       const s = state.setup.sep, t = lines().map(l => [l.t, l.b, l.k, l.ket, l.d, l.c].join(s)).join("\n");
       W(`<p>Salin teks berikut ke Excel (Data → Text to Columns, pemisah "${esc(s)}").</p><textarea rows="10" readonly onclick="this.select()">${esc(t)}</textarea>`);
+    }
+
+    /* ====================== GOOGLE SHEET ====================== */
+    const GS_KEY = "gs_cfg";   // disimpan terpisah supaya tidak hilang saat reset/import data
+    const GS_DEFAULT = {
+      url: "https://script.google.com/macros/s/AKfycby4Nbn6lnpGvmnUnLxEnNg0qu5yg5RIQ7Y40NLGjWlkKkG3FfXE4IKb-lW2vcYR2uHRyg/exec",
+      token: "RAHASIA-SAYA",   // harus sama dengan TOKEN di Apps Script
+      link: ""                 // isi link Google Sheet di Setup → Google Sheet
+    };
+    let gs = Object.assign({}, GS_DEFAULT);
+    try { gs = Object.assign({}, GS_DEFAULT, JSON.parse(localStorage.getItem(GS_KEY)) || {}); } catch (e) {}
+    let gsTimer = null;
+
+    function gsInfo(t) { const el = $("#gsInfo"); if (el) el.textContent = t; }
+
+    function kirimSheet(langsung) {
+      if (!gs.url) return Promise.resolve();
+      clearTimeout(gsTimer);
+      const kirim = async () => {
+        gsInfo("⏳ Menyimpan ke Google Sheet…");
+        try {
+          const r = await fetch(gs.url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" }, // text/plain agar tidak kena preflight CORS
+            body: JSON.stringify({ token: gs.token, state })
+          });
+          const j = await r.json();
+          if (!j.ok) throw new Error(j.err);
+          gsInfo("✔ Tersinkron " + new Date().toLocaleTimeString("id-ID"));
+        } catch (e) { gsInfo("✖ Gagal sinkron: " + e.message); throw e; }
+      };
+      if (langsung) return kirim();
+      gsTimer = setTimeout(() => kirim().catch(() => {}), 800);
+      return Promise.resolve();
+    }
+
+    async function ambilSheet() {
+      const m = $("#msg");
+      try {
+        const r = await fetch(gs.url + "?token=" + encodeURIComponent(gs.token));
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.err);
+        if (!j.state) { m.innerHTML = box(0, "Sheet belum berisi data. Klik Kirim Sekarang dulu."); return; }
+        if (!confirm("Data di browser akan diganti dengan data dari Google Sheet. Lanjutkan?")) return;
+        state = migrasi(j.state);
+        simpanState();
+        m.innerHTML = box(1, "Data berhasil dimuat dari Google Sheet.");
+      } catch (e) { m.innerHTML = box(0, "Gagal ambil data: " + esc(e.message)); }
+    }
+
+    function idSheet() { const m = (gs.link || "").match(/\/d\/([\w-]+)/); return m ? m[1] : null; }
+
+    function bukaGS() {
+      if (!gs.link) { alert("Isi dulu link Google Sheet di Setup → Google Sheet."); bukaMenu("setup", null); showSub("setup", 3); return; }
+      window.open(gs.link, "_blank");
+    }
+    function unduhXlsx() {
+      const id = idSheet(), m = $("#msg");
+      if (!id) { m.innerHTML = box(0, "Link Google Sheet belum diisi / tidak valid."); return; }
+      window.open("https://docs.google.com/spreadsheets/d/" + id + "/export?format=xlsx", "_blank");
+    }
+
+    function vGS() {
+      W(`<div class="grid-2">
+          <div><label>URL Web App (Apps Script, berakhiran /exec)</label><input id="gUrl" value="${esc(gs.url || "")}"></div>
+          <div><label>Link Google Sheet</label><input id="gLink" value="${esc(gs.link || "")}" placeholder="https://docs.google.com/spreadsheets/d/..."></div>
+          <div><label>Token (sama dengan TOKEN di script)</label><input id="gTok" value="${esc(gs.token || "")}"></div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn" onclick="simpanGS()">Simpan Koneksi</button>
+          <button type="button" class="btn btn-success" onclick="kirimSheet(true).then(()=>$('#msg').innerHTML=box(1,'Terkirim ke Google Sheet.')).catch(e=>$('#msg').innerHTML=box(0,'Gagal: '+esc(e.message)))">Kirim Sekarang</button>
+          <button type="button" class="btn btn-secondary" onclick="ambilSheet()">Ambil dari Sheet</button>
+          <button type="button" class="btn btn-secondary" onclick="unduhXlsx()">Download Excel (.xlsx)</button>
+          <button type="button" class="btn btn-secondary" onclick="bukaGS()">Buka Google Sheet</button>
+        </div><div id="msg"></div>`);
+    }
+    function simpanGS() {
+      gs = { url: V("#gUrl").trim(), link: V("#gLink").trim(), token: V("#gTok").trim() };
+      localStorage.setItem(GS_KEY, JSON.stringify(gs));
+      $("#msg").innerHTML = box(1, "Koneksi disimpan. Mulai sekarang setiap simpan otomatis masuk ke Google Sheet.");
     }
 
     /* ====================== START ====================== */
