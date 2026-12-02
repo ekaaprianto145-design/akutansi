@@ -212,7 +212,7 @@
     const RM = ['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 
     const dataDefault = {
-      ver: 3,
+      ver: 4,
       setup: { namaUsaha: "RAI 2019 (GLG.EXE)", bulan: 12, tahun: 2026, mataUang: "Rp", sep: ";" },
       coa: [
         { kode: "11.109", nama: "Pinjaman Ronald", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
@@ -330,9 +330,28 @@
       jurnal: []
     };
 
+    function gabungCoaBawaan(existingCoa) {
+      const list = Array.isArray(existingCoa) ? [...existingCoa] : [];
+      const existingCodes = new Set(list.map(a => String(a.kode)));
+      dataDefault.coa.forEach(def => {
+        if (!existingCodes.has(def.kode)) {
+          list.push(structuredClone(def));
+          existingCodes.add(def.kode);
+        }
+      });
+      return list;
+    }
+
     function migrasi(s) {
+      if (s && s.ver === 4) {
+        s.setup = Object.assign({}, dataDefault.setup, s.setup);
+        s.coa = gabungCoaBawaan(s.coa);
+        return s;
+      }
       if (s && s.ver === 3) {
         s.setup = Object.assign({}, dataDefault.setup, s.setup);
+        s.coa = gabungCoaBawaan(s.coa);
+        s.ver = 4;
         return s;
       }
       const n = structuredClone(dataDefault);
@@ -347,10 +366,10 @@
         }
       }
       if (Array.isArray(s.coa)) {
-        n.coa = s.coa.map(a => ({
+        n.coa = gabungCoaBawaan(s.coa.map(a => ({
           kode: String(a.kode), nama: a.nama || "", kelompok: a.kelompok || "",
           sn: a.sn === "Kredit" ? "Kredit" : "Debit", saldo: Number(a.saldo) || 0
-        }));
+        })));
       }
       const cnt = {};
       (Array.isArray(s.jurnal) ? s.jurnal : []).forEach(j => {
@@ -503,7 +522,6 @@
       return b;
     }
 
-    // Mengubah array baris ln {k, ket, d, c} menjadi baris model ITM {ket, akDebet, akKredit, jml}
     function lnToItems(ln = []) {
       const deb = ln.filter(l => (Number(l.d) || 0) > 0);
       const kre = ln.filter(l => (Number(l.c) || 0) > 0);
