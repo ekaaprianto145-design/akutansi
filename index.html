@@ -116,6 +116,7 @@
     .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-draft { background: #fef3c7; color: #92400e; }
     .badge-posted { background: #d1fae5; color: #065f46; }
+    .akun-hint { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; min-height: 14px; }
 
     .status-box { padding: 12px 14px; border-radius: 8px; font-weight: 600; margin-top: 12px; }
     .ok { background: #ecfdf5; color: var(--success); border: 1px solid #a7f3d0; }
@@ -150,8 +151,8 @@
   <main class="main">
     <!-- 1. JURNAL -->
     <section id="sec-jurnal" class="card">
-      <h2>1. Jurnal Umum</h2>
-      <div class="subtitle">Catat transaksi (boleh lebih dari dua baris, total debit harus sama dengan kredit), lalu lihat saldo dan buku-bukunya.</div>
+      <h2>1. Jurnal Harian (GLJURN)</h2>
+      <div class="subtitle">Model entri ITM, KETERANGAN, DEBET (akun debit), KREDIT (akun kredit), dan JUMLAH (nominal).</div>
       <div class="subtabs"></div>
       <div class="view"></div>
     </section>
@@ -492,69 +493,190 @@
       $("#judulRepotr").textContent = `${state.setup.namaUsaha} — Periode ${per}`;
     }
 
-    /* ====================== 1. JURNAL ====================== */
+    /* ====================== 1. JURNAL (MODEL ITM / KETERANGAN / DEBET / KREDIT / JUMLAH) ====================== */
     let editB = null;
     function bukN() {
       const ym = p0().slice(0, 7);
       let n = state.jurnal.filter(j => j.t.slice(0, 7) === ym).length + 1, b;
-      do { b = String(n++).padStart(3, "0") + "/BJJ/" + RM[state.setup.bulan] + "/" + state.setup.tahun; }
+      do { b = String(n++).padStart(3, "0") + "/KAS/" + RM[state.setup.bulan] + "/" + state.setup.tahun; }
       while (state.jurnal.some(j => j.b === b));
       return b;
     }
+
+    // Mengubah array baris ln {k, ket, d, c} menjadi baris model ITM {ket, akDebet, akKredit, jml}
+    function lnToItems(ln = []) {
+      const deb = ln.filter(l => (Number(l.d) || 0) > 0);
+      const kre = ln.filter(l => (Number(l.c) || 0) > 0);
+      const items = [];
+
+      if (deb.length === 1 && kre.length >= 1) {
+        kre.forEach(k => items.push({
+          ket: k.ket || deb[0].ket || "",
+          akDebet: deb[0].k || "",
+          akKredit: k.k || "",
+          jml: Number(k.c) || 0
+        }));
+        return items;
+      }
+      if (kre.length === 1 && deb.length >= 1) {
+        deb.forEach(d => items.push({
+          ket: d.ket || kre[0].ket || "",
+          akDebet: d.k || "",
+          akKredit: kre[0].k || "",
+          jml: Number(d.d) || 0
+        }));
+        return items;
+      }
+
+      const maxLen = Math.max(deb.length, kre.length);
+      for (let i = 0; i < maxLen; i++) {
+        const dRow = deb[i], kRow = kre[i];
+        const jml = Math.max(Number(dRow?.d) || 0, Number(kRow?.c) || 0);
+        items.push({
+          ket: (dRow?.ket || kRow?.ket || ""),
+          akDebet: dRow?.k || "",
+          akKredit: kRow?.k || "",
+          jml
+        });
+      }
+      return items.length ? items : [{ ket: "", akDebet: "", akKredit: "", jml: 0 }];
+    }
+
     function vEntry(b) {
       const j = typeof b === "string" && state.jurnal.find(x => x.b === b);
       editB = j ? j.b : null;
-      W(`<div class="row"><div><label>No. Bukti</label><input id="bk" value="${esc(j ? j.b : bukN())}"></div>
-          <div><label>Tanggal</label><input type="date" id="tg" value="${j ? j.t : tglDefault()}"></div></div>
+      const perLabel = `${BL[state.setup.bulan - 1].toUpperCase()}-${state.setup.tahun}`;
+      W(`<div class="row">
+          <div><label>BUKTI</label><input id="bk" value="${esc(j ? j.b : bukN())}"></div>
+          <div><label>TANGGAL</label><input type="date" id="tg" value="${j ? j.t : tglDefault()}"></div>
+          <div><label>JURNAL HARIAN</label><input type="text" value="${esc(perLabel)}" readonly style="background:#f9fafb;color:#374151;font-weight:600"></div>
+        </div>
         ${j && j.p ? `<div class="status-box err">Jurnal ini sudah terposting. Setelah disimpan statusnya kembali DRAFT dan perlu diposting ulang.</div>` : ""}
         ${dl()}
-        <div class="ov"><table id="jt"><thead><tr><th>No</th><th>Rekening</th><th>Nama Rekening</th><th>Keterangan</th><th>Debit</th><th>Kredit</th></tr></thead><tbody></tbody></table></div>
+        <div class="ov"><table id="jt"><thead><tr>
+          <th style="width:60px">ITM</th>
+          <th>KETERANGAN</th>
+          <th>DEBET (AKUN)</th>
+          <th>KREDIT (AKUN)</th>
+          <th style="width:160px">JUMLAH</th>
+          <th style="width:60px">AKSI</th>
+        </tr></thead><tbody></tbody></table></div>
         <div id="tot" class="status-box"></div>
         <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-secondary" onclick="addR()">+ Baris</button>
+          <button type="button" class="btn btn-secondary" onclick="addR()">+ Item (ITM)</button>
           <button type="button" class="btn" onclick="saveJ()">Simpan Jurnal</button>
           <button type="button" class="btn btn-secondary" onclick="vEntry()">Baru</button>
         </div><div id="msg"></div>`);
-      (j ? j.ln : [{}, {}]).forEach(l => addR(l));
+      const awal = j ? lnToItems(j.ln) : [{}];
+      awal.forEach(it => addR(it));
       tt();
     }
-    function addR(l) {
-      l = l || {};
+
+    function addR(it) {
+      it = it || {};
       const tbody = $("#jt tbody"), r = tbody.insertRow();
-      r.innerHTML = `<td>${tbody.rows.length}</td>
-        <td style="min-width:120px"><input class="k" list="dl" oninput="tt()" value="${esc(l.k)}"></td>
-        <td class="nm" style="min-width:160px"></td>
-        <td style="min-width:200px"><input class="e" value="${esc(l.ket)}"></td>
-        <td style="min-width:130px"><input class="d" type="number" step="any" min="0" oninput="tt()" value="${l.d || ""}"></td>
-        <td style="min-width:130px"><input class="c" type="number" step="any" min="0" oninput="tt()" value="${l.c || ""}"></td>`;
+      const no = String(tbody.rows.length).padStart(2, "0");
+      r.innerHTML = `<td class="center"><b>${no}</b></td>
+        <td style="min-width:210px"><input class="e" placeholder="Keterangan transaksi..." oninput="tt()" value="${esc(it.ket)}"></td>
+        <td style="min-width:170px">
+          <input class="kd" list="dl" placeholder="Kode akun debit..." oninput="tt()" value="${esc(it.akDebet)}">
+          <small class="akun-hint h-deb"></small>
+        </td>
+        <td style="min-width:170px">
+          <input class="kk" list="dl" placeholder="Kode akun kredit..." oninput="tt()" value="${esc(it.akKredit)}">
+          <small class="akun-hint h-kre"></small>
+        </td>
+        <td style="min-width:140px"><input class="jml num" type="number" step="any" min="0" placeholder="0" oninput="tt()" value="${it.jml || ""}"></td>
+        <td class="center"><button type="button" class="btn btn-danger btn-sm" onclick="delR(this)" title="Hapus baris">×</button></td>`;
       tt();
     }
-    function rowsJ() {
-      return [...document.querySelectorAll("#jt tbody tr")].map(r => ({
-        k: r.querySelector(".k").value.trim(), ket: r.querySelector(".e").value.trim(),
-        d: +r.querySelector(".d").value || 0, c: +r.querySelector(".c").value || 0
-      })).filter(l => l.k || l.d || l.c);
+
+    function delR(btn) {
+      const tbody = $("#jt tbody");
+      if (tbody.rows.length <= 1) return;
+      btn.closest("tr").remove();
+      [...tbody.rows].forEach((row, idx) => {
+        row.cells[0].innerHTML = `<b>${String(idx + 1).padStart(2, "0")}</b>`;
+      });
+      tt();
     }
+
+    function itemsJ() {
+      return [...document.querySelectorAll("#jt tbody tr")].map(r => ({
+        ket: r.querySelector(".e").value.trim(),
+        akDebet: r.querySelector(".kd").value.trim(),
+        akKredit: r.querySelector(".kk").value.trim(),
+        jml: +r.querySelector(".jml").value || 0
+      })).filter(it => it.ket || it.akDebet || it.akKredit || it.jml);
+    }
+
+    function itemsToLines(items) {
+      const ln = [];
+      items.forEach(it => {
+        if (it.jml > 0 && it.akDebet) ln.push({ k: it.akDebet, ket: it.ket, d: it.jml, c: 0 });
+        if (it.jml > 0 && it.akKredit) ln.push({ k: it.akKredit, ket: it.ket, d: 0, c: it.jml });
+      });
+      return ln;
+    }
+
     function tt() {
       if (!$("#jt") || !$("#tot")) return;
-      document.querySelectorAll("#jt tbody tr").forEach(r => {
-        const k = r.querySelector(".k").value.trim();
-        r.querySelector(".nm").textContent = k ? (akun(k) ? akun(k).nama : "(tidak ada)") : "";
+      document.querySelectorAll("#jt tbody tr").forEach((r, idx) => {
+        r.cells[0].innerHTML = `<b>${String(idx + 1).padStart(2, "0")}</b>`;
+        const kd = r.querySelector(".kd").value.trim();
+        const kk = r.querySelector(".kk").value.trim();
+        const hDeb = r.querySelector(".h-deb");
+        const hKre = r.querySelector(".h-kre");
+        hDeb.textContent = kd ? (akun(kd) ? akun(kd).nama : "⚠ Akun tidak ada") : "";
+        hDeb.style.color = kd && !akun(kd) ? "var(--danger)" : "var(--muted)";
+        hKre.textContent = kk ? (akun(kk) ? akun(kk).nama : "⚠ Akun tidak ada") : "";
+        hKre.style.color = kk && !akun(kk) ? "var(--danger)" : "var(--muted)";
       });
-      const L = rowsJ(), d = L.reduce((s, l) => s + l.d, 0), c = L.reduce((s, l) => s + l.c, 0), ok = eq(d, c) && d > 0;
+      const items = itemsJ();
+      const totalJumlah = items.reduce((s, it) => s + it.jml, 0);
+      const validRows = items.filter(it => it.akDebet && it.akKredit && it.jml > 0).length;
+      const ok = totalJumlah > 0 && validRows === items.length && items.length > 0;
       const el = $("#tot");
       el.className = "status-box " + (ok ? "ok" : "err");
-      el.textContent = `Debit: ${fmt(d)} | Kredit: ${fmt(c)} | ${ok ? "SEIMBANG" : "Selisih: " + fmt(d - c)}`;
+      el.textContent = `Jumlah Item: ${items.length} | Total Debet: ${fmt(totalJumlah)} | Total Kredit: ${fmt(totalJumlah)} | ${ok ? "SIAP SIMPAN" : "Lengkapi Akun Debet, Akun Kredit, dan Jumlah (> 0)"}`;
     }
+
     function saveJ() {
-      const ln = rowsJ(), m = $("#msg"), bk = V("#bk").trim(), t = V("#tg");
-      const d = ln.reduce((s, l) => s + l.d, 0), c = ln.reduce((s, l) => s + l.c, 0);
-      const bad = ln.find(l => !akun(l.k));
-      if (!ln.length || !bk || !t) { m.innerHTML = box(0, "No. bukti, tanggal, dan minimal satu baris wajib diisi."); return; }
-      if (bad) { m.innerHTML = box(0, "Kode rekening tidak ada: " + esc(bad.k || "(kosong)")); return; }
-      if (!eq(d, c) || d <= 0) { m.innerHTML = box(0, "Debit dan kredit harus sama (selisih " + fmt(d - c) + ")."); return; }
+      const items = itemsJ(), m = $("#msg"), bk = V("#bk").trim(), t = V("#tg");
+      if (!items.length || !bk || !t) {
+        m.innerHTML = box(0, "No. bukti, tanggal, dan minimal satu item wajib diisi.");
+        return;
+      }
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const no = String(i + 1).padStart(2, "0");
+        if (!it.akDebet || !it.akKredit) {
+          m.innerHTML = box(0, `Item ${no}: Akun Debet dan Akun Kredit wajib diisi.`);
+          return;
+        }
+        if (!akun(it.akDebet)) {
+          m.innerHTML = box(0, `Item ${no}: Kode akun debet "${esc(it.akDebet)}" tidak ada di Tabrek.`);
+          return;
+        }
+        if (!akun(it.akKredit)) {
+          m.innerHTML = box(0, `Item ${no}: Kode akun kredit "${esc(it.akKredit)}" tidak ada di Tabrek.`);
+          return;
+        }
+        if (it.akDebet === it.akKredit) {
+          m.innerHTML = box(0, `Item ${no}: Akun Debet dan Akun Kredit tidak boleh sama.`);
+          return;
+        }
+        if (!(it.jml > 0)) {
+          m.innerHTML = box(0, `Item ${no}: Jumlah harus lebih dari 0.`);
+          return;
+        }
+      }
       const idx = editB ? state.jurnal.findIndex(x => x.b === editB) : -1;
-      if (state.jurnal.some((x, i) => x.b === bk && i !== idx)) { m.innerHTML = box(0, "No. bukti sudah dipakai."); return; }
+      if (state.jurnal.some((x, i) => x.b === bk && i !== idx)) {
+        m.innerHTML = box(0, "No. bukti sudah dipakai.");
+        return;
+      }
+      const ln = itemsToLines(items);
       const o = { b: bk, t, p: 0, ln };
       idx >= 0 ? state.jurnal[idx] = o : state.jurnal.push(o);
       simpanState();
@@ -612,8 +734,13 @@
       const { from, to } = R();
       let h = "";
       state.jurnal.filter(j => j.t >= from && j.t <= to).sort((a, b) => cmp(a.t, b.t) || cmp(a.b, b.b)).forEach(j => {
+        const items = lnToItems(j.ln);
         h += `<h3>${esc(j.b)} — ${dm(j.t)} ${badge(j.p)}</h3>` +
-          tb(["Rek", "Nama", "Keterangan", "Debit", "Kredit"], j.ln.map(l => [esc(l.k), esc(namaAkun(l.k)), esc(l.ket), l.d, l.c]));
+          tb(["ITM", "KETERANGAN", "DEBET", "KREDIT", "JUMLAH"],
+            items.map((it, idx) => [String(idx + 1).padStart(2, "0"), esc(it.ket),
+              `${esc(it.akDebet)} (${esc(namaAkun(it.akDebet))})`,
+              `${esc(it.akKredit)} (${esc(namaAkun(it.akKredit))})`,
+              it.jml]));
       });
       $("#o").innerHTML = h || '<p class="muted">(tidak ada jurnal pada rentang ini)</p>';
     }
