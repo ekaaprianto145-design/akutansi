@@ -398,10 +398,10 @@
     try { state = migrasi(JSON.parse(localStorage.getItem(STORAGE_KEY))); }
     catch (e) { state = migrasi(null); }
 
-    function simpanState() {
+    function simpanState(opts = {}) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       renderHeader();
-      kirimSheet();
+      kirimSheet(opts.langsung || false, opts.extraLaporan || null);
     }
 
     /* ====================== HELPER ====================== */
@@ -512,7 +512,7 @@
       $("#judulRepotr").textContent = `${state.setup.namaUsaha} — Periode ${per}`;
     }
 
-    /* ====================== 1. JURNAL (MODEL ITM / KETERANGAN / DEBET / KREDIT / JUMLAH) ====================== */
+    /* ====================== 1. JURNAL ====================== */
     let editB = null;
     function bukN() {
       const ym = p0().slice(0, 7);
@@ -890,7 +890,145 @@
       $("#o").innerHTML = box(1, `Berhasil memposting ${J.length} transaksi jurnal.`) + nsH(to);
     }
 
-    /* ====================== 4. REPOTR ====================== */
+    /* ====================== 4. REPOTR + SIMPAN SHEET & EXPORT EXCEL ====================== */
+    function buildNeracaData(from, to) {
+      const m = peta(1, t => t <= to), nz = a => Math.abs(m[a.kode]) >= 0.005;
+      const of = j => state.coa.filter(a => jenis(a) === j && nz(a));
+      const A = of("aktiva").map(a => ({ kode: a.kode, nama: a.nama, saldo: m[a.kode] }));
+      const K = [...of("kewajiban"), ...of("modal"), ...of("lain")].map(a => ({ kode: a.kode, nama: a.nama, saldo: -m[a.kode] }));
+      const pl = -state.coa.filter(a => ["pendapatan", "beban"].includes(jenis(a))).reduce((x, a) => x + m[a.kode], 0);
+      const ta = A.reduce((x, a) => x + a.saldo, 0);
+      const tk = K.reduce((x, a) => x + a.saldo, 0) + pl;
+      const selisih = ta - tk;
+
+      const rows = [
+        ["AKTIVA per " + dm(to), "", ""],
+        ["Kode", "Nama", "Saldo"],
+        ...A.map(a => [a.kode, a.nama, a.saldo]),
+        ["", "TOTAL AKTIVA", ta],
+        ["", "", ""],
+        ["KEWAJIBAN & MODAL", "", ""],
+        ["Kode", "Nama", "Saldo"],
+        ...K.map(a => [a.kode, a.nama, a.saldo]),
+        ["", "Laba (rugi) berjalan", pl],
+        ["", "TOTAL PASIVA", tk],
+        ["", eq(selisih, 0) ? "Status: Neraca seimbang" : "Status: Selisih " + fmt(selisih), selisih]
+      ];
+
+      return { from, to, A, K, pl, ta, tk, selisih, rows };
+    }
+
+    function buildLRData(from, to) {
+      const P = state.coa.filter(a => jenis(a) === "pendapatan")
+        .map(a => { const [d, c] = mut(a.kode, from, to, 1); return { kode: a.kode, nama: a.nama, jumlah: c - d }; })
+        .filter(r => Math.abs(r.jumlah) >= 0.005);
+      const B = state.coa.filter(a => jenis(a) === "beban")
+        .map(a => { const [d, c] = mut(a.kode, from, to, 1); return { kode: a.kode, nama: a.nama, jumlah: d - c }; })
+        .filter(r => Math.abs(r.jumlah) >= 0.005);
+      const tp = P.reduce((x, r) => x + r.jumlah, 0);
+      const tbn = B.reduce((x, r) => x + r.jumlah, 0);
+      const bersih = tp - tbn;
+
+      const rows = [
+        ["PENDAPATAN (" + dm(from) + " s.d. " + dm(to) + ")", "", ""],
+        ["Kode", "Nama", "Jumlah"],
+        ...P.map(r => [r.kode, r.nama, r.jumlah]),
+        ["", "TOTAL PENDAPATAN", tp],
+        ["", "", ""],
+        ["BEBAN", "", ""],
+        ["Kode", "Nama", "Jumlah"],
+        ...B.map(r => [r.kode, r.nama, r.jumlah]),
+        ["", "TOTAL BEBAN", tbn],
+        ["", bersih >= 0 ? "LABA BERSIH" : "RUGI BERSIH", bersih]
+      ];
+
+      return { from, to, P, B, tp, tbn, bersih, rows };
+    }
+
+    function buildArusKasData(from, to) {
+      const m = {};
+      state.jurnal.filter(j => j.p && j.t >= from && j.t <= to && j.ln.some(l => isKas(l.k)))
+        .forEach(j => j.ln.filter(l => !isKas(l.k)).forEach(l => m[l.k] = (m[l.k] || 0) + l.c - l.d));
+      const pm = peta(1, t => t < from);
+      const aw = state.coa.filter(a => isKas(a.kode)).reduce((x, a) => x + pm[a.kode], 0);
+      const items = Object.keys(m).sort().map(k => ({
+        kode: k,
+        nama: namaAkun(k),
+        masuk: m[k] > 0 ? m[k] : 0,
+        keluar: m[k] < 0 ? -m[k] : 0
+      }));
+      const mi = items.reduce((x, y) => x + y.masuk, 0);
+      const ke = items.reduce((x, y) => x + y.keluar, 0);
+      const kenaikan = mi - ke;
+      const akhir = aw + kenaikan;
+
+      const rows = [
+        ["ARUS KAS (" + dm(from) + " s.d. " + dm(to) + ")", "", "", ""],
+        ["Kode", "Lawan transaksi", "Kas masuk", "Kas keluar"],
+        ...items.map(it => [it.kode, it.nama, it.masuk, it.keluar]),
+        ["", "TOTAL", mi, ke],
+        ["", "", "", ""],
+        ["Saldo kas awal", "", aw, ""],
+        ["Kenaikan (penurunan)", "", kenaikan, ""],
+        ["Saldo kas akhir", "", akhir, ""]
+      ];
+
+      return { from, to, items, mi, ke, aw, kenaikan, akhir, rows };
+    }
+
+    function kumpulkanSemuaLaporan(from, to) {
+      return {
+        updatedAt: new Date().toISOString(),
+        periode: { from, to, label: `${BL[state.setup.bulan - 1]} ${state.setup.tahun}` },
+        neraca: buildNeracaData(from, to).rows,
+        labaRugi: buildLRData(from, to).rows,
+        arusKas: buildArusKasData(from, to).rows
+      };
+    }
+
+    function exportLaporanExcel(judulSheet, rows) {
+      const perLabel = `${BL[state.setup.bulan - 1]} ${state.setup.tahun}`;
+      const htmlRows = rows.map(r => `<tr>${r.map(c => {
+        if (typeof c === "number") return `<td style="text-align:right">${Math.round(c)}</td>`;
+        return `<td>${esc(c)}</td>`;
+      }).join("")}</tr>`).join("");
+
+      const xlsHtml = `<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body>
+  <table>
+    <tr><td colspan="4"><b>${esc(state.setup.namaUsaha)}</b></td></tr>
+    <tr><td colspan="4"><b>${esc(judulSheet)} — Periode ${esc(perLabel)}</b></td></tr>
+    <tr><td colspan="4"></td></tr>
+    ${htmlRows}
+  </table>
+</body>
+</html>`;
+
+      const blob = new Blob([xlsHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeName = judulSheet.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      a.href = url;
+      a.download = `${safeName}-${state.setup.tahun}-${pad(state.setup.bulan)}.xls`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function simpanLaporanKeSheet(jenisLaporan) {
+      const { from, to } = R();
+      const paket = kumpulkanSemuaLaporan(from, to);
+      const statusEl = $("#lapMsg");
+      kirimSheet(true, paket)
+        .then(() => {
+          if (statusEl) statusEl.innerHTML = box(1, `Laporan ${jenisLaporan} (termasuk Neraca, Laba Rugi & Arus Kas) berhasil disimpan ke Google Sheet.`);
+        })
+        .catch(e => {
+          if (statusEl) statusEl.innerHTML = box(0, `Gagal simpan laporan ke Google Sheet: ${esc(e.message)}`);
+        });
+    }
+
     function nsH(to) {
       const m = peta(1, t => t <= to);
       let td = 0, tk = 0;
@@ -912,53 +1050,56 @@
     function ns2() { $("#o").innerHTML = nsH(R().to); }
 
     function vNeraca() {
-      W(rg('<button type="button" class="btn" onclick="nr2()">Tampil</button>') +
-        '<div class="muted">Hanya jurnal yang sudah diposting. Rekening bersaldo nol tidak ditampilkan.</div><div id="o"></div>');
+      W(rg(`
+          <button type="button" class="btn" onclick="nr2()">Tampil</button>
+          <button type="button" class="btn btn-success" onclick="simpanLaporanKeSheet('Neraca')">Simpan ke Google Sheet</button>
+          <button type="button" class="btn btn-secondary" onclick="exportLaporanExcel('Neraca', buildNeracaData(R().from, R().to).rows)">Export Excel (.xls)</button>
+        `) +
+        '<div class="muted">Hanya jurnal yang sudah diposting. Rekening bersaldo nol tidak ditampilkan.</div><div id="lapMsg"></div><div id="o"></div>');
       nr2();
     }
     function nr2() {
-      const to = R().to, m = peta(1, t => t <= to), nz = a => Math.abs(m[a.kode]) >= 0.005;
-      const of = j => state.coa.filter(a => jenis(a) === j && nz(a));
-      const A = of("aktiva"), K = [...of("kewajiban"), ...of("modal"), ...of("lain")];
-      const pl = -state.coa.filter(a => ["pendapatan", "beban"].includes(jenis(a))).reduce((x, a) => x + m[a.kode], 0);
-      const ta = A.reduce((x, a) => x + m[a.kode], 0), tk = K.reduce((x, a) => x - m[a.kode], 0) + pl;
+      const { from, to } = R();
+      const d = buildNeracaData(from, to);
       $("#o").innerHTML = `<h3>AKTIVA per ${dm(to)}</h3>` +
-        tb(["Kode", "Nama", "Saldo"], [...A.map(a => [esc(a.kode), esc(a.nama), m[a.kode]]), ["", "<b>TOTAL AKTIVA</b>", ta]]) +
+        tb(["Kode", "Nama", "Saldo"], [...d.A.map(a => [esc(a.kode), esc(a.nama), a.saldo]), ["", "<b>TOTAL AKTIVA</b>", d.ta]]) +
         `<h3>KEWAJIBAN & MODAL</h3>` +
-        tb(["Kode", "Nama", "Saldo"], [...K.map(a => [esc(a.kode), esc(a.nama), -m[a.kode]]), ["", "Laba (rugi) berjalan", pl], ["", "<b>TOTAL PASIVA</b>", tk]]) +
-        box(eq(ta, tk), eq(ta, tk) ? "Neraca seimbang" : "Neraca tidak seimbang, selisih " + fmt(ta - tk));
+        tb(["Kode", "Nama", "Saldo"], [...d.K.map(a => [esc(a.kode), esc(a.nama), a.saldo]), ["", "Laba (rugi) berjalan", d.pl], ["", "<b>TOTAL PASIVA</b>", d.tk]]) +
+        box(eq(d.ta, d.tk), eq(d.ta, d.tk) ? "Neraca seimbang" : "Neraca tidak seimbang, selisih " + fmt(d.selisih));
     }
 
     function vLR() {
-      W(rg('<button type="button" class="btn" onclick="lr2()">Tampil</button>') +
-        '<div class="muted">Hanya jurnal yang sudah diposting pada rentang tanggal. Rekening bersaldo nol tidak ditampilkan.</div><div id="o"></div>');
+      W(rg(`
+          <button type="button" class="btn" onclick="lr2()">Tampil</button>
+          <button type="button" class="btn btn-success" onclick="simpanLaporanKeSheet('Laba Rugi')">Simpan ke Google Sheet</button>
+          <button type="button" class="btn btn-secondary" onclick="exportLaporanExcel('Laba Rugi', buildLRData(R().from, R().to).rows)">Export Excel (.xls)</button>
+        `) +
+        '<div class="muted">Hanya jurnal yang sudah diposting pada rentang tanggal. Rekening bersaldo nol tidak ditampilkan.</div><div id="lapMsg"></div><div id="o"></div>');
       lr2();
     }
     function lr2() {
       const { from, to } = R();
-      const P = state.coa.filter(a => jenis(a) === "pendapatan").map(a => { const [d, c] = mut(a.kode, from, to, 1); return [esc(a.kode), esc(a.nama), c - d]; }).filter(r => Math.abs(r[2]) >= 0.005);
-      const B = state.coa.filter(a => jenis(a) === "beban").map(a => { const [d, c] = mut(a.kode, from, to, 1); return [esc(a.kode), esc(a.nama), d - c]; }).filter(r => Math.abs(r[2]) >= 0.005);
-      const tp = P.reduce((x, r) => x + r[2], 0), tbn = B.reduce((x, r) => x + r[2], 0);
-      $("#o").innerHTML = `<h3>PENDAPATAN</h3>` + tb(["Kode", "Nama", "Jumlah"], [...P, ["", "<b>TOTAL PENDAPATAN</b>", tp]]) +
-        `<h3>BEBAN</h3>` + tb(["Kode", "Nama", "Jumlah"], [...B, ["", "<b>TOTAL BEBAN</b>", tbn]]) +
-        box(tp >= tbn, `${tp >= tbn ? "LABA" : "RUGI"} BERSIH: ${fmt(tp - tbn)}`);
+      const d = buildLRData(from, to);
+      $("#o").innerHTML = `<h3>PENDAPATAN</h3>` + tb(["Kode", "Nama", "Jumlah"], [...d.P.map(r => [esc(r.kode), esc(r.nama), r.jumlah]), ["", "<b>TOTAL PENDAPATAN</b>", d.tp]]) +
+        `<h3>BEBAN</h3>` + tb(["Kode", "Nama", "Jumlah"], [...d.B.map(r => [esc(r.kode), esc(r.nama), r.jumlah]), ["", "<b>TOTAL BEBAN</b>", d.tbn]]) +
+        box(d.bersih >= 0, `${d.bersih >= 0 ? "LABA" : "RUGI"} BERSIH: ${fmt(d.bersih)}`);
     }
 
     function vArusKas() {
-      W(rg('<button type="button" class="btn" onclick="ak2()">Tampil</button>') +
-        '<div class="muted">Dari jurnal terposting yang menyentuh rekening berkelompok KAS atau BANK.</div><div id="o"></div>');
+      W(rg(`
+          <button type="button" class="btn" onclick="ak2()">Tampil</button>
+          <button type="button" class="btn btn-success" onclick="simpanLaporanKeSheet('Arus Kas')">Simpan ke Google Sheet</button>
+          <button type="button" class="btn btn-secondary" onclick="exportLaporanExcel('Arus Kas', buildArusKasData(R().from, R().to).rows)">Export Excel (.xls)</button>
+        `) +
+        '<div class="muted">Dari jurnal terposting yang menyentuh rekening berkelompok KAS atau BANK.</div><div id="lapMsg"></div><div id="o"></div>');
       ak2();
     }
     function ak2() {
-      const { from, to } = R(), m = {};
-      state.jurnal.filter(j => j.p && j.t >= from && j.t <= to && j.ln.some(l => isKas(l.k)))
-        .forEach(j => j.ln.filter(l => !isKas(l.k)).forEach(l => m[l.k] = (m[l.k] || 0) + l.c - l.d));
-      const pm = peta(1, t => t < from);
-      const aw = state.coa.filter(a => isKas(a.kode)).reduce((x, a) => x + pm[a.kode], 0);
-      const r = Object.keys(m).sort().map(k => [esc(k), esc(namaAkun(k)), m[k] > 0 ? m[k] : 0, m[k] < 0 ? -m[k] : 0]);
-      const mi = r.reduce((x, y) => x + y[2], 0), ke = r.reduce((x, y) => x + y[3], 0);
-      $("#o").innerHTML = tb(["Kode", "Lawan transaksi", "Kas masuk", "Kas keluar"], [...r, ["", "<b>TOTAL</b>", mi, ke]]) +
-        `<p>Saldo kas awal: ${fmt(aw)}<br>Kenaikan (penurunan): ${fmt(mi - ke)}<br><b>Saldo kas akhir: ${fmt(aw + mi - ke)}</b></p>`;
+      const { from, to } = R();
+      const d = buildArusKasData(from, to);
+      const r = d.items.map(it => [esc(it.kode), esc(it.nama), it.masuk, it.keluar]);
+      $("#o").innerHTML = tb(["Kode", "Lawan transaksi", "Kas masuk", "Kas keluar"], [...r, ["", "<b>TOTAL</b>", d.mi, d.ke]]) +
+        `<p>Saldo kas awal: ${fmt(d.aw)}<br>Kenaikan (penurunan): ${fmt(d.kenaikan)}<br><b>Saldo kas akhir: ${fmt(d.akhir)}</b></p>`;
     }
 
     /* ====================== 5. UTILITY ====================== */
@@ -1000,7 +1141,7 @@
           if (!o || !Array.isArray(o.coa)) throw 0;
           if (!confirm("Data sekarang akan diganti dengan isi backup. Lanjutkan?")) return;
           state = migrasi(o);
-          simpanState();
+          simpanState({ langsung: true });
           out.innerHTML = box(1, "Backup berhasil diimpor.");
         } catch (e) { out.innerHTML = box(0, "File backup tidak valid."); }
       };
@@ -1009,14 +1150,14 @@
     function resetSemuaData() {
       if (confirm("Kembalikan semua data ke pengaturan dan daftar rekening awal?")) {
         state = structuredClone(dataDefault);
-        simpanState();
+        simpanState({ langsung: true });
         $("#hasilUtility").innerHTML = box(1, "Data dikembalikan ke kondisi awal.");
       }
     }
     function kosongkanData() {
       if (confirm("Hapus SELURUH rekening, saldo, dan jurnal? Sebaiknya export backup dulu.")) {
         state.coa = []; state.jurnal = [];
-        simpanState();
+        simpanState({ langsung: true });
         $("#hasilUtility").innerHTML = box(1, "Semua data dihapus. Gunakan Reset ke Data Awal untuk memuat daftar rekening bawaan.");
       }
     }
@@ -1117,16 +1258,17 @@
 
     function gsInfo(t) { const el = $("#gsInfo"); if (el) el.textContent = t; }
 
-    function kirimSheet(langsung) {
+    function kirimSheet(langsung, extraLaporan = null) {
       if (!gs.url) return Promise.resolve();
       clearTimeout(gsTimer);
+      const laporan = extraLaporan || kumpulkanSemuaLaporan(p0(), p1());
       const kirim = async () => {
         gsInfo("⏳ Menyimpan ke Google Sheet…");
         try {
           const r = await fetch(gs.url, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ token: gs.token, state })
+            body: JSON.stringify({ token: gs.token, state, laporan })
           });
           const j = await r.json();
           if (!j.ok) throw new Error(j.err);
@@ -1180,7 +1322,7 @@
         </div>
         <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn" onclick="simpanGS()">Simpan Koneksi</button>
-          <button type="button" class="btn btn-success" onclick="kirimSheet(true).then(()=>$('#msg').innerHTML=box(1,'Terkirim ke Google Sheet.')).catch(e=>$('#msg').innerHTML=box(0,'Gagal: '+esc(e.message)))">Kirim Sekarang</button>
+          <button type="button" class="btn btn-success" onclick="kirimSheet(true).then(()=>$('#msg').innerHTML=box(1,'Terkirim ke Google Sheet (termasuk Neraca, Laba Rugi & Arus Kas).')).catch(e=>$('#msg').innerHTML=box(0,'Gagal: '+esc(e.message)))">Kirim Sekarang</button>
           <button type="button" class="btn btn-secondary" onclick="ambilSheet()">Ambil dari Sheet</button>
           <button type="button" class="btn btn-secondary" onclick="unduhXlsx()">Download Excel (.xlsx)</button>
           <button type="button" class="btn btn-secondary" onclick="bukaGS()">Buka Google Sheet</button>
