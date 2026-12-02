@@ -98,6 +98,14 @@
     .btn-secondary { background: #4b5563; }
     .btn-sm { padding: 5px 10px; font-size: 12px; margin-right: 4px; }
 
+    .search-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
     /* Sub-tab di dalam tiap menu */
     .subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .tab {
@@ -124,7 +132,7 @@
     .hidden { display: none; }
 
     @media print {
-      .sidebar, .subtabs, button, .no-print { display: none !important; }
+      .sidebar, .subtabs, button, .no-print, .search-box { display: none !important; }
       body { display: block; background: #fff; }
       .card { box-shadow: none; border: 0; }
     }
@@ -560,16 +568,78 @@
       return items.length ? items : [{ ket: "", akDebet: "", akKredit: "", jml: 0 }];
     }
 
+    function totalJurnal(j) {
+      const items = lnToItems(j.ln || []);
+      return items.reduce((s, it) => s + (Number(it.jml) || 0), 0);
+    }
+
+    function cariJurnalEntry(autoLoadSingle = false) {
+      const qBukti = ($("#cariBukti") ? $("#cariBukti").value.trim().toLowerCase() : "");
+      const qTgl = ($("#cariTgl") ? $("#cariTgl").value : "");
+      const sel = $("#hasilCari");
+      const info = $("#cariInfo");
+      if (!sel || !info) return;
+
+      const matches = state.jurnal.filter(j => {
+        const okBukti = !qBukti || String(j.b || "").toLowerCase().includes(qBukti);
+        const okTgl = !qTgl || String(j.t || "") === qTgl;
+        return okBukti && okTgl;
+      }).sort((a, b) => cmp(b.t, a.t) || cmp(a.b, b.b));
+
+      if (!matches.length) {
+        sel.innerHTML = `<option value="">-- Tidak ada jurnal cocok --</option>`;
+        info.textContent = "Tidak ditemukan transaksi sesuai kriteria bukti/tanggal.";
+        return;
+      }
+
+      sel.innerHTML = matches.map(j =>
+        `<option value="${esc(j.b)}">${esc(j.b)} • ${dm(j.t)} • ${fmt(totalJurnal(j))} (${j.p ? "POSTED" : "DRAFT"})</option>`
+      ).join("");
+      info.textContent = `Ditemukan ${matches.length} transaksi. Pilih lalu klik "Muat ke Tabel".`;
+
+      if (autoLoadSingle && matches.length === 1 && qBukti && matches[0].b.toLowerCase() === qBukti) {
+        muatHasilCari();
+      }
+    }
+
+    function muatHasilCari() {
+      const sel = $("#hasilCari");
+      if (!sel || !sel.value) {
+        if ($("#cariInfo")) $("#cariInfo").textContent = "Pilih transaksi hasil pencarian terlebih dahulu.";
+        return;
+      }
+      vEntry(sel.value);
+    }
+
+    function resetCariEntry() {
+      if ($("#cariBukti")) $("#cariBukti").value = "";
+      if ($("#cariTgl")) $("#cariTgl").value = "";
+      vEntry();
+    }
+
     function vEntry(b) {
       const j = typeof b === "string" && state.jurnal.find(x => x.b === b);
       editB = j ? j.b : null;
       const perLabel = `${BL[state.setup.bulan - 1].toUpperCase()}-${state.setup.tahun}`;
-      W(`<div class="row">
+      W(`
+        <div class="search-box">
+          <div class="row" style="margin-bottom:6px">
+            <div><label>CARI NO. BUKTI</label><input id="cariBukti" placeholder="Ketik no. bukti (misal: 001/KAS)..." oninput="cariJurnalEntry(false)" value="${j ? esc(j.b) : ""}"></div>
+            <div><label>CARI TANGGAL</label><input type="date" id="cariTgl" onchange="cariJurnalEntry(false)" value="${j ? esc(j.t) : ""}"></div>
+            <div style="flex:1;min-width:220px"><label>HASIL PENCARIAN (${state.jurnal.length} jurnal)</label><select id="hasilCari"></select></div>
+            <div style="min-width:0;display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn btn-sm" style="padding:9px 12px" onclick="muatHasilCari()">Muat ke Tabel</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="padding:9px 12px" onclick="resetCariEntry()">Reset</button>
+            </div>
+          </div>
+          <div id="cariInfo" class="muted"></div>
+        </div>
+        <div class="row">
           <div><label>BUKTI</label><input id="bk" value="${esc(j ? j.b : bukN())}"></div>
           <div><label>TANGGAL</label><input type="date" id="tg" value="${j ? j.t : tglDefault()}"></div>
           <div><label>JURNAL HARIAN</label><input type="text" value="${esc(perLabel)}" readonly style="background:#f9fafb;color:#374151;font-weight:600"></div>
         </div>
-        ${j && j.p ? `<div class="status-box err">Jurnal ini sudah terposting. Setelah disimpan statusnya kembali DRAFT dan perlu diposting ulang.</div>` : ""}
+        ${j ? `<div class="status-box ${j.p ? "err" : "ok"}">Memuat data bukti <b>${esc(j.b)}</b> (${dm(j.t)}) ke tabel entri.${j.p ? " Jurnal sudah terposting; jika disimpan ulang statusnya menjadi DRAFT." : ""}</div>` : ""}
         ${dl()}
         <div class="ov"><table id="jt"><thead><tr>
           <th style="width:60px">ITM</th>
@@ -588,6 +658,7 @@
       const awal = j ? lnToItems(j.ln) : [{}];
       awal.forEach(it => addR(it));
       tt();
+      cariJurnalEntry(false);
     }
 
     function addR(it) {
