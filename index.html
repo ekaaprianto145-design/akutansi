@@ -210,14 +210,10 @@
     const BL = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     const RM = ['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
 
-    /* Catatan struktur (ver 3):
-       coa[].saldo  = SALDO AWAL (sisi saldo normal akun). Saldo berjalan dihitung dari saldo awal + jurnal terposting.
-       jurnal[]     = { b: no bukti, t: tanggal YYYY-MM-DD, p: 0/1 (posting), ln: [{k, ket, d, c}] } */
     const dataDefault = {
       ver: 3,
       setup: { namaUsaha: "RAI 2019 (GLG.EXE)", bulan: 12, tahun: 2026, mataUang: "Rp", sep: ";" },
       coa: [
-        // Dari gambar 11.109 - 113.02
         { kode: "11.109", nama: "Pinjaman Ronald", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
         { kode: "111", nama: "KAS", kelompok: "KAS", sn: "Debit", saldo: 0 },
         { kode: "111.01", nama: "KAS JKT", kelompok: "KAS", sn: "Debit", saldo: 0 },
@@ -234,8 +230,6 @@
         { kode: "113", nama: "PIHUTANG ROYALTY", kelompok: "PIUD", sn: "Debit", saldo: 0 },
         { kode: "113.01", nama: "PIHUTANG ROYALTY", kelompok: "PIUD", sn: "Debit", saldo: 0 },
         { kode: "113.02", nama: "PPN", kelompok: "PIUP", sn: "Debit", saldo: 0 },
-
-        // Dari gambar 114 - 115.10
         { kode: "114", nama: "PIHUTANG LAIN-LAIN", kelompok: "PIUL", sn: "Debit", saldo: 0 },
         { kode: "114.01", nama: "PIHUTANG LAIN2", kelompok: "PIUL", sn: "Debit", saldo: 0 },
         { kode: "114.02", nama: "PIHUTANG MGU", kelompok: "PIUL", sn: "Debit", saldo: 0 },
@@ -252,8 +246,6 @@
         { kode: "115.08", nama: "Pihutang pak kely", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
         { kode: "115.09", nama: "Pinjaman Komar", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
         { kode: "115.10", nama: "Pihutang ronal", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
-
-        // Dari gambar 115.11 - 118.53
         { kode: "115.11", nama: "pihutang sarah", kelompok: "PIHKR", sn: "Debit", saldo: 0 },
         { kode: "116", nama: "PEMBAYARAN DIMUKA", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
         { kode: "116.01", nama: "PASAL 23", kelompok: "PEMBY", sn: "Debit", saldo: 0 },
@@ -270,8 +262,6 @@
         { kode: "118.51", nama: "AK.PENY KENDARAAN", kelompok: "AKUM", sn: "Kredit", saldo: 0 },
         { kode: "118.52", nama: "AK.PENY.INV KTR", kelompok: "AKUM", sn: "Kredit", saldo: 0 },
         { kode: "118.53", nama: "AK.PENY BY PRA OPERASIONAL", kelompok: "AKUM", sn: "Kredit", saldo: 0 },
-
-        // Dari gambar 199.10 - 330
         { kode: "199.10", nama: "Uang jaminan", kelompok: "HUTD", sn: "Debit", saldo: 0 },
         { kode: "210", nama: "HUTANG DAGANG", kelompok: "HUTD", sn: "Kredit", saldo: 0 },
         { kode: "210.01", nama: "HUTANG MGU", kelompok: "HUTD", sn: "Kredit", saldo: 0 },
@@ -288,8 +278,6 @@
         { kode: "300.01", nama: "MODAL DISETOR", kelompok: "MODAL", sn: "Kredit", saldo: 0 },
         { kode: "300.02", nama: "MDL SELISIH KURS", kelompok: "MODAL", sn: "Kredit", saldo: 0 },
         { kode: "330", nama: "LABA DITAHAN", kelompok: "LARU", sn: "Kredit", saldo: 0 },
-
-        // Dari gambar 330.01 - 510.06
         { kode: "330.01", nama: "LABA DITAHAN", kelompok: "LARU", sn: "Kredit", saldo: 0 },
         { kode: "330.02", nama: "pembagian deviden", kelompok: "330", sn: "Debit", saldo: 0 },
         { kode: "330.04", nama: "PAJAK TAHUN 2010", kelompok: "", sn: "Debit", saldo: 0 },
@@ -306,8 +294,6 @@
         { kode: "510.04", nama: "ATK & FOTOCOPY", kelompok: "BYUM", sn: "Debit", saldo: 0 },
         { kode: "510.05", nama: "ENTERTAIMENT & REP", kelompok: "BYUM", sn: "Debit", saldo: 0 },
         { kode: "510.06", nama: "POS & MATERAI", kelompok: "BYUM", sn: "Debit", saldo: 0 },
-
-        // Dari gambar 510.07 - 510.22
         { kode: "510.07", nama: "PERIZINAN", kelompok: "BYUM", sn: "Debit", saldo: 0 },
         { kode: "510.08", nama: "KONSULTAN", kelompok: "BYUM", sn: "Debit", saldo: 0 },
         { kode: "510.09", nama: "HUKUM", kelompok: "BYUM", sn: "Debit", saldo: 0 },
@@ -324,8 +310,6 @@
         { kode: "510.20", nama: "PEMELIHARAAN AKTIVA", kelompok: "BYUM", sn: "Debit", saldo: 0 },
         { kode: "510.21", nama: "IURAN APGRI", kelompok: "BYUM", sn: "Debit", saldo: 0 },
         { kode: "510.22", nama: "BIAYA LAIN-LAIN", kelompok: "BYUM", sn: "Debit", saldo: 0 },
-
-        // Dari gambar 510.22 - 002.05
         { kode: "510.23", nama: "Pajak pph psl 25", kelompok: "BYUM", sn: "Debit", saldo: 0 },
         { kode: "510.24", nama: "Biaya profesional", kelompok: "BYUM", sn: "Debit", saldo: 0 },
         { kode: "510.25", nama: "Pajak psl 21", kelompok: "BYUM", sn: "Debit", saldo: 0 },
@@ -345,9 +329,6 @@
       jurnal: []
     };
 
-    /* Migrasi dari format lama (jurnal 1 debit + 1 kredit, saldo berjalan di COA) ke format baru.
-       Jurnal lama yang sudah POSTED dibalik dari saldo, supaya saldo COA menjadi saldo awal
-       dan tidak terhitung dua kali. */
     function migrasi(s) {
       if (s && s.ver === 3) {
         s.setup = Object.assign({}, dataDefault.setup, s.setup);
@@ -448,7 +429,6 @@
       lines({ from, to, post }).forEach(l => { if (l.k === k) { d += l.d; c += l.c; } });
       return [d, c];
     }
-    // Saldo bertanda: + debit, − kredit
     const base = a => a.sn === "Debit" ? Number(a.saldo) || 0 : -(Number(a.saldo) || 0);
     function peta(post, cond) {
       const m = {};
@@ -493,7 +473,7 @@
       document.querySelectorAll("main section").forEach(s => {
         s.classList.add("hidden");
         const v = s.querySelector(".view");
-        if (v) v.innerHTML = ""; // supaya id elemen tidak dobel antar menu
+        if (v) v.innerHTML = "";
       });
       document.getElementById(`sec-${namaMenu}`).classList.remove("hidden");
       document.querySelectorAll(".menu-btn").forEach(b => b.classList.remove("active"));
@@ -975,14 +955,19 @@
     }
 
     /* ====================== GOOGLE SHEET ====================== */
-    const GS_KEY = "gs_cfg";   // disimpan terpisah supaya tidak hilang saat reset/import data
+    const GS_KEY = "gs_cfg";
     const GS_DEFAULT = {
       url: "https://script.google.com/macros/s/AKfycby4Nbn6lnpGvmnUnLxEnNg0qu5yg5RIQ7Y40NLGjWlkKkG3FfXE4IKb-lW2vcYR2uHRyg/exec",
-      token: "RAHASIA-SAYA",   // harus sama dengan TOKEN di Apps Script
-      link: ""                 // isi link Google Sheet di Setup → Google Sheet
+      token: "RAHASIA-SAYA",
+      link: "https://script.google.com/macros/s/AKfycby4Nbn6lnpGvmnUnLxEnNg0qu5yg5RIQ7Y40NLGjWlkKkG3FfXE4IKb-lW2vcYR2uHRyg/exec"
     };
     let gs = Object.assign({}, GS_DEFAULT);
-    try { gs = Object.assign({}, GS_DEFAULT, JSON.parse(localStorage.getItem(GS_KEY)) || {}); } catch (e) {}
+    try {
+      const savedGS = JSON.parse(localStorage.getItem(GS_KEY)) || {};
+      gs = Object.assign({}, GS_DEFAULT, savedGS);
+      if (!gs.url) gs.url = GS_DEFAULT.url;
+      if (!gs.link) gs.link = gs.url;
+    } catch (e) {}
     let gsTimer = null;
 
     function gsInfo(t) { const el = $("#gsInfo"); if (el) el.textContent = t; }
@@ -995,7 +980,7 @@
         try {
           const r = await fetch(gs.url, {
             method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" }, // text/plain agar tidak kena preflight CORS
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ token: gs.token, state })
           });
           const j = await r.json();
@@ -1025,19 +1010,27 @@
     function idSheet() { const m = (gs.link || "").match(/\/d\/([\w-]+)/); return m ? m[1] : null; }
 
     function bukaGS() {
-      if (!gs.link) { alert("Isi dulu link Google Sheet di Setup → Google Sheet."); bukaMenu("setup", null); showSub("setup", 3); return; }
-      window.open(gs.link, "_blank");
+      const target = (gs.link && gs.link.trim()) || (gs.url && gs.url.trim()) || GS_DEFAULT.url;
+      if (!/^https?:\/\//i.test(target)) {
+        alert("Link Google Sheet tidak valid.");
+        return;
+      }
+      const win = window.open(target, "_blank", "noopener,noreferrer");
+      if (!win) {
+        alert("Pop-up diblokir browser. Izinkan pop-up untuk membuka tautan.");
+      }
     }
+
     function unduhXlsx() {
       const id = idSheet(), m = $("#msg");
-      if (!id) { m.innerHTML = box(0, "Link Google Sheet belum diisi / tidak valid."); return; }
+      if (!id) { m.innerHTML = box(0, "Isi link spreadsheet (https://docs.google.com/spreadsheets/d/...) untuk mengunduh .xlsx."); return; }
       window.open("https://docs.google.com/spreadsheets/d/" + id + "/export?format=xlsx", "_blank");
     }
 
     function vGS() {
       W(`<div class="grid-2">
           <div><label>URL Web App (Apps Script, berakhiran /exec)</label><input id="gUrl" value="${esc(gs.url || "")}"></div>
-          <div><label>Link Google Sheet</label><input id="gLink" value="${esc(gs.link || "")}" placeholder="https://docs.google.com/spreadsheets/d/..."></div>
+          <div><label>Link Google Sheet (atau Web App)</label><input id="gLink" value="${esc(gs.link || "")}" placeholder="https://docs.google.com/spreadsheets/d/..."></div>
           <div><label>Token (sama dengan TOKEN di script)</label><input id="gTok" value="${esc(gs.token || "")}"></div>
         </div>
         <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
@@ -1049,7 +1042,9 @@
         </div><div id="msg"></div>`);
     }
     function simpanGS() {
-      gs = { url: V("#gUrl").trim(), link: V("#gLink").trim(), token: V("#gTok").trim() };
+      const urlVal = V("#gUrl").trim() || GS_DEFAULT.url;
+      const linkVal = V("#gLink").trim() || urlVal;
+      gs = { url: urlVal, link: linkVal, token: V("#gTok").trim() };
       localStorage.setItem(GS_KEY, JSON.stringify(gs));
       $("#msg").innerHTML = box(1, "Koneksi disimpan. Mulai sekarang setiap simpan otomatis masuk ke Google Sheet.");
     }
