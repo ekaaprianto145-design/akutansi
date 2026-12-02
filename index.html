@@ -959,14 +959,14 @@
     const GS_DEFAULT = {
       url: "https://script.google.com/macros/s/AKfycby4Nbn6lnpGvmnUnLxEnNg0qu5yg5RIQ7Y40NLGjWlkKkG3FfXE4IKb-lW2vcYR2uHRyg/exec",
       token: "RAHASIA-SAYA",
-      link: "https://script.google.com/macros/s/AKfycby4Nbn6lnpGvmnUnLxEnNg0qu5yg5RIQ7Y40NLGjWlkKkG3FfXE4IKb-lW2vcYR2uHRyg/exec"
+      link: "https://docs.google.com/spreadsheets/d/1LfrR5-E_TFGL3OdL7EGaE9HLTfvdWKyl883yuAqi0E4/edit?usp=sharing"
     };
     let gs = Object.assign({}, GS_DEFAULT);
     try {
       const savedGS = JSON.parse(localStorage.getItem(GS_KEY)) || {};
       gs = Object.assign({}, GS_DEFAULT, savedGS);
       if (!gs.url) gs.url = GS_DEFAULT.url;
-      if (!gs.link) gs.link = gs.url;
+      if (!gs.link) gs.link = GS_DEFAULT.link;
     } catch (e) {}
     let gsTimer = null;
 
@@ -1010,14 +1010,14 @@
     function idSheet() { const m = (gs.link || "").match(/\/d\/([\w-]+)/); return m ? m[1] : null; }
 
     function bukaGS() {
-      const target = (gs.link && gs.link.trim()) || (gs.url && gs.url.trim()) || GS_DEFAULT.url;
+      const target = (gs.link && gs.link.trim()) || GS_DEFAULT.link;
       if (!/^https?:\/\//i.test(target)) {
         alert("Link Google Sheet tidak valid.");
         return;
       }
       const win = window.open(target, "_blank", "noopener,noreferrer");
       if (!win) {
-        alert("Pop-up diblokir browser. Izinkan pop-up untuk membuka tautan.");
+        alert("Pop-up diblokir browser. Izinkan pop-up untuk membuka Google Sheet.");
       }
     }
 
@@ -1030,7 +1030,7 @@
     function vGS() {
       W(`<div class="grid-2">
           <div><label>URL Web App (Apps Script, berakhiran /exec)</label><input id="gUrl" value="${esc(gs.url || "")}"></div>
-          <div><label>Link Google Sheet (atau Web App)</label><input id="gLink" value="${esc(gs.link || "")}" placeholder="https://docs.google.com/spreadsheets/d/..."></div>
+          <div><label>Link Google Sheet</label><input id="gLink" value="${esc(gs.link || "")}" placeholder="https://docs.google.com/spreadsheets/d/..."></div>
           <div><label>Token (sama dengan TOKEN di script)</label><input id="gTok" value="${esc(gs.token || "")}"></div>
         </div>
         <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
@@ -1043,7 +1043,7 @@
     }
     function simpanGS() {
       const urlVal = V("#gUrl").trim() || GS_DEFAULT.url;
-      const linkVal = V("#gLink").trim() || urlVal;
+      const linkVal = V("#gLink").trim() || GS_DEFAULT.link;
       gs = { url: urlVal, link: linkVal, token: V("#gTok").trim() };
       localStorage.setItem(GS_KEY, JSON.stringify(gs));
       $("#msg").innerHTML = box(1, "Koneksi disimpan. Mulai sekarang setiap simpan otomatis masuk ke Google Sheet.");
