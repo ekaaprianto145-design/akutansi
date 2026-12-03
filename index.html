@@ -210,36 +210,36 @@
     .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
     .muted { color: var(--muted); font-size: 12px; }
 
-    /* Ular Anime Satu Titik Berjalan di Tepi Kotak & Kolom Menu Utama */
-    .edge-snake-head {
+    /* Ulat Mini Chibi Berjalan Pelan di Tepi Kotak */
+    .edge-worm-pet {
       position: fixed;
       z-index: 50;
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 18px;
       left: 0;
       top: 0;
       pointer-events: auto;
       cursor: pointer;
       user-select: none;
-      filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.22));
+      filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.18));
       transition: opacity 0.25s ease;
     }
-    .edge-snake-head:hover {
-      filter: drop-shadow(0 4px 10px rgba(37, 99, 235, 0.45));
+    .edge-worm-pet:hover {
+      filter: drop-shadow(0 4px 9px rgba(37, 99, 235, 0.4));
     }
-    .edge-snake-head svg {
+    .edge-worm-pet svg {
       width: 100%;
       height: 100%;
       display: block;
       overflow: visible;
     }
-    .snake-tongue {
-      transform-origin: 20px 12px;
-      animation: tongueFlick 0.65s ease-in-out infinite;
+    .worm-wiggle {
+      transform-origin: 11px 10px;
+      animation: wormInch 0.75s ease-in-out infinite;
     }
-    @keyframes tongueFlick {
-      0%, 72%, 100% { transform: scaleX(0.35); opacity: 0.5; }
-      82%, 92% { transform: scaleX(1.15); opacity: 1; }
+    @keyframes wormInch {
+      0%, 100% { transform: scaleX(1) scaleY(1); }
+      50% { transform: scaleX(0.9) scaleY(1.1); }
     }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
@@ -430,7 +430,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .animated-bg, .orb, .edge-snake-head, .snake-tongue, .menu-btn, .menu-btn::before, .menu-btn.active::after,
+      .animated-bg, .orb, .edge-worm-pet, .worm-wiggle, .menu-btn, .menu-btn::before, .menu-btn.active::after,
       .btn, .btn::after, .tab, .card, .status-box, input, select, textarea, tbody tr {
         animation: none !important;
         transition: none !important;
@@ -441,7 +441,7 @@
     }
 
     @media print {
-      .animated-bg, .edge-snake-head, .sidebar, .subtabs, button, .no-print, .search-box { display: none !important; }
+      .animated-bg, .edge-worm-pet, .sidebar, .subtabs, button, .no-print, .search-box { display: none !important; }
       body { display: block; background: #fff; }
       .card { box-shadow: none; border: 0; backdrop-filter: none; background: #fff; }
     }
@@ -782,7 +782,7 @@
 
     /* ====================== KERANGKA MENU & SUB-TAB ====================== */
     let curView = null;
-    const W = h => { curView.innerHTML = h; if (typeof refreshSnakeTargets === "function") refreshSnakeTargets(); };
+    const W = h => { curView.innerHTML = h; if (typeof refreshWormTargets === "function") refreshWormTargets(); };
     const tb = (h, r) => `<div class="ov"><table><thead><tr>${h.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${
       r.map(x => `<tr>${x.map(c => typeof c === "number" ? `<td class="num">${num(c)}</td>` : `<td>${c}</td>`).join("")}</tr>`).join("") ||
       `<tr><td colspan="${h.length}" class="center">(tidak ada data)</td></tr>`}</tbody></table></div>`;
@@ -826,7 +826,7 @@
       if (btnEl) btnEl.classList.add("active");
       if (SUB[namaMenu]) showSub(namaMenu, 0);
       renderHeader();
-      if (typeof refreshSnakeTargets === "function") refreshSnakeTargets();
+      if (typeof refreshWormTargets === "function") refreshWormTargets();
     }
 
     function quitApp() {
@@ -1726,48 +1726,47 @@
       $("#msg").innerHTML = box(1, "Koneksi disimpan. Mulai sekarang setiap simpan otomatis masuk ke Google Sheet.");
     }
 
-    /* ====================== ULAR ANIME SATU TITIK DI TEPI KOTAK & MENU UTAMA ====================== */
-    const SNAKE_COLORS = [
-      { body: "#34d399", belly: "#a7f3d0", stroke: "#065f46", cheek: "#fb7185" },
-      { body: "#60a5fa", belly: "#bfdbfe", stroke: "#1e3a8a", cheek: "#f472b6" },
-      { body: "#fbbf24", belly: "#fef08a", stroke: "#78350f", cheek: "#fb7185" }
+    /* ====================== ULAT MINI CHIBI DI TEPI KOTAK ====================== */
+    const WORM_COLORS = [
+      { body: "#6ee7b7", shade: "#34d399", stroke: "#065f46", cheek: "#fda4af" },
+      { body: "#93c5fd", shade: "#60a5fa", stroke: "#1e3a8a", cheek: "#f9a8d4" }
     ];
 
-    function buatSvgKepalaUlar(pal) {
+    function buatSvgUlatMini(pal) {
       return `
-        <svg viewBox="0 0 26 24" aria-hidden="true">
-          <path class="snake-tongue" d="M20 12 L24.5 12 M24.5 12 L26 10.2 M24.5 12 L26 13.8" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round"/>
-          <ellipse cx="12.5" cy="12" rx="9.2" ry="7.6" fill="${pal.body}" stroke="${pal.stroke}" stroke-width="1.6"/>
-          <ellipse cx="14" cy="13.5" rx="5.2" ry="3.8" fill="${pal.belly}" opacity="0.75"/>
-          <circle cx="15.8" cy="9.5" r="3" fill="#ffffff" stroke="${pal.stroke}" stroke-width="1.2"/>
-          <circle cx="16.7" cy="9.4" r="1.45" fill="#0f172a"/>
-          <circle cx="17.1" cy="8.8" r="0.55" fill="#ffffff"/>
-          <ellipse cx="13.8" cy="13.2" rx="1.7" ry="1.05" fill="${pal.cheek}" opacity="0.85"/>
-          <path d="M16.5 15 Q18.2 16.2 19.6 14.8" fill="none" stroke="${pal.stroke}" stroke-width="1.4" stroke-linecap="round"/>
+        <svg viewBox="0 0 22 18" aria-hidden="true">
+          <g class="worm-wiggle">
+            <path d="M5 12 Q3 9 6 7 Q9 5 11 7.5 Q14 5.5 16.5 8 Q19 10.5 17 13.5 Q14.5 15.5 11.5 14 Q8.5 15.5 6 14 Q4 13 5 12 Z"
+                  fill="${pal.body}" stroke="${pal.stroke}" stroke-width="1.4" stroke-linejoin="round"/>
+            <circle cx="15.5" cy="9.2" r="2.1" fill="#ffffff" stroke="${pal.stroke}" stroke-width="1"/>
+            <circle cx="16.1" cy="9.2" r="1" fill="#0f172a"/>
+            <ellipse cx="14.2" cy="11.6" rx="1.2" ry="0.7" fill="${pal.cheek}" opacity="0.85"/>
+            <path d="M15.2 6.8 L14.4 4.2 M17.2 7.5 L18.2 5.2" stroke="${pal.stroke}" stroke-width="1.2" stroke-linecap="round"/>
+          </g>
         </svg>
       `;
     }
 
-    let snakeTargets = [];
-    const snakes = [];
+    let wormTargets = [];
+    const worms = [];
 
-    function refreshSnakeTargets() {
+    function refreshWormTargets() {
       const list = [...document.querySelectorAll(".sidebar, .card:not(.hidden), .card:not(.hidden) .search-box")];
-      snakeTargets = list.filter(el => {
+      wormTargets = list.filter(el => {
         const r = el.getBoundingClientRect();
         return r.width > 50 && r.height > 35;
       });
     }
 
-    function pickNextTarget(currentEl, avoidEl) {
-      refreshSnakeTargets();
-      if (!snakeTargets.length) return null;
-      const candidates = snakeTargets.filter(el => el !== currentEl && el !== avoidEl);
-      const pool = candidates.length ? candidates : snakeTargets;
+    function pickNextWormTarget(currentEl, avoidEl) {
+      refreshWormTargets();
+      if (!wormTargets.length) return null;
+      const candidates = wormTargets.filter(el => el !== currentEl && el !== avoidEl);
+      const pool = candidates.length ? candidates : wormTargets;
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    function getEdgePoint(rect, t, inset = 4) {
+    function getWormEdgePoint(rect, t, inset = 3) {
       const left = rect.left + inset;
       const top = rect.top + inset;
       const right = rect.right - inset;
@@ -1777,140 +1776,133 @@
       const perim = 2 * (w + h);
       const d = (((t % 1) + 1) % 1) * perim;
 
-      if (d <= w) {
-        return { x: left + d, y: top, angle: 0 };
-      }
-      if (d <= w + h) {
-        return { x: right, y: top + (d - w), angle: 90 };
-      }
-      if (d <= 2 * w + h) {
-        return { x: right - (d - (w + h)), y: bottom, angle: 180 };
-      }
+      if (d <= w) return { x: left + d, y: top, angle: 0 };
+      if (d <= w + h) return { x: right, y: top + (d - w), angle: 90 };
+      if (d <= 2 * w + h) return { x: right - (d - (w + h)), y: bottom, angle: 180 };
       return { x: left, y: bottom - (d - (2 * w + h)), angle: 270 };
     }
 
-    function initSnakes() {
-      refreshSnakeTargets();
+    function initWorms() {
+      refreshWormTargets();
       for (let i = 0; i < 2; i++) {
-        const pal = SNAKE_COLORS[i % SNAKE_COLORS.length];
+        const pal = WORM_COLORS[i % WORM_COLORS.length];
         const el = document.createElement("div");
-        el.className = "edge-snake-head";
-        el.title = "Ular tepi kotak — klik untuk pindah jalur!";
-        el.innerHTML = buatSvgKepalaUlar(pal);
+        el.className = "edge-worm-pet";
+        el.title = "Ulat mini — klik untuk pindah tepi kotak";
+        el.innerHTML = buatSvgUlatMini(pal);
 
-        const targetEl = snakeTargets[i % Math.max(1, snakeTargets.length)] || document.querySelector(".sidebar");
-        const s = {
+        const targetEl = wormTargets[i % Math.max(1, wormTargets.length)] || document.querySelector(".sidebar");
+        const wObj = {
           el,
           targetEl,
-          mode: "edge", // "edge" | "hopping"
-          edgeT: i * 0.45,
+          mode: "edge",
+          edgeT: i * 0.4,
           dir: i % 2 === 0 ? 1 : -1,
-          speedPerSec: 0.055 + i * 0.015,
+          speedPerSec: 0.026 + i * 0.008,
           hopStart: { x: 40, y: 40 },
           hopEnd: { x: 140, y: 140 },
           hopProgress: 0,
-          hopDuration: 0.75,
+          hopDuration: 0.85,
           x: 40,
           y: 40,
           angle: 0,
-          nextHopAt: performance.now() + 4500 + i * 2600
+          nextHopAt: performance.now() + 7000 + i * 3500
         };
 
         if (targetEl) {
-          const pt = getEdgePoint(targetEl.getBoundingClientRect(), s.edgeT);
-          s.x = pt.x;
-          s.y = pt.y;
-          s.angle = pt.angle;
+          const pt = getWormEdgePoint(targetEl.getBoundingClientRect(), wObj.edgeT);
+          wObj.x = pt.x;
+          wObj.y = pt.y;
+          wObj.angle = pt.angle;
         }
 
         el.addEventListener("click", (e) => {
           e.stopPropagation();
-          triggerSnakeHop(s);
+          triggerWormHop(wObj);
         });
 
         document.body.appendChild(el);
-        snakes.push(s);
+        worms.push(wObj);
       }
     }
 
-    function triggerSnakeHop(s) {
-      const nextEl = pickNextTarget(s.targetEl, snakes.find(o => o !== s)?.targetEl || null);
+    function triggerWormHop(wObj) {
+      const nextEl = pickNextWormTarget(wObj.targetEl, worms.find(o => o !== wObj)?.targetEl || null);
       if (!nextEl) return;
       const nextT = Math.random();
-      const dest = getEdgePoint(nextEl.getBoundingClientRect(), nextT);
-      s.mode = "hopping";
-      s.targetEl = nextEl;
-      s.edgeT = nextT;
-      s.hopStart = { x: s.x, y: s.y };
-      s.hopEnd = { x: dest.x, y: dest.y };
-      s.hopProgress = 0;
-      s.nextHopAt = performance.now() + 5500 + Math.random() * 4500;
+      const dest = getWormEdgePoint(nextEl.getBoundingClientRect(), nextT);
+      wObj.mode = "hopping";
+      wObj.targetEl = nextEl;
+      wObj.edgeT = nextT;
+      wObj.hopStart = { x: wObj.x, y: wObj.y };
+      wObj.hopEnd = { x: dest.x, y: dest.y };
+      wObj.hopProgress = 0;
+      wObj.nextHopAt = performance.now() + 8000 + Math.random() * 5000;
     }
 
-    let lastSnakeTime = performance.now();
-    function stepSnakes(now) {
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastSnakeTime) / 1000));
-      lastSnakeTime = now;
+    let lastWormTime = performance.now();
+    function stepWorms(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastWormTime) / 1000));
+      lastWormTime = now;
 
-      snakes.forEach(s => {
-        if (!s.targetEl || !s.targetEl.isConnected || s.targetEl.closest(".hidden")) {
-          const fallback = pickNextTarget(null, null);
+      worms.forEach(wObj => {
+        if (!wObj.targetEl || !wObj.targetEl.isConnected || wObj.targetEl.closest(".hidden")) {
+          const fallback = pickNextWormTarget(null, null);
           if (fallback) {
-            s.targetEl = fallback;
-            s.mode = "edge";
+            wObj.targetEl = fallback;
+            wObj.mode = "edge";
           } else {
-            s.el.style.opacity = "0";
+            wObj.el.style.opacity = "0";
             return;
           }
         }
-        s.el.style.opacity = "0.95";
+        wObj.el.style.opacity = "0.92";
 
-        if (s.mode === "hopping") {
-          s.hopProgress += dt / s.hopDuration;
-          const p = Math.min(1, s.hopProgress);
+        if (wObj.mode === "hopping") {
+          wObj.hopProgress += dt / wObj.hopDuration;
+          const p = Math.min(1, wObj.hopProgress);
           const ease = 1 - Math.pow(1 - p, 3);
-          const arc = Math.sin(p * Math.PI) * -28;
-          s.x = s.hopStart.x + (s.hopEnd.x - s.hopStart.x) * ease;
-          s.y = s.hopStart.y + (s.hopEnd.y - s.hopStart.y) * ease + arc;
-          const dx = s.hopEnd.x - s.hopStart.x;
-          const dy = (s.hopEnd.y - s.hopStart.y) + Math.cos(p * Math.PI) * -28;
-          s.angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+          const arc = Math.sin(p * Math.PI) * -20;
+          wObj.x = wObj.hopStart.x + (wObj.hopEnd.x - wObj.hopStart.x) * ease;
+          wObj.y = wObj.hopStart.y + (wObj.hopEnd.y - wObj.hopStart.y) * ease + arc;
+          const dx = wObj.hopEnd.x - wObj.hopStart.x;
+          const dy = (wObj.hopEnd.y - wObj.hopStart.y) + Math.cos(p * Math.PI) * -20;
+          wObj.angle = (Math.atan2(dy, dx) * 180) / Math.PI;
           if (p >= 1) {
-            s.mode = "edge";
+            wObj.mode = "edge";
           }
         } else {
-          const rect = s.targetEl.getBoundingClientRect();
+          const rect = wObj.targetEl.getBoundingClientRect();
           if (rect.width < 50 || rect.height < 35) {
-            triggerSnakeHop(s);
+            triggerWormHop(wObj);
           } else {
-            const perim = Math.max(120, 2 * ((rect.width - 8) + (rect.height - 8)));
-            const normSpeed = (s.speedPerSec * 700) / perim;
-            s.edgeT += s.dir * normSpeed * dt;
-            const pt = getEdgePoint(rect, s.edgeT);
-            s.x = pt.x;
-            s.y = pt.y;
-            s.angle = pt.angle + (s.dir < 0 ? 180 : 0);
+            const perim = Math.max(120, 2 * ((rect.width - 6) + (rect.height - 6)));
+            const normSpeed = (wObj.speedPerSec * 700) / perim;
+            wObj.edgeT += wObj.dir * normSpeed * dt;
+            const pt = getWormEdgePoint(rect, wObj.edgeT);
+            wObj.x = pt.x;
+            wObj.y = pt.y;
+            wObj.angle = pt.angle + (wObj.dir < 0 ? 180 : 0);
 
-            if (now >= s.nextHopAt) {
-              triggerSnakeHop(s);
+            if (now >= wObj.nextHopAt) {
+              triggerWormHop(wObj);
             }
           }
         }
 
-        const half = 12;
-        s.el.style.transform = `translate3d(${(s.x - half).toFixed(1)}px, ${(s.y - half).toFixed(1)}px, 0) rotate(${s.angle.toFixed(1)}deg)`;
+        wObj.el.style.transform = `translate3d(${(wObj.x - 11).toFixed(1)}px, ${(wObj.y - 9).toFixed(1)}px, 0) rotate(${wObj.angle.toFixed(1)}deg)`;
       });
 
-      requestAnimationFrame(stepSnakes);
+      requestAnimationFrame(stepWorms);
     }
 
     /* ====================== START ====================== */
     renderHeader();
     bukaMenu("jurnal", document.querySelector(".menu-btn"));
-    initSnakes();
-    requestAnimationFrame(stepSnakes);
-    window.addEventListener("resize", refreshSnakeTargets);
-    window.addEventListener("scroll", refreshSnakeTargets, { passive: true });
+    initWorms();
+    requestAnimationFrame(stepWorms);
+    window.addEventListener("resize", refreshWormTargets);
+    window.addEventListener("scroll", refreshWormTargets, { passive: true });
   </script>
 </body>
 </html>
