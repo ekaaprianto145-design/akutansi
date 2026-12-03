@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #f4f6f9;
-      --card: #ffffff;
+      --card: rgba(255, 255, 255, 0.94);
       --primary: #1e3a8a;
       --primary-2: #2563eb;
       --primary-light: #eff6ff;
@@ -20,10 +20,68 @@
     }
 
     * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Background Animasi Halus di Area Utama */
+    .animated-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.11), transparent 42%),
+        radial-gradient(circle at 86% 16%, rgba(16, 185, 129, 0.10), transparent 38%),
+        radial-gradient(circle at 72% 84%, rgba(99, 102, 241, 0.11), transparent 44%),
+        linear-gradient(135deg, #f4f7fb 0%, #eef2ff 50%, #f0fdf4 100%);
+      background-size: 160% 160%;
+      animation: bgShift 18s ease-in-out infinite alternate;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(55px);
+      opacity: 0.55;
+      will-change: transform;
+    }
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      top: -80px;
+      left: 220px;
+      background: rgba(59, 130, 246, 0.24);
+      animation: floatOrb1 16s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 280px;
+      height: 280px;
+      bottom: -60px;
+      right: 8%;
+      background: rgba(16, 185, 129, 0.22);
+      animation: floatOrb2 20s ease-in-out infinite alternate;
+    }
+    .orb-3 {
+      width: 240px;
+      height: 240px;
+      top: 44%;
+      left: 55%;
+      background: rgba(129, 140, 248, 0.20);
+      animation: floatOrb3 14s ease-in-out infinite alternate;
+    }
 
     /* Sidebar Menu Utama */
     .sidebar {
+      position: relative;
+      z-index: 2;
       width: 240px;
       background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
       color: #fff;
@@ -123,13 +181,21 @@
     }
 
     /* Main Content */
-    .main { flex: 1; padding: 24px; overflow-x: auto; min-width: 0; }
+    .main {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      padding: 24px;
+      overflow-x: auto;
+      min-width: 0;
+    }
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(229, 231, 235, 0.9);
       border-radius: 12px;
       padding: 20px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
       margin-bottom: 18px;
       animation: cardFadeIn 0.28s var(--ease-spring);
     }
@@ -148,6 +214,7 @@
       border: 1px solid #d1d5db;
       border-radius: 8px;
       font-size: 14px;
+      background: #fff;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     input:focus, select:focus, textarea:focus {
@@ -225,7 +292,7 @@
     .btn-sm { padding: 5px 10px; font-size: 12px; margin-right: 4px; border-radius: 7px; }
 
     .search-box {
-      background: #f8fafc;
+      background: rgba(248, 250, 252, 0.9);
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 12px 14px;
@@ -269,7 +336,7 @@
     }
 
     .ov { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; background: #fff; }
     th, td { border: 1px solid var(--border); padding: 9px 10px; text-align: left; }
     th { background: var(--primary-light); color: var(--primary); font-weight: 700; white-space: nowrap; }
     tbody tr { transition: background-color 0.15s ease; }
@@ -292,6 +359,23 @@
     .err { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
     .hidden { display: none; }
 
+    @keyframes bgShift {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 60% 40%; }
+      100% { background-position: 100% 100%; }
+    }
+    @keyframes floatOrb1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(45px, 35px) scale(1.12); }
+    }
+    @keyframes floatOrb2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-50px, -30px) scale(1.1); }
+    }
+    @keyframes floatOrb3 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-35px, 40px) scale(0.92); }
+    }
     @keyframes cardFadeIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
@@ -306,7 +390,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .menu-btn, .menu-btn::before, .menu-btn.active::after,
+      .animated-bg, .orb, .menu-btn, .menu-btn::before, .menu-btn.active::after,
       .btn, .btn::after, .tab, .card, .status-box, input, select, textarea, tbody tr {
         animation: none !important;
         transition: none !important;
@@ -317,13 +401,18 @@
     }
 
     @media print {
-      .sidebar, .subtabs, button, .no-print, .search-box { display: none !important; }
+      .animated-bg, .sidebar, .subtabs, button, .no-print, .search-box { display: none !important; }
       body { display: block; background: #fff; }
-      .card { box-shadow: none; border: 0; }
+      .card { box-shadow: none; border: 0; backdrop-filter: none; background: #fff; }
     }
   </style>
 </head>
 <body>
+  <div class="animated-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
 
   <aside class="sidebar">
     <div class="brand" id="sidebarBrand">
