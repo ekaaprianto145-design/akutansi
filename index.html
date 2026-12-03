@@ -190,6 +190,8 @@
       min-width: 0;
     }
     .card {
+      position: relative;
+      overflow: hidden;
       background: var(--card);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(229, 231, 235, 0.9);
@@ -199,10 +201,60 @@
       margin-bottom: 18px;
       animation: cardFadeIn 0.28s var(--ease-spring);
     }
+    h2, h3, .subtitle, .muted, .row, .grid-2, .subtabs, .view, .ov, .status-box, .btn {
+      position: relative;
+      z-index: 2;
+    }
     h2 { margin: 0 0 6px; font-size: 20px; }
     h3 { margin: 18px 0 4px; font-size: 15px; color: var(--primary); }
     .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
     .muted { color: var(--muted); font-size: 12px; }
+
+    /* Karakter Anime Lalat/Kumbang Lucu Berjalan di Dalam Kotak Boks */
+    .box-bug {
+      position: absolute;
+      z-index: 1;
+      width: 34px;
+      height: 26px;
+      pointer-events: auto;
+      cursor: pointer;
+      user-select: none;
+      opacity: 0.9;
+      filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.14));
+      transition: transform 0.25s ease;
+    }
+    .box-bug:hover {
+      transform: scale(1.22);
+    }
+    .box-bug.dizzy {
+      animation: bugSpin 0.65s ease;
+    }
+    .box-bug svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .bug-wing-l {
+      transform-origin: 17px 11px;
+      animation: wingFlapL 0.14s ease-in-out infinite alternate;
+    }
+    .bug-wing-r {
+      transform-origin: 21px 11px;
+      animation: wingFlapR 0.14s ease-in-out infinite alternate;
+    }
+
+    @keyframes wingFlapL {
+      from { transform: rotate(16deg) scaleY(0.82); }
+      to { transform: rotate(-22deg) scaleY(1.08); }
+    }
+    @keyframes wingFlapR {
+      from { transform: rotate(-16deg) scaleY(0.82); }
+      to { transform: rotate(22deg) scaleY(1.08); }
+    }
+    @keyframes bugSpin {
+      0% { transform: rotate(0deg) scale(1.2); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 12px; }
@@ -292,7 +344,9 @@
     .btn-sm { padding: 5px 10px; font-size: 12px; margin-right: 4px; border-radius: 7px; }
 
     .search-box {
-      background: rgba(248, 250, 252, 0.9);
+      position: relative;
+      overflow: hidden;
+      background: rgba(248, 250, 252, 0.92);
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 12px 14px;
@@ -390,7 +444,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .animated-bg, .orb, .menu-btn, .menu-btn::before, .menu-btn.active::after,
+      .animated-bg, .orb, .box-bug, .bug-wing-l, .bug-wing-r, .menu-btn, .menu-btn::before, .menu-btn.active::after,
       .btn, .btn::after, .tab, .card, .status-box, input, select, textarea, tbody tr {
         animation: none !important;
         transition: none !important;
@@ -401,7 +455,7 @@
     }
 
     @media print {
-      .animated-bg, .sidebar, .subtabs, button, .no-print, .search-box { display: none !important; }
+      .animated-bg, .box-bug, .sidebar, .subtabs, button, .no-print, .search-box { display: none !important; }
       body { display: block; background: #fff; }
       .card { box-shadow: none; border: 0; backdrop-filter: none; background: #fff; }
     }
@@ -742,7 +796,7 @@
 
     /* ====================== KERANGKA MENU & SUB-TAB ====================== */
     let curView = null;
-    const W = h => { curView.innerHTML = h; };
+    const W = h => { curView.innerHTML = h; if (typeof syncBoxBugs === "function") syncBoxBugs(); };
     const tb = (h, r) => `<div class="ov"><table><thead><tr>${h.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${
       r.map(x => `<tr>${x.map(c => typeof c === "number" ? `<td class="num">${num(c)}</td>` : `<td>${c}</td>`).join("")}</tr>`).join("") ||
       `<tr><td colspan="${h.length}" class="center">(tidak ada data)</td></tr>`}</tbody></table></div>`;
@@ -786,6 +840,7 @@
       if (btnEl) btnEl.classList.add("active");
       if (SUB[namaMenu]) showSub(namaMenu, 0);
       renderHeader();
+      if (typeof syncBoxBugs === "function") syncBoxBugs();
     }
 
     function quitApp() {
@@ -1685,9 +1740,122 @@
       $("#msg").innerHTML = box(1, "Koneksi disimpan. Mulai sekarang setiap simpan otomatis masuk ke Google Sheet.");
     }
 
+    /* ====================== KARAKTER ANIME LALAT LUCU DI TIAP KOTAK BOKS ====================== */
+    const BUG_PALETTES = [
+      { body: "#fde047", stripe: "#1e293b", cheek: "#fb7185" },
+      { body: "#93c5fd", stripe: "#1e3a8a", cheek: "#f472b6" },
+      { body: "#86efac", stripe: "#065f46", cheek: "#fb7185" },
+      { body: "#fcd34d", stripe: "#78350f", cheek: "#fb923c" }
+    ];
+
+    const bugBots = [];
+
+    function buatSvgLalatLucu(pal) {
+      return `
+        <svg viewBox="0 0 38 28" aria-hidden="true">
+          <ellipse class="bug-wing-l" cx="14" cy="8" rx="6.5" ry="4.5" fill="rgba(255,255,255,0.88)" stroke="#94a3b8" stroke-width="1.2"/>
+          <ellipse class="bug-wing-r" cx="23" cy="8" rx="6.5" ry="4.5" fill="rgba(255,255,255,0.88)" stroke="#94a3b8" stroke-width="1.2"/>
+          <path d="M12 5 Q8 1 6 3" fill="none" stroke="#334155" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M16 5 Q15 1 18 2" fill="none" stroke="#334155" stroke-width="1.4" stroke-linecap="round"/>
+          <ellipse cx="22" cy="15" rx="9" ry="7.2" fill="${pal.body}" stroke="#1e293b" stroke-width="1.5"/>
+          <path d="M21 8.5 Q23.5 15 21 21.5" fill="none" stroke="${pal.stripe}" stroke-width="2.1"/>
+          <path d="M25.5 9.5 Q27.5 15 25.5 20.5" fill="none" stroke="${pal.stripe}" stroke-width="2.1"/>
+          <circle cx="12.5" cy="14.5" r="6.6" fill="#fffbeb" stroke="#1e293b" stroke-width="1.5"/>
+          <circle cx="10.2" cy="14" r="2.9" fill="#0f172a"/>
+          <circle cx="9.2" cy="12.8" r="1.15" fill="#ffffff"/>
+          <ellipse cx="13.2" cy="16.8" rx="1.8" ry="1.1" fill="${pal.cheek}" opacity="0.85"/>
+          <path d="M9.5 17.6 Q11 19.2 12.6 17.6" fill="none" stroke="#0f172a" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M16 21.5 L14 25.5 M21 22 L20 26 M26 21.5 L27.5 25.5" fill="none" stroke="#1e293b" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function pasangLalatDiKotak(boxEl, idx) {
+      if (!boxEl || boxEl.querySelector(".box-bug")) return;
+      const pal = BUG_PALETTES[idx % BUG_PALETTES.length];
+      const bug = document.createElement("div");
+      bug.className = "box-bug";
+      bug.title = "Klik lalat imut ini!";
+      bug.innerHTML = buatSvgLalatLucu(pal);
+
+      const bot = {
+        el: bug,
+        box: boxEl,
+        x: 16,
+        y: 12,
+        vx: (idx % 2 === 0 ? 1 : -1) * (0.65 + (idx % 3) * 0.2),
+        vy: (idx % 2 === 0 ? -0.45 : 0.45),
+        wobble: idx * 1.4
+      };
+
+      bug.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.6 + Math.random() * 1.1;
+        bot.vx = Math.cos(angle) * speed;
+        bot.vy = Math.sin(angle) * speed;
+        bug.classList.remove("dizzy");
+        void bug.offsetWidth;
+        bug.classList.add("dizzy");
+      });
+
+      boxEl.appendChild(bug);
+      bugBots.push(bot);
+    }
+
+    function syncBoxBugs() {
+      const targets = [...document.querySelectorAll(".card:not(.hidden), .card:not(.hidden) .search-box")];
+      targets.forEach((el, i) => pasangLalatDiKotak(el, i));
+      bugBots.forEach(bot => {
+        const bw = bot.box.clientWidth || 300;
+        const bh = bot.box.clientHeight || 120;
+        bot.x = Math.min(Math.max(8, bot.x), Math.max(8, bw - 42));
+        bot.y = Math.min(Math.max(8, bot.y), Math.max(8, bh - 34));
+      });
+    }
+
+    function animasikanLalat() {
+      bugBots.forEach(bot => {
+        if (!bot.box.isConnected || bot.box.closest(".hidden")) return;
+        const bw = bot.box.clientWidth;
+        const bh = bot.box.clientHeight;
+        if (bw < 60 || bh < 45) return;
+
+        bot.wobble += 0.08;
+        if (Math.random() < 0.018) {
+          bot.vx += (Math.random() - 0.5) * 0.55;
+          bot.vy += (Math.random() - 0.5) * 0.45;
+          const mag = Math.hypot(bot.vx, bot.vy) || 1;
+          const clamped = Math.min(Math.max(mag, 0.55), 1.45);
+          bot.vx = (bot.vx / mag) * clamped;
+          bot.vy = (bot.vy / mag) * clamped;
+        }
+
+        bot.x += bot.vx;
+        bot.y += bot.vy + Math.sin(bot.wobble) * 0.22;
+
+        const maxX = Math.max(8, bw - 42);
+        const maxY = Math.max(8, bh - 34);
+
+        if (bot.x <= 8) { bot.x = 8; bot.vx = Math.abs(bot.vx); }
+        else if (bot.x >= maxX) { bot.x = maxX; bot.vx = -Math.abs(bot.vx); }
+
+        if (bot.y <= 8) { bot.y = 8; bot.vy = Math.abs(bot.vy); }
+        else if (bot.y >= maxY) { bot.y = maxY; bot.vy = -Math.abs(bot.vy); }
+
+        const faceRight = bot.vx >= 0 ? 1 : -1;
+        const tilt = Math.max(-16, Math.min(16, bot.vy * 10));
+        bot.el.style.transform = `translate3d(${bot.x.toFixed(1)}px, ${bot.y.toFixed(1)}px, 0) scaleX(${faceRight}) rotate(${tilt.toFixed(1)}deg)`;
+      });
+      requestAnimationFrame(animasikanLalat);
+    }
+
     /* ====================== START ====================== */
     renderHeader();
     bukaMenu("jurnal", document.querySelector(".menu-btn"));
+    syncBoxBugs();
+    requestAnimationFrame(animasikanLalat);
+    window.addEventListener("resize", syncBoxBugs);
   </script>
 </body>
 </html>
