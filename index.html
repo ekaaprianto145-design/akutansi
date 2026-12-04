@@ -179,7 +179,6 @@
       border-color: #fce7f3;
     }
 
-    /* Latar Belakang Aurora & Mesh Gradient Berwarna Penuh Animasi */
     .animated-bg {
       position: fixed;
       inset: 0;
@@ -238,7 +237,6 @@
       animation: floatOrb3 13s ease-in-out infinite alternate;
     }
 
-    /* Sidebar Menu Utama dengan Warna Gradasi & Glow Halus */
     .sidebar {
       position: sticky;
       top: 0;
@@ -275,7 +273,6 @@
       margin-top: 4px;
     }
 
-    /* Tombol Sidebar dengan animasi kilau & geser */
     .menu-btn {
       position: relative;
       overflow: hidden;
@@ -360,7 +357,6 @@
       box-shadow: 0 8px 18px rgba(244, 63, 94, 0.3);
     }
 
-    /* Main Content */
     .main {
       position: relative;
       z-index: 1;
@@ -373,7 +369,6 @@
       min-height: 100vh;
     }
 
-    /* Baris Kontrol Tema di Kanan Atas Dashboard */
     .topbar-controls {
       position: relative;
       z-index: 5;
@@ -471,7 +466,6 @@
       border-radius: 5px;
     }
 
-    /* Kartu Utama dengan Border Gradient Beranimasi */
     .card {
       position: relative;
       overflow: hidden;
@@ -524,7 +518,6 @@
     .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
     .muted { color: var(--muted); font-size: 12px; }
 
-    /* Ulat Mini Chibi Berjalan Pelan di Tepi Kotak */
     .edge-worm-pet {
       position: fixed;
       z-index: 50;
@@ -578,7 +571,6 @@
     textarea { font-family: Consolas, "Courier New", monospace; }
     td input, td select { padding: 6px 8px; }
 
-    /* Tombol Aksi (.btn) dengan efek angkat, kilau & tekan */
     .btn {
       position: relative;
       overflow: hidden;
@@ -655,7 +647,6 @@
       box-shadow: 0 4px 14px rgba(37, 99, 235, 0.06);
     }
 
-    /* Sub-tab (.tab) dengan animasi pill & warna aktif cerah */
     .subtabs {
       display: flex;
       flex-wrap: wrap;
@@ -699,7 +690,6 @@
       box-shadow: 0 6px 16px rgba(37, 99, 235, 0.34);
     }
 
-    /* Tabel responsif mengikuti layar laptop & mudah di-scroll */
     .ov {
       width: 100%;
       max-height: calc(100vh - 325px);
@@ -852,14 +842,13 @@
         <button type="button" class="theme-btn" data-theme-mode="pink" onclick="setThemeMode('pink')">
           <span class="theme-swatch swatch-pink"></span>Merah Muda
         </button>
-        <label class="color-picker-wrap" title="Pilih warna dasar kustom">
+        <label class="color-picker-wrap" for="customBaseColor" title="Pilih warna dasar kustom">
           <span>Warna</span>
-          <input type="color" id="customBaseColor" value="#2563eb" oninput="applyCustomBaseColor(this.value)">
+          <input type="color" id="customBaseColor" name="customBaseColor" value="#2563eb" oninput="applyCustomBaseColor(this.value)">
         </label>
       </div>
     </div>
 
-    <!-- 1. JURNAL -->
     <section id="sec-jurnal" class="card">
       <h2>1. Jurnal Harian (GLJURN)</h2>
       <div class="subtitle">Model entri ITM, KETERANGAN, DEBET (akun debit), KREDIT (akun kredit), dan JUMLAH (nominal).</div>
@@ -867,7 +856,6 @@
       <div class="view"></div>
     </section>
 
-    <!-- 2. TABREK (TABEL REKENING) -->
     <section id="sec-tabrek" class="card hidden">
       <h2>2. Tabrek (Tabel Rekening / COA)</h2>
       <div class="subtitle">Tambah atau perbarui kode akun (REK), nama rekening, kelompok (GREK), saldo normal, dan saldo awal.</div>
@@ -875,7 +863,6 @@
       <div class="view"></div>
     </section>
 
-    <!-- 3. POSTING -->
     <section id="sec-posting" class="card hidden">
       <h2>3. Posting Jurnal</h2>
       <div class="subtitle">Jurnal berstatus DRAFT diposting agar masuk ke saldo rekening dan laporan.</div>
@@ -883,7 +870,6 @@
       <div class="view"></div>
     </section>
 
-    <!-- 4. REPOTR -->
     <section id="sec-repotr" class="card hidden">
       <h2>4. Repotr</h2>
       <div class="subtitle" id="judulRepotr">Laporan Keuangan</div>
@@ -891,7 +877,6 @@
       <div class="view"></div>
     </section>
 
-    <!-- 5. UTILITY -->
     <section id="sec-utility" class="card hidden">
       <h2>5. Utility</h2>
       <div class="subtitle">Pengecekan keseimbangan saldo, ubah/hapus jurnal, impor jurnal, backup, dan reset data.</div>
@@ -899,7 +884,6 @@
       <div class="view"></div>
     </section>
 
-    <!-- 6. SETUP -->
     <section id="sec-setup" class="card hidden">
       <h2>6. Setup</h2>
       <div class="subtitle">Pengaturan identitas usaha, periode akuntansi, format mata uang, dan koneksi Google Sheet.</div>
@@ -907,7 +891,6 @@
       <div class="view"></div>
     </section>
 
-    <!-- 7. QUIT -->
     <section id="sec-quit" class="card hidden">
       <h2>7. Quit</h2>
       <div class="subtitle">Sesi aplikasi akuntansi diakhiri. Data tersimpan otomatis di browser.</div>
@@ -916,7 +899,6 @@
   </main>
 
   <script>
-    /* ====================== PENGATURAN TEMA & WARNA DASAR ====================== */
     const THEME_KEY = "akuntansi_theme_pref_v1";
     let themePref = { mode: "base", baseColor: "#2563eb" };
     try {
@@ -1013,7 +995,6 @@
       try { localStorage.setItem(THEME_KEY, JSON.stringify(themePref)); } catch (e) {}
     }
 
-    /* ====================== DATA ====================== */
     const STORAGE_KEY = "akuntansi_web_tabrek_v2";
     const BL = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     const RM = ['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
@@ -1211,7 +1192,6 @@
       kirimSheet(opts.langsung || false, opts.extraLaporan || null);
     }
 
-    /* ====================== HELPER ====================== */
     const $ = s => document.querySelector(s);
     const V = s => $(s).value;
     const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -1265,13 +1245,12 @@
       return m;
     }
 
-    /* ====================== KERANGKA MENU & SUB-TAB ====================== */
     let curView = null;
     const W = h => { curView.innerHTML = h; if (typeof refreshWormTargets === "function") refreshWormTargets(); };
     const tb = (h, r) => `<div class="ov"><table><thead><tr>${h.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${
       r.map(x => `<tr>${x.map(c => typeof c === "number" ? `<td class="num">${num(c)}</td>` : `<td>${c}</td>`).join("")}</tr>`).join("") ||
       `<tr><td colspan="${h.length}" class="center">(tidak ada data)</td></tr>`}</tbody></table></div>`;
-    const rg = x => `<div class="row"><div><label>Dari tanggal</label><input type="date" id="f" value="${p0()}"></div><div><label>Sampai tanggal</label><input type="date" id="t" value="${p1()}"></div><div style="min-width:0">${x || ""}</div></div>`;
+    const rg = x => `<div class="row"><div><label for="f">Dari tanggal</label><input type="date" id="f" name="from_date" value="${p0()}"></div><div><label for="t">Sampai tanggal</label><input type="date" id="t" name="to_date" value="${p1()}"></div><div style="min-width:0">${x || ""}</div></div>`;
     const R = () => ({ from: V("#f"), to: V("#t") });
     const box = (ok, txt) => `<div class="status-box ${ok ? "ok" : "err"}">${txt}</div>`;
     const dl = () => `<datalist id="dl">${state.coa.map(a => `<option value="${esc(a.kode)}">${esc(a.nama)}</option>`).join("")}</datalist>`;
@@ -1324,7 +1303,6 @@
       $("#judulRepotr").textContent = `${state.setup.namaUsaha} — Periode ${per}`;
     }
 
-    /* ====================== 1. JURNAL ====================== */
     let editB = null;
     function bukN() {
       const ym = p0().slice(0, 7);
@@ -1428,9 +1406,9 @@
       W(`
         <div class="search-box">
           <div class="row" style="margin-bottom:6px">
-            <div><label>CARI NO. BUKTI</label><input id="cariBukti" placeholder="Ketik no. bukti (misal: 001/KAS)..." oninput="cariJurnalEntry(false)" value="${j ? esc(j.b) : ""}"></div>
-            <div><label>CARI TANGGAL</label><input type="date" id="cariTgl" onchange="cariJurnalEntry(false)" value="${j ? esc(j.t) : ""}"></div>
-            <div style="flex:1;min-width:220px"><label>HASIL PENCARIAN (${state.jurnal.length} jurnal)</label><select id="hasilCari"></select></div>
+            <div><label for="cariBukti">CARI NO. BUKTI</label><input id="cariBukti" name="cari_bukti" placeholder="Ketik no. bukti (misal: 001/KAS)..." oninput="cariJurnalEntry(false)" value="${j ? esc(j.b) : ""}"></div>
+            <div><label for="cariTgl">CARI TANGGAL</label><input type="date" id="cariTgl" name="cari_tgl" onchange="cariJurnalEntry(false)" value="${j ? esc(j.t) : ""}"></div>
+            <div style="flex:1;min-width:220px"><label for="hasilCari">HASIL PENCARIAN (${state.jurnal.length} jurnal)</label><select id="hasilCari" name="hasil_cari"></select></div>
             <div style="min-width:0;display:flex;gap:6px;flex-wrap:wrap">
               <button type="button" class="btn btn-sm" style="padding:9px 12px" onclick="muatHasilCari()">Muat ke Tabel</button>
               <button type="button" class="btn btn-secondary btn-sm" style="padding:9px 12px" onclick="resetCariEntry()">Reset</button>
@@ -1439,9 +1417,9 @@
           <div id="cariInfo" class="muted"></div>
         </div>
         <div class="row">
-          <div><label>BUKTI</label><input id="bk" value="${esc(j ? j.b : bukN())}"></div>
-          <div><label>TANGGAL</label><input type="date" id="tg" value="${j ? j.t : tglDefault()}"></div>
-          <div><label>JURNAL HARIAN</label><input type="text" value="${esc(perLabel)}" readonly style="background:#f9fafb;color:#374151;font-weight:600"></div>
+          <div><label for="bk">BUKTI</label><input id="bk" name="bukti" value="${esc(j ? j.b : bukN())}"></div>
+          <div><label for="tg">TANGGAL</label><input type="date" id="tg" name="tanggal" value="${j ? j.t : tglDefault()}"></div>
+          <div><label for="perLabelInput">JURNAL HARIAN</label><input id="perLabelInput" name="periode_label" type="text" value="${esc(perLabel)}" readonly style="background:#f9fafb;color:#374151;font-weight:600"></div>
         </div>
         ${j ? `<div class="status-box ${j.p ? "err" : "ok"}">Memuat data bukti <b>${esc(j.b)}</b> (${dm(j.t)}) ke tabel entri.${j.p ? " Jurnal sudah terposting; jika disimpan ulang statusnya menjadi DRAFT." : ""}</div>` : ""}
         ${dl()}
@@ -1470,16 +1448,16 @@
       const tbody = $("#jt tbody"), r = tbody.insertRow();
       const no = String(tbody.rows.length).padStart(2, "0");
       r.innerHTML = `<td class="center"><b>${no}</b></td>
-        <td style="min-width:210px"><input class="e" placeholder="Keterangan transaksi..." oninput="tt()" value="${esc(it.ket)}"></td>
+        <td style="min-width:210px"><input class="e" name="ket_item" placeholder="Keterangan transaksi..." oninput="tt()" value="${esc(it.ket)}"></td>
         <td style="min-width:170px">
-          <input class="kd" list="dl" placeholder="Kode akun debit..." oninput="tt()" value="${esc(it.akDebet)}">
+          <input class="kd" name="ak_debet" list="dl" placeholder="Kode akun debit..." oninput="tt()" value="${esc(it.akDebet)}">
           <small class="akun-hint h-deb"></small>
         </td>
         <td style="min-width:170px">
-          <input class="kk" list="dl" placeholder="Kode akun kredit..." oninput="tt()" value="${esc(it.akKredit)}">
+          <input class="kk" name="ak_kredit" list="dl" placeholder="Kode akun kredit..." oninput="tt()" value="${esc(it.akKredit)}">
           <small class="akun-hint h-kre"></small>
         </td>
-        <td style="min-width:140px"><input class="jml num" type="number" step="any" min="0" placeholder="0" oninput="tt()" value="${it.jml || ""}"></td>
+        <td style="min-width:140px"><input class="jml num" name="jml_item" type="number" step="any" min="0" placeholder="0" oninput="tt()" value="${it.jml || ""}"></td>
         <td class="center"><button type="button" class="btn btn-danger btn-sm" onclick="delR(this)" title="Hapus baris">×</button></td>`;
       tt();
     }
@@ -1578,7 +1556,7 @@
     }
 
     function vPreview() {
-      W(`<div class="row"><div><label>Urutan</label><select id="so" onchange="pv()">
+      W(`<div class="row"><div><label for="so">Urutan</label><select id="so" name="urutan" onchange="pv()">
         <option value="b">Urut bukti</option><option value="t">Urut tanggal</option>
         <option value="d">Urut rek. debit</option><option value="c">Urut rek. kredit</option></select></div></div><div id="o"></div>`);
       pv();
@@ -1605,8 +1583,8 @@
     }
 
     function vGanti() {
-      W(`<div class="row"><div><label>Bukti lama</label><select id="ob">${state.jurnal.map(j => `<option>${esc(j.b)}</option>`).join("")}</select></div>
-        <div><label>Bukti baru</label><input id="nb"></div>
+      W(`<div class="row"><div><label for="ob">Bukti lama</label><select id="ob" name="bukti_lama">${state.jurnal.map(j => `<option>${esc(j.b)}</option>`).join("")}</select></div>
+        <div><label for="nb">Bukti baru</label><input id="nb" name="bukti_baru"></div>
         <div style="min-width:0"><button type="button" class="btn" onclick="gb()">Ganti</button></div></div><div id="msg"></div>`);
     }
     function gb() {
@@ -1640,7 +1618,7 @@
 
     function vBuku(kas) {
       const d0 = (kas ? state.coa.find(a => isKas(a.kode)) : null) || state.coa[0];
-      W(dl() + rg(`<label>Rekening${kas ? " (kelompok KAS / BANK)" : ""}</label><input id="rk" list="dl" value="${d0 ? esc(d0.kode) : ""}" style="max-width:200px"> <button type="button" class="btn" onclick="bk2(${kas})">Tampil</button>`) + '<div id="o"></div>');
+      W(dl() + rg(`<label for="rk">Rekening${kas ? " (kelompok KAS / BANK)" : ""}</label><input id="rk" name="rekening" list="dl" value="${d0 ? esc(d0.kode) : ""}" style="max-width:200px"> <button type="button" class="btn" onclick="bk2(${kas})">Tampil</button>`) + '<div id="o"></div>');
       bk2(kas);
     }
     function bk2(kas) {
@@ -1656,14 +1634,13 @@
       o.innerHTML = `<h3>${esc(k)} — ${esc(namaAkun(k))}</h3>` + tb(["Tanggal", "Bukti", "Keterangan", "Debit", "Kredit", "Saldo"], r);
     }
 
-    /* ====================== 2. TABREK ====================== */
     function vUpdate() {
       W(`<div class="grid-2" style="margin-bottom:12px;">
-          <div><label>Kode Rekening (REK)</label><input type="text" id="tKode" placeholder="Misal: 510.27"></div>
-          <div><label>Nama Rekening</label><input type="text" id="tNama" placeholder="Misal: BIAYA TELEPON"></div>
-          <div><label>Kelompok (GREK)</label><input type="text" id="tKelompok" placeholder="KAS / BANK / PIHKR / BYUM / HUTD / MODAL..."></div>
-          <div><label>Saldo Normal</label><select id="tSN"><option value="Debit">Debit</option><option value="Kredit">Kredit</option></select></div>
-          <div><label>Saldo Awal</label><input type="number" id="tSaldo" value="0" step="any"></div>
+          <div><label for="tKode">Kode Rekening (REK)</label><input type="text" id="tKode" name="kode_rekening" placeholder="Misal: 510.27"></div>
+          <div><label for="tNama">Nama Rekening</label><input type="text" id="tNama" name="nama_rekening" placeholder="Misal: BIAYA TELEPON"></div>
+          <div><label for="tKelompok">Kelompok (GREK)</label><input type="text" id="tKelompok" name="kelompok_rekening" placeholder="KAS / BANK / PIHKR / BYUM / HUTD / MODAL..."></div>
+          <div><label for="tSN">Saldo Normal</label><select id="tSN" name="saldo_normal"><option value="Debit">Debit</option><option value="Kredit">Kredit</option></select></div>
+          <div><label for="tSaldo">Saldo Awal</label><input type="number" id="tSaldo" name="saldo_awal_akun" value="0" step="any"></div>
           <div style="display:flex;align-items:flex-end;"><button type="button" class="btn" onclick="simpanAkun()">Tambah / Update Akun</button></div>
         </div><div id="hasilTabrek"></div><div id="o"></div>`);
       ul();
@@ -1713,7 +1690,7 @@
     }
     function vSalAwal() {
       W(`<div class="muted">Isi saldo awal menurut saldo normal tiap akun (akun bersaldo normal Kredit diisi angka positif di sisi kreditnya). Total sisi debit harus sama dengan total sisi kredit.</div>` +
-        tb(["REK", "Nama", "SN", "Saldo Awal"], state.coa.map(a => [esc(a.kode), esc(a.nama), a.sn, `<input type="number" step="any" data-k="${esc(a.kode)}" value="${Number(a.saldo) || 0}" style="min-width:140px">`])) +
+        tb(["REK", "Nama", "SN", "Saldo Awal"], state.coa.map(a => [esc(a.kode), esc(a.nama), a.sn, `<input type="number" step="any" name="saldo_awal_${esc(a.kode)}" data-k="${esc(a.kode)}" value="${Number(a.saldo) || 0}" style="min-width:140px">`])) +
         '<p><button type="button" class="btn" onclick="sa2()">Simpan</button></p><div id="msg"></div>');
     }
     function sa2() {
@@ -1727,8 +1704,8 @@
       $("#msg").innerHTML = eq(t, 0) ? box(1, "Tersimpan, saldo awal seimbang.") : box(0, "Tersimpan, tetapi saldo awal tidak seimbang (selisih " + fmt(t) + ").");
     }
     function vImportRek() {
-      W(`<p>Satu rekening per baris, dipisah titik koma: <b>kode;nama;kelompok;SN;saldo awal</b>. Kelompok, SN (Debit/Kredit), dan saldo boleh dikosongkan. Kode yang sudah ada akan diperbarui.</p>
-        <textarea id="ta" rows="9"></textarea><p><button type="button" class="btn" onclick="ir2()">Proses</button></p><div id="msg"></div>`);
+      W(`<p><label for="ta">Satu rekening per baris, dipisah titik koma: <b>kode;nama;kelompok;SN;saldo awal</b>. Kelompok, SN (Debit/Kredit), dan saldo boleh dikosongkan. Kode yang sudah ada akan diperbarui.</label></p>
+        <textarea id="ta" name="import_rekening_text" rows="9"></textarea><p><button type="button" class="btn" onclick="ir2()">Proses</button></p><div id="msg"></div>`);
     }
     function ir2() {
       let n = 0;
@@ -1750,7 +1727,6 @@
       $("#msg").innerHTML = box(1, n + " rekening diproses.");
     }
 
-    /* ====================== 3. POSTING ====================== */
     function vPosting() {
       const dr = state.jurnal.filter(j => !j.p).length;
       W(`<p>Jumlah jurnal berstatus DRAFT: <b>${dr}</b> transaksi.</p>` +
@@ -1765,7 +1741,6 @@
       $("#o").innerHTML = box(1, `Berhasil memposting ${J.length} transaksi jurnal.`) + nsH(to);
     }
 
-    /* ====================== 4. REPOTR + SIMPAN SHEET & EXPORT EXCEL ====================== */
     function buildNeracaData(from, to) {
       const m = peta(1, t => t <= to), nz = a => Math.abs(m[a.kode]) >= 0.005;
       const of = j => state.coa.filter(a => jenis(a) === j && nz(a));
@@ -1977,7 +1952,6 @@
         `<p>Saldo kas awal: ${fmt(d.aw)}<br>Kenaikan (penurunan): ${fmt(d.kenaikan)}<br><b>Saldo kas akhir: ${fmt(d.akhir)}</b></p>`;
     }
 
-    /* ====================== 5. UTILITY ====================== */
     function vUtil() {
       W(`<div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button type="button" class="btn" onclick="cekBalanceUtility()">Cek Selisih Debit & Kredit</button>
@@ -1985,8 +1959,8 @@
           <button type="button" class="btn btn-danger" onclick="resetSemuaData()">Reset ke Data Awal</button>
           <button type="button" class="btn btn-danger" onclick="kosongkanData()">Kosongkan Semua Data</button>
         </div>
-        <h3>Import Backup (.json)</h3>
-        <div class="row"><div><input type="file" id="fb" accept=".json,application/json"></div>
+        <h3><label for="fb">Import Backup (.json)</label></h3>
+        <div class="row"><div><input type="file" id="fb" name="file_backup" accept=".json,application/json"></div>
           <div style="min-width:0"><button type="button" class="btn btn-secondary" onclick="importJSON()">Import</button></div></div>
         <div id="hasilUtility"></div>`);
     }
@@ -2056,10 +2030,10 @@
 
     function vImpJ(ap) {
       const s = state.setup.sep;
-      W(`<p>Satu baris per item: <b>tanggal(YYYY-MM-DD)${s}bukti${s}kode${s}keterangan${s}debit${s}kredit</b>.
+      W(`<p><label for="ta">Satu baris per item: <b>tanggal(YYYY-MM-DD)${s}bukti${s}kode${s}keterangan${s}debit${s}kredit</b>.
         ${ap ? "Ditambahkan ke jurnal yang ada (bukti dengan nomor sama akan diganti)." : "<b>Menggantikan semua jurnal yang ada.</b>"}
-        Jurnal hasil impor berstatus DRAFT.</p>
-        <textarea id="ta" rows="9"></textarea><p><button type="button" class="btn" onclick="ij2(${ap})">Proses</button></p><div id="msg"></div>`);
+        Jurnal hasil impor berstatus DRAFT.</label></p>
+        <textarea id="ta" name="import_jurnal_text" rows="9"></textarea><p><button type="button" class="btn" onclick="ij2(${ap})">Proses</button></p><div id="msg"></div>`);
     }
     function ij2(ap) {
       const s = state.setup.sep, m = {}, g = $("#msg");
@@ -2079,15 +2053,14 @@
       g.innerHTML = box(1, n.length + " bukti diproses.");
     }
     function vKolom() {
-      W(`<div class="row"><div><label>Pemisah kolom untuk impor/ekspor jurnal</label><input id="sp" maxlength="2" value="${esc(state.setup.sep)}"></div>
+      W(`<div class="row"><div><label for="sp">Pemisah kolom untuk impor/ekspor jurnal</label><input id="sp" name="pemisah_kolom" maxlength="2" value="${esc(state.setup.sep)}"></div>
         <div style="min-width:0"><button type="button" class="btn" onclick="state.setup.sep=V('#sp')||';';simpanState();$('#msg').innerHTML=box(1,'Pemisah: '+esc(state.setup.sep))">Simpan</button></div></div><div id="msg"></div>`);
     }
 
-    /* ====================== 6. SETUP ====================== */
     function vSetup() {
       W(`<div class="grid-2">
-          <div><label>Nama Usaha</label><input type="text" id="sNamaUsaha" value="${esc(state.setup.namaUsaha)}"></div>
-          <div><label>Simbol Mata Uang</label><input type="text" id="sMataUang" value="${esc(state.setup.mataUang)}"></div>
+          <div><label for="sNamaUsaha">Nama Usaha</label><input type="text" id="sNamaUsaha" name="nama_usaha" value="${esc(state.setup.namaUsaha)}"></div>
+          <div><label for="sMataUang">Simbol Mata Uang</label><input type="text" id="sMataUang" name="mata_uang" value="${esc(state.setup.mataUang)}"></div>
         </div>
         <div style="margin-top:14px;"><button type="button" class="btn" onclick="simpanSetup()">Simpan Pengaturan</button></div>
         <div id="hasilSetup"></div>`);
@@ -2099,8 +2072,8 @@
       $("#hasilSetup").innerHTML = box(1, "Pengaturan berhasil disimpan.");
     }
     function vPeriode() {
-      W(`<div class="row"><div><label>Bulan</label><select id="pm">${BL.map((b, i) => `<option value="${i + 1}"${i + 1 === state.setup.bulan ? " selected" : ""}>${b}</option>`).join("")}</select></div>
-        <div><label>Tahun</label><input type="number" id="py" value="${state.setup.tahun}"></div>
+      W(`<div class="row"><div><label for="pm">Bulan</label><select id="pm" name="bulan_periode">${BL.map((b, i) => `<option value="${i + 1}"${i + 1 === state.setup.bulan ? " selected" : ""}>${b}</option>`).join("")}</select></div>
+        <div><label for="py">Tahun</label><input type="number" id="py" name="tahun_periode" value="${state.setup.tahun}"></div>
         <div style="min-width:0"><button type="button" class="btn" onclick="simpanPeriode()">Simpan Periode</button></div></div><div id="msg"></div>`);
     }
     function simpanPeriode() {
@@ -2112,10 +2085,9 @@
     }
     function vXls() {
       const s = state.setup.sep, t = lines().map(l => [l.t, l.b, l.k, l.ket, l.d, l.c].join(s)).join("\n");
-      W(`<p>Salin teks berikut ke Excel (Data → Text to Columns, pemisah "${esc(s)}").</p><textarea rows="10" readonly onclick="this.select()">${esc(t)}</textarea>`);
+      W(`<p><label for="xlsExportArea">Salin teks berikut ke Excel (Data → Text to Columns, pemisah "${esc(s)}").</label></p><textarea id="xlsExportArea" name="xls_export_text" rows="10" readonly onclick="this.select()">${esc(t)}</textarea>`);
     }
 
-    /* ====================== GOOGLE SHEET ====================== */
     const GS_KEY = "gs_cfg";
     const GS_DEFAULT = {
       url: "https://script.google.com/macros/s/AKfycby4Nbn6lnpGvmnUnLxEnNg0qu5yg5RIQ7Y40NLGjWlkKkG3FfXE4IKb-lW2vcYR2uHRyg/exec",
@@ -2191,9 +2163,9 @@
 
     function vGS() {
       W(`<div class="grid-2">
-          <div><label>URL Web App (Apps Script, berakhiran /exec)</label><input id="gUrl" value="${esc(gs.url || "")}"></div>
-          <div><label>Link Google Sheet</label><input id="gLink" value="${esc(gs.link || "")}" placeholder="https://docs.google.com/spreadsheets/d/..."></div>
-          <div><label>Token (sama dengan TOKEN di script)</label><input id="gTok" value="${esc(gs.token || "")}"></div>
+          <div><label for="gUrl">URL Web App (Apps Script, berakhiran /exec)</label><input id="gUrl" name="gs_url" value="${esc(gs.url || "")}"></div>
+          <div><label for="gLink">Link Google Sheet</label><input id="gLink" name="gs_link" value="${esc(gs.link || "")}" placeholder="https://docs.google.com/spreadsheets/d/..."></div>
+          <div><label for="gTok">Token (sama dengan TOKEN di script)</label><input id="gTok" name="gs_token" value="${esc(gs.token || "")}"></div>
         </div>
         <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn" onclick="simpanGS()">Simpan Koneksi</button>
@@ -2211,7 +2183,6 @@
       $("#msg").innerHTML = box(1, "Koneksi disimpan. Mulai sekarang setiap simpan otomatis masuk ke Google Sheet.");
     }
 
-    /* ====================== ULAT MINI CHIBI DI TEPI KOTAK ====================== */
     const WORM_COLORS = [
       { body: "#6ee7b7", shade: "#34d399", stroke: "#065f46", cheek: "#fda4af" },
       { body: "#93c5fd", shade: "#60a5fa", stroke: "#1e3a8a", cheek: "#f9a8d4" }
@@ -2381,7 +2352,6 @@
       requestAnimationFrame(stepWorms);
     }
 
-    /* ====================== START ====================== */
     if ($("#customBaseColor")) $("#customBaseColor").value = themePref.baseColor || "#2563eb";
     setThemeMode(themePref.mode || "base");
     renderHeader();
