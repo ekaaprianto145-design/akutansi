@@ -875,6 +875,7 @@
       src="https://png.pngtree.com/thumb_back/fh260/background/20241219/pngtree-beautiful-waterfall-flowing-over-rocks-surrounded-by-vibrant-forest-trees-in-image_16826439.jpg"
       alt=""
       referrerpolicy="no-referrer"
+      onerror="this.style.display='none'"
     />
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
@@ -1253,9 +1254,13 @@
     try { state = migrasi(JSON.parse(localStorage.getItem(STORAGE_KEY))); }
     catch (e) { state = migrasi(null); }
 
-    function simpanState(opts = {}) {
+    function simpanLokalSaja() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       renderHeader();
+    }
+
+    function simpanState(opts = {}) {
+      simpanLokalSaja();
       kirimSheet(opts.langsung || false, opts.extraLaporan || null);
     }
 
@@ -1418,8 +1423,10 @@
     }
 
     function totalJurnal(j) {
-      const items = lnToItems(j.ln || []);
-      return items.reduce((s, it) => s + (Number(it.jml) || 0), 0);
+      if (Array.isArray(j.ln) && j.ln.length) {
+        return j.ln.reduce((s, l) => s + (Number(l.d) || 0), 0);
+      }
+      return lnToItems(j.ln || []).reduce((s, it) => s + (Number(it.jml) || 0), 0);
     }
 
     function cariJurnalEntry(autoLoadSingle = false) {
@@ -1446,7 +1453,7 @@
       ).join("");
       info.textContent = `Ditemukan ${matches.length} transaksi. Pilih lalu klik "Muat ke Tabel".`;
 
-      if (autoLoadSingle && matches.length === 1 && qBukti && matches[0].b.toLowerCase() === qBukti) {
+      if (autoLoadSingle && matches.length === 1 && qBukti && matches[0].b.toLowerCase() === qBukti && matches[0].b !== editB) {
         muatHasilCari();
       }
     }
@@ -1730,9 +1737,17 @@
     }
     function ue(k) {
       const a = akun(k);
-      $("#tKode").value = a.kode; $("#tNama").value = a.nama; $("#tKelompok").value = a.kelompok;
-      $("#tSN").value = a.sn; $("#tSaldo").value = a.saldo;
-      window.scrollTo(0, 0);
+      if (!a) return;
+      $("#tKode").value = a.kode;
+      $("#tNama").value = a.nama;
+      $("#tKelompok").value = a.kelompok;
+      $("#tSN").value = a.sn;
+      $("#tSaldo").value = a.saldo;
+      const elKode = $("#tKode");
+      if (elKode) {
+        elKode.scrollIntoView({ behavior: "smooth", block: "center" });
+        elKode.focus();
+      }
     }
     function ud(k) {
       if (lines().some(l => l.k === k)) { $("#hasilTabrek").innerHTML = box(0, "Rekening dipakai di jurnal, tidak bisa dihapus."); return; }
@@ -1751,14 +1766,24 @@
       simpanState();
       $("#msg").innerHTML = box(1, `Selesai: ${state.coa.length} rekening dan ${state.jurnal.length} jurnal diurutkan.`);
     }
+    function jalankanCetak() {
+      try {
+        window.print();
+      } catch (e) {
+        const m = $("#msg");
+        if (m) m.innerHTML = box(0, "Gagal membuka dialog cetak: " + esc(e.message));
+      }
+    }
     function vPrint() {
       W(tb(["REK", "Nama", "GREK", "SN", "Group"], state.coa.map(a => [esc(a.kode), esc(a.nama), esc(a.kelompok), a.sn, LBL[jenis(a)]])) +
-        '<p><button type="button" class="btn" onclick="try{print()}catch(e){}">Cetak</button></p>');
+        '<p><button type="button" class="btn" onclick="jalankanCetak()">Cetak</button></p><div id="msg"></div>');
     }
     function vSalAwal() {
-      W(`<div class="muted">Isi saldo awal menurut saldo normal tiap akun (akun bersaldo normal Kredit diisi angka positif di sisi kreditnya). Total sisi debit harus sama dengan total sisi kredit.</div>` +
+      W(`<div class="muted">Isi saldo awal menurut saldo normal tiap akun (akun bersaldo normal Kredit diisi angka positif di sisi kreditnya). Total sisi debit harus sama dengan total sisi kredit.</div>
+        <p><button type="button" class="btn" onclick="sa2()">Simpan Saldo Awal</button></p>
+        <div id="msg"></div>` +
         tb(["REK", "Nama", "SN", "Saldo Awal"], state.coa.map(a => [esc(a.kode), esc(a.nama), a.sn, `<input type="number" step="any" name="saldo_awal_${esc(a.kode)}" data-k="${esc(a.kode)}" value="${Number(a.saldo) || 0}" style="min-width:140px">`])) +
-        '<p><button type="button" class="btn" onclick="sa2()">Simpan</button></p><div id="msg"></div>');
+        '<p><button type="button" class="btn" onclick="sa2()">Simpan Saldo Awal</button></p>');
     }
     function sa2() {
       let t = 0;
@@ -1910,9 +1935,17 @@
         return `<td>${esc(c)}</td>`;
       }).join("")}</tr>`).join("");
 
-      const xlsHtml = `<!DOCTYPE html>
-<html>
-<head><meta charset="UTF-8"></head>
+      const reportHtml = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>${esc(judulSheet)} - ${esc(perLabel)}</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    table { border-collapse: collapse; width: 100%; }
+    td { border: 1px solid #cbd5e1; padding: 6px 10px; }
+  </style>
+</head>
 <body>
   <table>
     <tr><td colspan="4"><b>${esc(state.setup.namaUsaha)}</b></td></tr>
@@ -1923,12 +1956,12 @@
 </body>
 </html>`;
 
-      const blob = new Blob([xlsHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const blob = new Blob([reportHtml], { type: "text/html;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       const safeName = judulSheet.toLowerCase().replace(/[^a-z0-9]+/g, "-");
       a.href = url;
-      a.download = `${safeName}-${state.setup.tahun}-${pad(state.setup.bulan)}.xls`;
+      a.download = `${safeName}-${state.setup.tahun}-${pad(state.setup.bulan)}.html`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1970,7 +2003,7 @@
       W(rg(`
           <button type="button" class="btn" onclick="nr2()">Tampil</button>
           <button type="button" class="btn btn-success" onclick="simpanLaporanKeSheet('Neraca')">Simpan ke Google Sheet</button>
-          <button type="button" class="btn btn-secondary" onclick="exportLaporanExcel('Neraca', buildNeracaData(R().from, R().to).rows)">Export Excel (.xls)</button>
+          <button type="button" class="btn btn-secondary" onclick="exportLaporanExcel('Neraca', buildNeracaData(R().from, R().to).rows)">Export Laporan (.html)</button>
         `) +
         '<div class="muted">Hanya jurnal yang sudah diposting. Rekening bersaldo nol tidak ditampilkan.</div><div id="lapMsg"></div><div id="o"></div>');
       nr2();
@@ -1989,7 +2022,7 @@
       W(rg(`
           <button type="button" class="btn" onclick="lr2()">Tampil</button>
           <button type="button" class="btn btn-success" onclick="simpanLaporanKeSheet('Laba Rugi')">Simpan ke Google Sheet</button>
-          <button type="button" class="btn btn-secondary" onclick="exportLaporanExcel('Laba Rugi', buildLRData(R().from, R().to).rows)">Export Excel (.xls)</button>
+          <button type="button" class="btn btn-secondary" onclick="exportLaporanExcel('Laba Rugi', buildLRData(R().from, R().to).rows)">Export Laporan (.html)</button>
         `) +
         '<div class="muted">Hanya jurnal yang sudah diposting pada rentang tanggal. Rekening bersaldo nol tidak ditampilkan.</div><div id="lapMsg"></div><div id="o"></div>');
       lr2();
@@ -2006,7 +2039,7 @@
       W(rg(`
           <button type="button" class="btn" onclick="ak2()">Tampil</button>
           <button type="button" class="btn btn-success" onclick="simpanLaporanKeSheet('Arus Kas')">Simpan ke Google Sheet</button>
-          <button type="button" class="btn btn-secondary" onclick="exportLaporanExcel('Arus Kas', buildArusKasData(R().from, R().to).rows)">Export Excel (.xls)</button>
+          <button type="button" class="btn btn-secondary" onclick="exportLaporanExcel('Arus Kas', buildArusKasData(R().from, R().to).rows)">Export Laporan (.html)</button>
         `) +
         '<div class="muted">Dari jurnal terposting yang menyentuh rekening berkelompok KAS atau BANK.</div><div id="lapMsg"></div><div id="o"></div>');
       ak2();
@@ -2057,7 +2090,7 @@
           if (!o || !Array.isArray(o.coa)) throw 0;
           if (!confirm("Data sekarang akan diganti dengan isi backup. Lanjutkan?")) return;
           state = migrasi(o);
-          simpanState({ langsung: true });
+          simpanLokalSaja();
           out.innerHTML = box(1, "Backup berhasil diimpor.");
         } catch (e) { out.innerHTML = box(0, "File backup tidak valid."); }
       };
@@ -2066,14 +2099,14 @@
     function resetSemuaData() {
       if (confirm("Kembalikan semua data ke pengaturan dan daftar rekening awal?")) {
         state = structuredClone(dataDefault);
-        simpanState({ langsung: true });
+        simpanLokalSaja();
         $("#hasilUtility").innerHTML = box(1, "Data dikembalikan ke kondisi awal.");
       }
     }
     function kosongkanData() {
       if (confirm("Hapus SELURUH rekening, saldo, dan jurnal? Sebaiknya export backup dulu.")) {
         state.coa = []; state.jurnal = [];
-        simpanState({ langsung: true });
+        simpanLokalSaja();
         $("#hasilUtility").innerHTML = box(1, "Semua data dihapus. Gunakan Reset ke Data Awal untuk memuat daftar rekening bawaan.");
       }
     }
@@ -2140,12 +2173,12 @@
     }
     function vPeriode() {
       W(`<div class="row"><div><label for="pm">Bulan</label><select id="pm" name="bulan_periode">${BL.map((b, i) => `<option value="${i + 1}"${i + 1 === state.setup.bulan ? " selected" : ""}>${b}</option>`).join("")}</select></div>
-        <div><label for="py">Tahun</label><input type="number" id="py" name="tahun_periode" value="${state.setup.tahun}"></div>
+        <div><label for="py">Tahun</label><input type="number" id="py" name="tahun_periode" step="1" value="${state.setup.tahun}"></div>
         <div style="min-width:0"><button type="button" class="btn" onclick="simpanPeriode()">Simpan Periode</button></div></div><div id="msg"></div>`);
     }
     function simpanPeriode() {
-      const y = +V("#py");
-      if (!y || y < 1900 || y > 2200) { $("#msg").innerHTML = box(0, "Tahun tidak valid."); return; }
+      const y = parseInt(V("#py"), 10);
+      if (!Number.isInteger(y) || y < 1900 || y > 2200) { $("#msg").innerHTML = box(0, "Tahun tidak valid."); return; }
       state.setup.bulan = +V("#pm"); state.setup.tahun = y;
       simpanState();
       $("#msg").innerHTML = box(1, `Periode aktif: ${BL[state.setup.bulan - 1]} ${y}`);
@@ -2203,7 +2236,8 @@
         if (!j.state) { m.innerHTML = box(0, "Sheet belum berisi data. Klik Kirim Sekarang dulu."); return; }
         if (!confirm("Data di browser akan diganti dengan data dari Google Sheet. Lanjutkan?")) return;
         state = migrasi(j.state);
-        simpanState();
+        simpanLokalSaja();
+        gsInfo("✔ Dimuat dari Sheet " + new Date().toLocaleTimeString("id-ID"));
         m.innerHTML = box(1, "Data berhasil dimuat dari Google Sheet.");
       } catch (e) { m.innerHTML = box(0, "Gagal ambil data: " + esc(e.message)); }
     }
@@ -2272,6 +2306,7 @@
 
     let wormTargets = [];
     const worms = [];
+    let wormRafId = null;
 
     function refreshWormTargets() {
       const list = [...document.querySelectorAll(".sidebar, .card:not(.hidden), .card:not(.hidden) .search-box")];
@@ -2365,6 +2400,10 @@
 
     let lastWormTime = performance.now();
     function stepWorms(now) {
+      wormRafId = null;
+      if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
       const dt = Math.min(0.05, Math.max(0.001, (now - lastWormTime) / 1000));
       lastWormTime = now;
 
@@ -2416,7 +2455,14 @@
         wObj.el.style.transform = `translate3d(${(wObj.x - 11).toFixed(1)}px, ${(wObj.y - 9).toFixed(1)}px, 0) rotate(${wObj.angle.toFixed(1)}deg)`;
       });
 
-      requestAnimationFrame(stepWorms);
+      wormRafId = requestAnimationFrame(stepWorms);
+    }
+
+    function startWormLoop() {
+      if (wormRafId !== null) return;
+      if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      lastWormTime = performance.now();
+      wormRafId = requestAnimationFrame(stepWorms);
     }
 
     if ($("#customBaseColor")) $("#customBaseColor").value = themePref.baseColor || "#0d9488";
@@ -2424,7 +2470,10 @@
     renderHeader();
     bukaMenu("jurnal", document.querySelector(".menu-btn"));
     initWorms();
-    requestAnimationFrame(stepWorms);
+    startWormLoop();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) startWormLoop();
+    });
     window.addEventListener("resize", refreshWormTargets);
     window.addEventListener("scroll", refreshWormTargets, { passive: true });
   </script>
