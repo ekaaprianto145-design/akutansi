@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistem Akuntansi — Menu Utama</title>
+  <title>Sistem Akuntansi 4D — Menu Utama</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
       --bg: #f4f6f9;
-      --card: rgba(255, 255, 255, 0.92);
+      --card: rgba(255, 255, 255, 0.90);
       --primary: #1e3a8a;
       --primary-2: #2563eb;
       --accent-cyan: #06b6d4;
@@ -22,6 +22,15 @@
       --success: #047857;
       --danger: #b91c1c;
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Variabel 4D (Ruang + Waktu + Cahaya) */
+      --stage-perspective: 1400px;
+      --card-rx: 0deg;
+      --card-ry: 0deg;
+      --card-tz: 0px;
+      --glint-x: 50%;
+      --glint-y: 0%;
+      --time-phase: 0s;
 
       --bg-grad-1: rgba(37, 99, 235, 0.18);
       --bg-grad-2: rgba(6, 182, 212, 0.18);
@@ -39,9 +48,9 @@
       --sidebar-text: #e0f2fe;
       --sidebar-sub: #bae6fd;
       --card-shadow:
-        0 14px 34px rgba(30, 58, 138, 0.08),
-        0 2px 8px rgba(15, 23, 42, 0.04),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        0 20px 44px rgba(30, 58, 138, 0.11),
+        0 6px 16px rgba(15, 23, 42, 0.06),
+        0 1px 0 rgba(255, 255, 255, 0.95) inset;
       --title-grad: linear-gradient(90deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%);
       --label-color: #334155;
       --input-bg: rgba(255, 255, 255, 0.96);
@@ -61,7 +70,7 @@
 
     body[data-theme="dark"] {
       --bg: #0b1120;
-      --card: rgba(15, 23, 42, 0.88);
+      --card: rgba(15, 23, 42, 0.86);
       --primary: #60a5fa;
       --primary-2: #3b82f6;
       --primary-light: rgba(30, 58, 138, 0.45);
@@ -87,8 +96,8 @@
       --sidebar-text: #cbd5e1;
       --sidebar-sub: #7dd3fc;
       --card-shadow:
-        0 18px 40px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        0 24px 48px rgba(0, 0, 0, 0.55),
+        0 1px 0 rgba(255, 255, 255, 0.09) inset;
       --title-grad: linear-gradient(90deg, #93c5fd 0%, #38bdf8 55%, #a78bfa 100%);
       --label-color: #cbd5e1;
       --input-bg: rgba(30, 41, 59, 0.92);
@@ -108,7 +117,7 @@
 
     body[data-theme="pink"] {
       --bg: #fff1f5;
-      --card: rgba(255, 252, 254, 0.93);
+      --card: rgba(255, 252, 254, 0.92);
       --primary: #be185d;
       --primary-2: #ec4899;
       --primary-light: #fce7f3;
@@ -134,9 +143,9 @@
       --sidebar-text: #fce7f3;
       --sidebar-sub: #fbcfe8;
       --card-shadow:
-        0 14px 34px rgba(190, 24, 93, 0.11),
-        0 2px 8px rgba(83, 7, 36, 0.05),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        0 20px 44px rgba(190, 24, 93, 0.13),
+        0 4px 12px rgba(83, 7, 36, 0.06),
+        0 1px 0 rgba(255, 255, 255, 0.95) inset;
       --title-grad: linear-gradient(90deg, #9d174d 0%, #db2777 55%, #f43f5e 100%);
       --label-color: #6b143b;
       --input-bg: rgba(255, 255, 255, 0.97);
@@ -163,6 +172,8 @@
       min-height: 100vh;
       position: relative;
       overflow-x: hidden;
+      perspective: var(--stage-perspective);
+      transform-style: preserve-3d;
       transition: background-color 0.3s ease, color 0.3s ease;
     }
 
@@ -179,12 +190,15 @@
       border-color: #fce7f3;
     }
 
+    /* Dimensi Ruang & Waktu Latar Belakang 4D */
     .animated-bg {
       position: fixed;
-      inset: 0;
+      inset: -6%;
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
+      transform: translate3d(0, 0, -180px) scale(1.08);
+      transform-style: preserve-3d;
       background:
         radial-gradient(circle at 12% 16%, var(--bg-grad-1), transparent 44%),
         radial-gradient(circle at 86% 14%, var(--bg-grad-2), transparent 40%),
@@ -201,36 +215,36 @@
       inset: 0;
       background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
       background-size: 24px 24px;
-      mask-image: linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.08));
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.48), rgba(0,0,0,0.08));
       animation: gridDrift 26s linear infinite;
     }
 
     .orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(62px);
-      opacity: 0.65;
+      filter: blur(64px);
+      opacity: 0.68;
       will-change: transform;
     }
     .orb-1 {
-      width: 380px;
-      height: 380px;
+      width: 400px;
+      height: 400px;
       top: -90px;
       left: 220px;
       background: var(--orb1-grad);
       animation: floatOrb1 14s ease-in-out infinite alternate;
     }
     .orb-2 {
-      width: 320px;
-      height: 320px;
+      width: 340px;
+      height: 340px;
       bottom: -70px;
       right: 6%;
       background: var(--orb2-grad);
       animation: floatOrb2 18s ease-in-out infinite alternate;
     }
     .orb-3 {
-      width: 280px;
-      height: 280px;
+      width: 290px;
+      height: 290px;
       top: 40%;
       left: 52%;
       background: var(--orb3-grad);
@@ -252,9 +266,11 @@
       flex-direction: column;
       gap: 8px;
       flex-shrink: 0;
-      box-shadow: 6px 0 26px rgba(15, 23, 42, 0.14);
-      border-right: 1px solid rgba(255, 255, 255, 0.14);
-      transition: background 0.35s ease;
+      transform: translate3d(0, 0, 24px);
+      transform-style: preserve-3d;
+      box-shadow: 10px 0 32px rgba(15, 23, 42, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+      border-right: 1px solid rgba(255, 255, 255, 0.16);
+      transition: background 0.35s ease, transform 0.25s var(--ease-spring);
     }
     .brand {
       font-size: 18px;
@@ -263,7 +279,8 @@
       padding: 4px 10px 14px;
       border-bottom: 1px solid rgba(255,255,255,0.2);
       margin-bottom: 8px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+      transform: translate3d(0, 0, 12px);
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
     }
     .brand small {
       display: block;
@@ -285,6 +302,8 @@
       cursor: pointer;
       font-size: 14px;
       font-weight: 600;
+      transform: translate3d(0, 0, 6px);
+      transform-style: preserve-3d;
       transition:
         transform 0.24s var(--ease-spring),
         background-color 0.22s ease,
@@ -299,7 +318,7 @@
       left: -130%;
       width: 75%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
       transform: skewX(-22deg);
       transition: left 0.58s var(--ease-spring);
       pointer-events: none;
@@ -308,19 +327,19 @@
       background: rgba(255, 255, 255, 0.2);
       border-color: rgba(255, 255, 255, 0.45);
       color: #fff;
-      transform: translateX(5px);
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+      transform: translate3d(7px, -1px, 18px) rotateY(4deg);
+      box-shadow: 0 12px 22px rgba(0, 0, 0, 0.28);
     }
     .menu-btn:hover::before { left: 145%; }
-    .menu-btn:active { transform: translateX(2px) scale(0.97); }
+    .menu-btn:active { transform: translate3d(3px, 0, 8px) scale(0.97); }
     .menu-btn:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
 
     .menu-btn.active {
       background: linear-gradient(135deg, #ffffff 0%, #fff7fa 100%);
       color: var(--primary);
       border-color: #ffffff;
-      transform: translateX(6px);
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28), 0 0 0 2px rgba(255, 255, 255, 0.45);
+      transform: translate3d(9px, 0, 24px) rotateY(5deg);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.34), 0 0 0 2px rgba(255, 255, 255, 0.55);
     }
     .menu-btn.active::after {
       content: "";
@@ -343,7 +362,7 @@
     .menu-btn.gs:hover {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.52), rgba(6, 182, 212, 0.42));
       color: #fff;
-      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+      box-shadow: 0 12px 24px rgba(16, 185, 129, 0.38);
     }
 
     .menu-btn.quit {
@@ -354,7 +373,7 @@
     .menu-btn.quit:hover {
       background: linear-gradient(135deg, rgba(239, 68, 68, 0.46), rgba(225, 29, 72, 0.38));
       color: #fff;
-      box-shadow: 0 8px 18px rgba(244, 63, 94, 0.3);
+      box-shadow: 0 12px 22px rgba(244, 63, 94, 0.34);
     }
 
     .main {
@@ -367,6 +386,8 @@
       display: flex;
       flex-direction: column;
       min-height: 100vh;
+      perspective: 1500px;
+      transform-style: preserve-3d;
     }
 
     .topbar-controls {
@@ -376,6 +397,7 @@
       justify-content: flex-end;
       align-items: center;
       margin-bottom: 10px;
+      transform: translate3d(0, 0, 16px);
     }
     .theme-switcher {
       display: inline-flex;
@@ -385,9 +407,14 @@
       padding: 5px 8px;
       border-radius: 14px;
       background: var(--card);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       box-shadow: var(--card-shadow);
+      transform-style: preserve-3d;
+      transition: transform 0.24s var(--ease-spring), box-shadow 0.24s ease;
+    }
+    .theme-switcher:hover {
+      transform: translate3d(0, -2px, 22px);
     }
     .theme-btn {
       position: relative;
@@ -412,13 +439,13 @@
     }
     .theme-btn:hover {
       background: rgba(148, 163, 184, 0.16);
-      transform: translateY(-1px);
+      transform: translate3d(0, -2px, 8px);
     }
     .theme-btn:active { transform: scale(0.96); }
     .theme-btn.active {
       background: var(--btn-grad);
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
     }
     .theme-swatch {
       width: 11px;
@@ -447,7 +474,7 @@
       transition: transform 0.2s var(--ease-spring), border-color 0.2s ease;
     }
     .color-picker-wrap:hover {
-      transform: translateY(-1px);
+      transform: translate3d(0, -1px, 6px);
       border-color: var(--primary-2);
     }
     .color-picker-wrap input[type="color"] {
@@ -466,13 +493,14 @@
       border-radius: 5px;
     }
 
+    /* Kartu Utama 4D dengan Tilt Ruang & Cahaya Glint */
     .card {
       position: relative;
       overflow: hidden;
       background: var(--card);
-      backdrop-filter: blur(12px) saturate(130%);
+      backdrop-filter: blur(14px) saturate(135%);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 20px 22px;
       box-shadow: var(--card-shadow);
       margin-bottom: 14px;
@@ -480,8 +508,14 @@
       display: flex;
       flex-direction: column;
       min-height: 0;
-      animation: cardFadeIn 0.34s var(--ease-spring);
-      transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      transform-style: preserve-3d;
+      transform: perspective(1400px) rotateX(var(--card-rx)) rotateY(var(--card-ry)) translate3d(0, 0, var(--card-tz));
+      animation: card4DEnter 0.42s var(--ease-spring);
+      transition:
+        transform 0.22s var(--ease-spring),
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
     }
     .card::before {
       content: "";
@@ -495,11 +529,26 @@
       animation: accentBarMove 7s linear infinite;
       z-index: 4;
     }
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        520px circle at var(--glint-x) var(--glint-y),
+        rgba(255, 255, 255, 0.22),
+        transparent 62%
+      );
+      opacity: 0.85;
+      z-index: 1;
+      transition: opacity 0.25s ease;
+    }
     .view {
       display: flex;
       flex-direction: column;
       flex: 1;
       min-height: 0;
+      transform-style: preserve-3d;
     }
     h2, h3, .subtitle, .muted, .row, .grid-2, .subtabs, .view, .ov, .status-box, .btn {
       position: relative;
@@ -509,30 +558,32 @@
       margin: 0 0 4px;
       font-size: 21px;
       font-weight: 800;
+      transform: translate3d(0, 0, 14px);
       background: var(--title-grad);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
     h3 { margin: 14px 0 6px; font-size: 15px; font-weight: 700; color: var(--primary); }
-    .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 12px; transform: translate3d(0, 0, 8px); }
     .muted { color: var(--muted); font-size: 12px; }
 
     .edge-worm-pet {
       position: fixed;
       z-index: 50;
-      width: 22px;
-      height: 18px;
+      width: 24px;
+      height: 20px;
       left: 0;
       top: 0;
       pointer-events: auto;
       cursor: pointer;
       user-select: none;
-      filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.25));
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 4px 10px rgba(37, 99, 235, 0.3));
       transition: opacity 0.25s ease;
     }
     .edge-worm-pet:hover {
-      filter: drop-shadow(0 4px 10px rgba(16, 185, 129, 0.5));
+      filter: drop-shadow(0 6px 14px rgba(16, 185, 129, 0.55));
     }
     .edge-worm-pet svg {
       width: 100%;
@@ -542,11 +593,11 @@
     }
     .worm-wiggle {
       transform-origin: 11px 10px;
-      animation: wormInch 0.75s ease-in-out infinite;
+      animation: wormInch4D 0.75s ease-in-out infinite;
     }
-    @keyframes wormInch {
-      0%, 100% { transform: scaleX(1) scaleY(1); }
-      50% { transform: scaleX(0.9) scaleY(1.1); }
+    @keyframes wormInch4D {
+      0%, 100% { transform: scale3d(1, 1, 1); }
+      50% { transform: scale3d(0.88, 1.12, 1.15); }
     }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
@@ -566,7 +617,8 @@
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary-2);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16), 0 4px 12px rgba(37, 99, 235, 0.08);
+      transform: translate3d(0, -1px, 6px);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16), 0 8px 18px rgba(37, 99, 235, 0.12);
     }
     textarea { font-family: Consolas, "Courier New", monospace; }
     td input, td select { padding: 6px 8px; }
@@ -586,7 +638,8 @@
       font-weight: 700;
       cursor: pointer;
       font-size: 14px;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+      transform: translate3d(0, 0, 8px);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.32), 0 1px 0 rgba(255, 255, 255, 0.35) inset;
       transition:
         transform 0.22s var(--ease-spring),
         box-shadow 0.24s ease,
@@ -599,40 +652,40 @@
       left: -130%;
       width: 65%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.36), transparent);
       transform: skewX(-22deg);
       transition: left 0.52s var(--ease-spring);
       pointer-events: none;
     }
     .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 9px 20px rgba(37, 99, 235, 0.36);
+      transform: translate3d(0, -3px, 16px) rotateX(4deg);
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.4), 0 1px 0 rgba(255, 255, 255, 0.45) inset;
       filter: brightness(1.06);
     }
     .btn:hover::after { left: 150%; }
     .btn:active {
-      transform: translateY(0) scale(0.96);
+      transform: translate3d(0, 0, 4px) scale(0.96);
       box-shadow: 0 2px 8px rgba(30, 58, 138, 0.22);
     }
     .btn:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
 
     .btn-success {
       background: linear-gradient(135deg, #059669 0%, #10b981 60%, #0d9488 100%);
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.32);
     }
-    .btn-success:hover { box-shadow: 0 9px 20px rgba(16, 185, 129, 0.38); }
+    .btn-success:hover { box-shadow: 0 12px 24px rgba(16, 185, 129, 0.42); }
 
     .btn-danger {
       background: linear-gradient(135deg, #dc2626 0%, #e11d48 100%);
-      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.26);
+      box-shadow: 0 6px 18px rgba(225, 29, 72, 0.3);
     }
-    .btn-danger:hover { box-shadow: 0 9px 20px rgba(225, 29, 72, 0.36); }
+    .btn-danger:hover { box-shadow: 0 12px 24px rgba(225, 29, 72, 0.4); }
 
     .btn-secondary {
       background: linear-gradient(135deg, #4f46e5 0%, #6366f1 60%, #7c3aed 100%);
-      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25);
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.28);
     }
-    .btn-secondary:hover { box-shadow: 0 9px 20px rgba(99, 102, 241, 0.35); }
+    .btn-secondary:hover { box-shadow: 0 12px 24px rgba(99, 102, 241, 0.38); }
 
     .btn-sm { padding: 5px 10px; font-size: 12px; margin-right: 4px; border-radius: 7px; }
 
@@ -644,7 +697,8 @@
       border-radius: 12px;
       padding: 11px 14px;
       margin-bottom: 12px;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.06);
+      transform: translate3d(0, 0, 10px);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.08);
     }
 
     .subtabs {
@@ -654,6 +708,7 @@
       margin: 0 0 12px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
+      transform: translate3d(0, 0, 10px);
     }
     .tab {
       position: relative;
@@ -677,17 +732,17 @@
       background: var(--primary-light);
       border-color: var(--primary-2);
       color: var(--primary);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.14);
+      transform: translate3d(0, -2px, 10px);
+      box-shadow: 0 8px 16px rgba(37, 99, 235, 0.16);
     }
-    .tab:active { transform: translateY(0) scale(0.96); }
+    .tab:active { transform: translate3d(0, 0, 4px) scale(0.96); }
     .tab:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
     .tab.on {
       background: var(--tab-on);
       color: #fff;
       border-color: transparent;
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.34);
+      transform: translate3d(0, -2px, 14px);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.36);
     }
 
     .ov {
@@ -699,7 +754,8 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       background: var(--table-bg);
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+      transform: translate3d(0, 0, 8px);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
     }
     .ov::-webkit-scrollbar { width: 10px; height: 10px; }
     .ov::-webkit-scrollbar-track { background: #e0f2fe; border-radius: 8px; }
@@ -737,7 +793,8 @@
       border-radius: 10px;
       font-weight: 700;
       margin-top: 10px;
-      animation: statusPop 0.25s var(--ease-spring);
+      transform: translate3d(0, 0, 12px);
+      animation: statusPop4D 0.28s var(--ease-spring);
     }
     .ok { background: linear-gradient(135deg, #ecfdf5, #d1fae5); color: #047857; border: 1px solid #6ee7b7; }
     .err { background: linear-gradient(135deg, #fef2f2, #ffe4e6); color: #b91c1c; border: 1px solid #fda4af; }
@@ -761,24 +818,30 @@
       100% { background-position: 250% 50%; }
     }
     @keyframes floatOrb1 {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(50px, 38px) scale(1.14); }
+      0% { transform: translate3d(0, 0, 20px) scale(1); }
+      100% { transform: translate3d(50px, 38px, 60px) scale(1.14); }
     }
     @keyframes floatOrb2 {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(-55px, -32px) scale(1.12); }
+      0% { transform: translate3d(0, 0, 10px) scale(1); }
+      100% { transform: translate3d(-55px, -32px, 50px) scale(1.12); }
     }
     @keyframes floatOrb3 {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(-40px, 44px) scale(0.94); }
+      0% { transform: translate3d(0, 0, 30px) scale(1); }
+      100% { transform: translate3d(-40px, 44px, -20px) scale(0.94); }
     }
-    @keyframes cardFadeIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.992); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    @keyframes card4DEnter {
+      from {
+        opacity: 0;
+        transform: perspective(1400px) rotateX(6deg) rotateY(-4deg) translate3d(0, 16px, -60px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: perspective(1400px) rotateX(var(--card-rx)) rotateY(var(--card-ry)) translate3d(0, 0, var(--card-tz)) scale(1);
+      }
     }
-    @keyframes statusPop {
-      from { opacity: 0; transform: scale(0.98); }
-      to { opacity: 1; transform: scale(1); }
+    @keyframes statusPop4D {
+      from { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.975); }
+      to { opacity: 1; transform: translate3d(0, 0, 12px) scale(1); }
     }
     @keyframes barPop {
       from { transform: scaleY(0.2); opacity: 0; }
@@ -788,9 +851,10 @@
     @media (prefers-reduced-motion: reduce) {
       .animated-bg, .animated-bg::after, .orb, .card::before, .edge-worm-pet, .worm-wiggle,
       .menu-btn, .menu-btn::before, .menu-btn.active::after, .btn, .btn::after, .tab, .card,
-      .status-box, input, select, textarea, tbody tr {
+      .status-box, input, select, textarea, tbody tr, .theme-switcher, .theme-btn {
         animation: none !important;
         transition: none !important;
+        transform: none !important;
       }
       .menu-btn:hover, .menu-btn.active, .btn:hover, .tab:hover, .tab.on {
         transform: none !important;
@@ -799,9 +863,9 @@
 
     @media print {
       .animated-bg, .edge-worm-pet, .sidebar, .topbar-controls, .subtabs, button, .no-print, .search-box { display: none !important; }
-      body { display: block; background: #fff; }
-      .card { box-shadow: none; border: 0; backdrop-filter: none; background: #fff; }
-      .card::before { display: none; }
+      body { display: block; background: #fff; perspective: none; }
+      .card { box-shadow: none; border: 0; backdrop-filter: none; background: #fff; transform: none !important; }
+      .card::before, .card::after { display: none; }
       .ov { max-height: none; overflow: visible; border: 0; }
       th { position: static; }
     }
@@ -816,7 +880,7 @@
 
   <aside class="sidebar">
     <div class="brand" id="sidebarBrand">
-      MENU UTAMA
+      MENU UTAMA 4D
       <small id="infoUsaha">RAI 2019 • GLG.EXE</small>
     </div>
     <button class="menu-btn active" onclick="bukaMenu('jurnal', this)">1. Jurnal</button>
@@ -2183,6 +2247,35 @@
       $("#msg").innerHTML = box(1, "Koneksi disimpan. Mulai sekarang setiap simpan otomatis masuk ke Google Sheet.");
     }
 
+    /* Interaksi Tilt 4D Berbasis Kursor (Ruang + Waktu + Glint) */
+    const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!prefersReducedMotion) {
+      document.addEventListener("pointermove", (e) => {
+        const card = e.target.closest(".card:not(.hidden)");
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        const ry = ((px - 0.5) * 4.2).toFixed(2);
+        const rx = ((0.5 - py) * 4.2).toFixed(2);
+        card.style.setProperty("--card-rx", `${rx}deg`);
+        card.style.setProperty("--card-ry", `${ry}deg`);
+        card.style.setProperty("--card-tz", "12px");
+        card.style.setProperty("--glint-x", `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty("--glint-y", `${(py * 100).toFixed(1)}%`);
+      }, { passive: true });
+
+      document.addEventListener("pointerleave", (e) => {
+        const card = e.target.closest && e.target.closest(".card");
+        if (card) {
+          card.style.setProperty("--card-rx", "0deg");
+          card.style.setProperty("--card-ry", "0deg");
+          card.style.setProperty("--card-tz", "0px");
+        }
+      }, true);
+    }
+
     const WORM_COLORS = [
       { body: "#6ee7b7", shade: "#34d399", stroke: "#065f46", cheek: "#fda4af" },
       { body: "#93c5fd", shade: "#60a5fa", stroke: "#1e3a8a", cheek: "#f9a8d4" }
@@ -2244,7 +2337,7 @@
         const pal = WORM_COLORS[i % WORM_COLORS.length];
         const el = document.createElement("div");
         el.className = "edge-worm-pet";
-        el.title = "Ulat mini — klik untuk pindah tepi kotak";
+        el.title = "Ulat mini 4D — klik untuk pindah bidang ruang";
         el.innerHTML = buatSvgUlatMini(pal);
 
         const targetEl = wormTargets[i % Math.max(1, wormTargets.length)] || document.querySelector(".sidebar");
@@ -2261,6 +2354,7 @@
           hopDuration: 0.85,
           x: 40,
           y: 40,
+          zArc: 0,
           angle: 0,
           nextHopAt: performance.now() + 7000 + i * 3500
         };
@@ -2300,8 +2394,9 @@
     function stepWorms(now) {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastWormTime) / 1000));
       lastWormTime = now;
+      document.documentElement.style.setProperty("--time-phase", `${(now * 0.001).toFixed(2)}s`);
 
-      worms.forEach(wObj => {
+      worms.forEach((wObj, idx) => {
         if (!wObj.targetEl || !wObj.targetEl.isConnected || wObj.targetEl.closest(".hidden")) {
           const fallback = pickNextWormTarget(null, null);
           if (fallback) {
@@ -2312,20 +2407,22 @@
             return;
           }
         }
-        wObj.el.style.opacity = "0.92";
+        wObj.el.style.opacity = "0.94";
 
         if (wObj.mode === "hopping") {
           wObj.hopProgress += dt / wObj.hopDuration;
           const p = Math.min(1, wObj.hopProgress);
           const ease = 1 - Math.pow(1 - p, 3);
-          const arc = Math.sin(p * Math.PI) * -20;
+          const arc = Math.sin(p * Math.PI) * -22;
+          wObj.zArc = Math.sin(p * Math.PI) * 38;
           wObj.x = wObj.hopStart.x + (wObj.hopEnd.x - wObj.hopStart.x) * ease;
           wObj.y = wObj.hopStart.y + (wObj.hopEnd.y - wObj.hopStart.y) * ease + arc;
           const dx = wObj.hopEnd.x - wObj.hopStart.x;
-          const dy = (wObj.hopEnd.y - wObj.hopStart.y) + Math.cos(p * Math.PI) * -20;
+          const dy = (wObj.hopEnd.y - wObj.hopStart.y) + Math.cos(p * Math.PI) * -22;
           wObj.angle = (Math.atan2(dy, dx) * 180) / Math.PI;
           if (p >= 1) {
             wObj.mode = "edge";
+            wObj.zArc = 14;
           }
         } else {
           const rect = wObj.targetEl.getBoundingClientRect();
@@ -2338,6 +2435,7 @@
             const pt = getWormEdgePoint(rect, wObj.edgeT);
             wObj.x = pt.x;
             wObj.y = pt.y;
+            wObj.zArc = 14 + Math.sin(now * 0.004 + idx * 1.5) * 6;
             wObj.angle = pt.angle + (wObj.dir < 0 ? 180 : 0);
 
             if (now >= wObj.nextHopAt) {
@@ -2346,7 +2444,8 @@
           }
         }
 
-        wObj.el.style.transform = `translate3d(${(wObj.x - 11).toFixed(1)}px, ${(wObj.y - 9).toFixed(1)}px, 0) rotate(${wObj.angle.toFixed(1)}deg)`;
+        const tiltY = Math.sin(now * 0.003 + idx) * 10;
+        wObj.el.style.transform = `translate3d(${(wObj.x - 12).toFixed(1)}px, ${(wObj.y - 10).toFixed(1)}px, ${wObj.zArc.toFixed(1)}px) rotate(${wObj.angle.toFixed(1)}deg) rotateY(${tiltY.toFixed(1)}deg)`;
       });
 
       requestAnimationFrame(stepWorms);
