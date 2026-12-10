@@ -1824,21 +1824,52 @@
       $("#o").innerHTML = h || '<p class="muted">(tidak ada jurnal pada rentang ini)</p>';
     }
 
+    function resetFilterMutasi(kas) {
+      const inp = $("#qMutasi");
+      if (inp) inp.value = "";
+      bk2(kas);
+    }
+
     function vBuku(kas) {
       const listAkun = kas
         ? state.coa.filter(a => isKas(a.kode))
         : state.coa.filter(akunBukanKas);
       const d0 = listAkun[0] || null;
       const labelKet = kas
-        ? "Rekening (kelompok KAS / BANK)"
-        : "Rekening (tanpa kelompok KAS / BANK)";
+        ? "Pilih / Ketik Rekening Kas/Bank Tertentu"
+        : "Pilih / Ketik Rekening Tertentu (Non Kas/Bank)";
       const hintKet = kas
-        ? '<div class="muted">Menampilkan mutasi rekening kelompok KAS dan BANK.</div>'
-        : '<div class="muted">Khusus rekening di luar kelompok KAS dan BANK (misal: Piutang, Utang, Persediaan, Biaya, dll.).</div>';
+        ? '<div class="muted">Menampilkan mutasi rekening kelompok KAS / BANK tertentu. Filter kata kunci mencocokkan Keterangan atau No. Bukti.</div>'
+        : '<div class="muted">Menampilkan mutasi rekening tertentu di luar kelompok KAS / BANK. Filter kata kunci mencocokkan Keterangan atau No. Bukti.</div>';
+
+      const opsiSelect = listAkun.length
+        ? listAkun.map(a => `<option value="${esc(a.kode)}"${d0 && a.kode === d0.kode ? " selected" : ""}>${esc(a.kode)} — ${esc(a.nama)}</option>`).join("")
+        : `<option value="">(Tidak ada rekening)</option>`;
 
       W(
         dl(!kas) +
-        rg(`<label for="rk">${labelKet}</label><input id="rk" name="rekening" list="dl" value="${d0 ? esc(d0.kode) : ""}" placeholder="${d0 ? esc(d0.kode) : "Tidak ada rekening"}" style="max-width:220px"> <button type="button" class="btn" onclick="bk2(${kas})">Tampil</button>`) +
+        rg(`
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
+            <div>
+              <label for="rkSelect">${labelKet}</label>
+              <select id="rkSelect" onchange="$('#rk').value=this.value;bk2(${kas})" style="min-width:240px">
+                ${opsiSelect}
+              </select>
+            </div>
+            <div>
+              <label for="rk">Kode Rekening</label>
+              <input id="rk" name="rekening" list="dl" value="${d0 ? esc(d0.kode) : ""}" placeholder="${d0 ? esc(d0.kode) : "Kode akun"}" oninput="const opt=[...$('#rkSelect').options].find(o=>o.value===this.value.trim());if(opt)$('#rkSelect').value=opt.value;" style="max-width:150px">
+            </div>
+            <div>
+              <label for="qMutasi">Filter Keterangan / No. Bukti</label>
+              <input id="qMutasi" name="filter_mutasi" placeholder="Ketik kata kunci..." oninput="bk2(${kas})" style="min-width:200px">
+            </div>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn" onclick="bk2(${kas})">Tampil</button>
+              <button type="button" class="btn btn-secondary" onclick="resetFilterMutasi(${kas})">Reset Filter</button>
+            </div>
+          </div>
+        `) +
         hintKet +
         '<div id="o"></div>'
       );
@@ -1847,6 +1878,7 @@
 
     function bk2(kas) {
       const k = V("#rk").trim(), { from, to } = R(), o = $("#o");
+      const q = ($("#qMutasi") ? $("#qMutasi").value.trim().toLowerCase() : "");
       const acc = akun(k);
       if (!acc) {
         o.innerHTML = box(0, "Rekening tidak ada.");
@@ -1861,12 +1893,29 @@
         return;
       }
       let s = peta(0, t => t < from)[k];
+      const allLines = lines({ from, to })
+        .filter(l => l.k === k)
+        .sort((a, b) => cmp(a.t, b.t) || cmp(a.b, b.b));
+
+      const filteredLines = q
+        ? allLines.filter(l =>
+            String(l.ket || "").toLowerCase().includes(q) ||
+            String(l.b || "").toLowerCase().includes(q)
+          )
+        : allLines;
+
       const r = [["", "", "Saldo awal", "", "", s]];
-      lines({ from, to }).filter(l => l.k === k).sort((a, b) => cmp(a.t, b.t) || cmp(a.b, b.b)).forEach(l => {
+      filteredLines.forEach(l => {
         s += l.d - l.c;
         r.push([dm(l.t), esc(l.b), esc(l.ket), l.d, l.c, s]);
       });
-      o.innerHTML = `<h3>${esc(k)} — ${esc(namaAkun(k))}</h3>` + tb(["Tanggal", "Bukti", "Keterangan", "Debit", "Kredit", "Saldo"], r);
+
+      const filterNote = q
+        ? ` <span class="muted">(Filter "${esc(q)}": ${filteredLines.length} dari ${allLines.length} baris mutasi)</span>`
+        : "";
+
+      o.innerHTML = `<h3>${esc(k)} — ${esc(namaAkun(k))}${filterNote}</h3>` +
+        tb(["Tanggal", "Bukti", "Keterangan", "Debit", "Kredit", "Saldo"], r);
     }
 
     function vUpdate() {
