@@ -492,6 +492,52 @@
       border-color: transparent;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
     }
+
+    .worm-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(209, 250, 229, 0.72);
+      color: #065f46;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition:
+        transform 0.2s var(--ease-spring),
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        opacity 0.2s ease;
+    }
+    body[data-theme="normal"] .worm-toggle-btn {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+    body[data-theme="dark"] .worm-toggle-btn {
+      background: rgba(16, 185, 129, 0.22);
+      color: #a7f3d0;
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    .worm-toggle-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+    .worm-toggle-btn:active { transform: scale(0.96); }
+    .worm-toggle-btn.off {
+      background: rgba(226, 232, 240, 0.75);
+      color: #64748b;
+      border-color: #cbd5e1;
+      opacity: 0.85;
+    }
+    body[data-theme="dark"] .worm-toggle-btn.off {
+      background: rgba(30, 41, 59, 0.65);
+      color: #94a3b8;
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
     .theme-swatch {
       width: 11px;
       height: 11px;
@@ -627,7 +673,10 @@
       cursor: pointer;
       user-select: none;
       filter: drop-shadow(0 2px 6px rgba(15, 118, 110, 0.28));
-      transition: opacity 0.25s ease;
+      transition: opacity 0.2s ease;
+    }
+    .edge-worm-pet.hidden-worm {
+      display: none !important;
     }
     .edge-worm-pet:hover {
       filter: drop-shadow(0 4px 10px rgba(16, 185, 129, 0.5));
@@ -984,6 +1033,9 @@
           <span>Warna</span>
           <input type="color" id="customBaseColor" name="customBaseColor" value="#0d9488" oninput="applyCustomBaseColor(this.value)">
         </label>
+        <button type="button" id="wormToggleBtn" class="worm-toggle-btn" title="Sembunyikan atau tampilkan ulat mini" onclick="toggleWorms()">
+          🐛 <span id="wormToggleLabel">Ulat: Aktif</span>
+        </button>
       </div>
     </div>
 
@@ -1038,12 +1090,20 @@
 
   <script>
     const THEME_KEY = "akuntansi_theme_pref_v1";
+    const WORM_PREF_KEY = "akuntansi_worm_visible_v1";
+
     let themePref = { mode: "normal", baseColor: "#0d9488" };
     try {
       const savedTheme = JSON.parse(localStorage.getItem(THEME_KEY));
       if (savedTheme && typeof savedTheme === "object") {
         themePref = Object.assign({}, themePref, savedTheme);
       }
+    } catch (e) {}
+
+    let wormsVisible = true;
+    try {
+      const savedWorm = localStorage.getItem(WORM_PREF_KEY);
+      if (savedWorm === "0" || savedWorm === "false") wormsVisible = false;
     } catch (e) {}
 
     function hexToRgb(hex) {
@@ -1367,6 +1427,7 @@
     };
     const LBL = { aktiva: "Aset", kewajiban: "Kewajiban", modal: "Modal", pendapatan: "Pendapatan", beban: "Beban", lain: "Lainnya" };
     const isKas = k => { const a = akun(k); return !!a && ["KAS", "BANK"].includes((a.kelompok || "").toUpperCase()); };
+    const akunBukanKas = a => !["KAS", "BANK"].includes((a.kelompok || "").toUpperCase());
 
     function lines(o = {}) {
       return state.jurnal
@@ -1395,7 +1456,10 @@
     const rg = x => `<div class="row"><div><label for="f">Dari tanggal</label><input type="date" id="f" name="from_date" value="${p0()}"></div><div><label for="t">Sampai tanggal</label><input type="date" id="t" name="to_date" value="${p1()}"></div><div style="min-width:0">${x || ""}</div></div>`;
     const R = () => ({ from: V("#f"), to: V("#t") });
     const box = (ok, txt) => `<div class="status-box ${ok ? "ok" : "err"}">${txt}</div>`;
-    const dl = () => `<datalist id="dl">${state.coa.map(a => `<option value="${esc(a.kode)}">${esc(a.nama)}</option>`).join("")}</datalist>`;
+    const dl = (onlyNonKas = false) => {
+      const list = onlyNonKas ? state.coa.filter(akunBukanKas) : state.coa;
+      return `<datalist id="dl">${list.map(a => `<option value="${esc(a.kode)}">${esc(a.nama)} (${esc(a.kelompok)})</option>`).join("")}</datalist>`;
+    };
     const badge = p => `<span class="badge ${p ? "badge-posted" : "badge-draft"}">${p ? "POSTED" : "DRAFT"}</span>`;
 
     const SUB = {
@@ -1761,14 +1825,41 @@
     }
 
     function vBuku(kas) {
-      const d0 = (kas ? state.coa.find(a => isKas(a.kode)) : null) || state.coa[0];
-      W(dl() + rg(`<label for="rk">Rekening${kas ? " (kelompok KAS / BANK)" : ""}</label><input id="rk" name="rekening" list="dl" value="${d0 ? esc(d0.kode) : ""}" style="max-width:200px"> <button type="button" class="btn" onclick="bk2(${kas})">Tampil</button>`) + '<div id="o"></div>');
+      const listAkun = kas
+        ? state.coa.filter(a => isKas(a.kode))
+        : state.coa.filter(akunBukanKas);
+      const d0 = listAkun[0] || null;
+      const labelKet = kas
+        ? "Rekening (kelompok KAS / BANK)"
+        : "Rekening (tanpa kelompok KAS / BANK)";
+      const hintKet = kas
+        ? '<div class="muted">Menampilkan mutasi rekening kelompok KAS dan BANK.</div>'
+        : '<div class="muted">Khusus rekening di luar kelompok KAS dan BANK (misal: Piutang, Utang, Persediaan, Biaya, dll.).</div>';
+
+      W(
+        dl(!kas) +
+        rg(`<label for="rk">${labelKet}</label><input id="rk" name="rekening" list="dl" value="${d0 ? esc(d0.kode) : ""}" placeholder="${d0 ? esc(d0.kode) : "Tidak ada rekening"}" style="max-width:220px"> <button type="button" class="btn" onclick="bk2(${kas})">Tampil</button>`) +
+        hintKet +
+        '<div id="o"></div>'
+      );
       bk2(kas);
     }
+
     function bk2(kas) {
       const k = V("#rk").trim(), { from, to } = R(), o = $("#o");
-      if (!akun(k)) { o.innerHTML = box(0, "Rekening tidak ada."); return; }
-      if (kas && !isKas(k)) { o.innerHTML = box(0, "Bukan rekening kas/bank (kelompok KAS atau BANK)."); return; }
+      const acc = akun(k);
+      if (!acc) {
+        o.innerHTML = box(0, "Rekening tidak ada.");
+        return;
+      }
+      if (kas && !isKas(k)) {
+        o.innerHTML = box(0, "Bukan rekening kas/bank (kelompok KAS atau BANK).");
+        return;
+      }
+      if (!kas && isKas(k)) {
+        o.innerHTML = box(0, "Rekening kelompok KAS/BANK tidak ditampilkan di Buku Pembantu. Gunakan tab Buku Kas/Bank.");
+        return;
+      }
       let s = peta(0, t => t < from)[k];
       const r = [["", "", "Saldo awal", "", "", s]];
       lines({ from, to }).filter(l => l.k === k).sort((a, b) => cmp(a.t, b.t) || cmp(a.b, b.b)).forEach(l => {
@@ -2378,6 +2469,29 @@
     const worms = [];
     let wormRafId = null;
 
+    function syncWormToggleUI() {
+      const btn = $("#wormToggleBtn");
+      const lbl = $("#wormToggleLabel");
+      if (btn) btn.classList.toggle("off", !wormsVisible);
+      if (lbl) lbl.textContent = wormsVisible ? "Ulat: Aktif" : "Ulat: Hilang";
+      worms.forEach(w => {
+        w.el.classList.toggle("hidden-worm", !wormsVisible);
+      });
+      if (wormsVisible) {
+        refreshWormTargets();
+        startWormLoop();
+      } else if (wormRafId !== null) {
+        cancelAnimationFrame(wormRafId);
+        wormRafId = null;
+      }
+    }
+
+    function toggleWorms() {
+      wormsVisible = !wormsVisible;
+      try { localStorage.setItem(WORM_PREF_KEY, wormsVisible ? "1" : "0"); } catch (e) {}
+      syncWormToggleUI();
+    }
+
     function refreshWormTargets() {
       const list = [...document.querySelectorAll(".sidebar, .card:not(.hidden), .card:not(.hidden) .search-box")];
       wormTargets = list.filter(el => {
@@ -2452,6 +2566,7 @@
         document.body.appendChild(el);
         worms.push(wObj);
       }
+      syncWormToggleUI();
     }
 
     function triggerWormHop(wObj) {
@@ -2471,7 +2586,7 @@
     let lastWormTime = performance.now();
     function stepWorms(now) {
       wormRafId = null;
-      if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (!wormsVisible || document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         return;
       }
       const dt = Math.min(0.05, Math.max(0.001, (now - lastWormTime) / 1000));
@@ -2530,7 +2645,7 @@
 
     function startWormLoop() {
       if (wormRafId !== null) return;
-      if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!wormsVisible || document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       lastWormTime = performance.now();
       wormRafId = requestAnimationFrame(stepWorms);
     }
@@ -2542,7 +2657,7 @@
     initWorms();
     startWormLoop();
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) startWormLoop();
+      if (!document.hidden && wormsVisible) startWormLoop();
     });
     window.addEventListener("resize", refreshWormTargets);
     window.addEventListener("scroll", refreshWormTargets, { passive: true });
