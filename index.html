@@ -1830,15 +1830,35 @@
         : state.coa.filter(akunBukanKas);
       const d0 = listAkun[0] || null;
       const labelKet = kas
-        ? "Rekening (kelompok KAS / BANK)"
-        : "Rekening (tanpa kelompok KAS / BANK)";
+        ? "Pilih / Ketik Rekening Kas/Bank Tertentu"
+        : "Pilih / Ketik Rekening Tertentu (Non Kas/Bank)";
       const hintKet = kas
-        ? '<div class="muted">Menampilkan mutasi rekening kelompok KAS dan BANK.</div>'
-        : '<div class="muted">Khusus rekening di luar kelompok KAS dan BANK (misal: Piutang, Utang, Persediaan, Biaya, dll.).</div>';
+        ? '<div class="muted">Menampilkan mutasi rekening kelompok KAS / BANK tertentu (sama seperti Buku Pembantu).</div>'
+        : '<div class="muted">Menampilkan mutasi rekening tertentu di luar kelompok KAS / BANK (misal: Piutang, Utang, Persediaan, Biaya, dll.).</div>';
+
+      const opsiSelect = listAkun.length
+        ? listAkun.map(a => `<option value="${esc(a.kode)}"${d0 && a.kode === d0.kode ? " selected" : ""}>${esc(a.kode)} — ${esc(a.nama)}</option>`).join("")
+        : `<option value="">(Tidak ada rekening)</option>`;
 
       W(
         dl(!kas) +
-        rg(`<label for="rk">${labelKet}</label><input id="rk" name="rekening" list="dl" value="${d0 ? esc(d0.kode) : ""}" placeholder="${d0 ? esc(d0.kode) : "Tidak ada rekening"}" style="max-width:220px"> <button type="button" class="btn" onclick="bk2(${kas})">Tampil</button>`) +
+        rg(`
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
+            <div>
+              <label for="rkSelect">${labelKet}</label>
+              <select id="rkSelect" onchange="$('#rk').value=this.value;bk2(${kas})" style="min-width:240px">
+                ${opsiSelect}
+              </select>
+            </div>
+            <div>
+              <label for="rk">Kode Rekening</label>
+              <input id="rk" name="rekening" list="dl" value="${d0 ? esc(d0.kode) : ""}" placeholder="${d0 ? esc(d0.kode) : "Kode akun"}" oninput="const opt=[...$('#rkSelect').options].find(o=>o.value===this.value.trim());if(opt)$('#rkSelect').value=opt.value;" style="max-width:160px">
+            </div>
+            <div>
+              <button type="button" class="btn" onclick="bk2(${kas})">Tampil</button>
+            </div>
+          </div>
+        `) +
         hintKet +
         '<div id="o"></div>'
       );
@@ -2663,4 +2683,4 @@
     window.addEventListener("scroll", refreshWormTargets, { passive: true });
   </script>
 </body>
-</html> 
+</html>
