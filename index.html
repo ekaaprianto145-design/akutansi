@@ -59,6 +59,62 @@
       --accent-stripe: linear-gradient(90deg, #059669, #14b8a6, #38bdf8, #34d399, #059669);
     }
 
+    body[data-theme="normal"] {
+      --bg: #f1f5f9;
+      --card: rgba(255, 255, 255, 0.9);
+      --primary: #0f766e;
+      --primary-2: #0d9488;
+      --primary-light: #ccfbf1;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --success: #047857;
+      --danger: #b91c1c;
+
+      --bg-grad-1: transparent;
+      --bg-grad-2: transparent;
+      --bg-grad-3: transparent;
+      --bg-grad-4: transparent;
+      --bg-linear: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
+      --dot-color: transparent;
+      --orb1-grad: transparent;
+      --orb2-grad: transparent;
+      --orb3-grad: transparent;
+      --sidebar-bg: linear-gradient(180deg, #0f766e 0%, #115e59 55%, #134e4a 100%);
+      --sidebar-text: #f8fafc;
+      --sidebar-sub: #ccfbf1;
+      --card-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --title-grad: linear-gradient(90deg, #0f172a 0%, #0f766e 100%);
+      --label-color: #1e293b;
+      --input-bg: #ffffff;
+      --input-border: #cbd5e1;
+      --table-bg: #ffffff;
+      --table-stripe: #f8fafc;
+      --table-hover: #f0fdfa;
+      --th-bg: #e2e8f0;
+      --th-color: #0f172a;
+      --btn-grad: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      --tab-bg: #f1f5f9;
+      --tab-color: #1e293b;
+      --tab-on: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      --search-bg: #f8fafc;
+      --accent-stripe: linear-gradient(90deg, #0f766e, #0d9488, #14b8a6);
+    }
+
+    body[data-theme="normal"] .waterfall-photo,
+    body[data-theme="normal"] .orb {
+      display: none !important;
+    }
+
+    body[data-theme="normal"] h2,
+    body[data-theme="normal"] h3,
+    body[data-theme="normal"] .subtitle,
+    body[data-theme="normal"] .muted,
+    body[data-theme="normal"] label,
+    body[data-theme="normal"] td {
+      text-shadow: none;
+    }
+
     body[data-theme="dark"] {
       --bg: #071a1c;
       --card: rgba(9, 25, 29, 0.34);
@@ -418,14 +474,22 @@
         border-color 0.2s ease,
         box-shadow 0.2s ease;
     }
+    body[data-theme="normal"] .theme-btn {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
     .theme-btn:hover {
       background: rgba(255, 255, 255, 0.58);
       transform: translateY(-1px);
+    }
+    body[data-theme="normal"] .theme-btn:hover {
+      background: #e2e8f0;
     }
     .theme-btn:active { transform: scale(0.96); }
     .theme-btn.active {
       background: var(--btn-grad);
       color: #ffffff;
+      border-color: transparent;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
     }
     .theme-swatch {
@@ -436,6 +500,7 @@
       box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.22);
       flex-shrink: 0;
     }
+    .swatch-normal { background: linear-gradient(135deg, #f8fafc, #94a3b8); }
     .swatch-base { background: linear-gradient(135deg, #059669, #14b8a6); }
     .swatch-dark { background: linear-gradient(135deg, #042f2e, #10b981); }
     .swatch-pink { background: linear-gradient(135deg, #ec4899, #f43f5e); }
@@ -523,6 +588,7 @@
       color: transparent;
       filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.75));
     }
+    body[data-theme="normal"] h2 { filter: none; }
     body[data-theme="dark"] h2 {
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
     }
@@ -611,6 +677,7 @@
     }
     textarea { font-family: Consolas, "Courier New", monospace; }
     td input, td select { padding: 6px 8px; background: rgba(255, 255, 255, 0.56); }
+    body[data-theme="normal"] td input, body[data-theme="normal"] td select { background: #ffffff; }
     body[data-theme="dark"] td input, body[data-theme="dark"] td select { background: rgba(15, 41, 46, 0.58); }
 
     .btn {
@@ -901,7 +968,10 @@
   <main class="main">
     <div class="topbar-controls" aria-label="Pengaturan Warna Tampilan">
       <div class="theme-switcher">
-        <button type="button" class="theme-btn active" data-theme-mode="base" onclick="setThemeMode('base')">
+        <button type="button" class="theme-btn active" data-theme-mode="normal" onclick="setThemeMode('normal')">
+          <span class="theme-swatch swatch-normal"></span>Normal (Polos)
+        </button>
+        <button type="button" class="theme-btn" data-theme-mode="base" onclick="setThemeMode('base')">
           <span class="theme-swatch swatch-base"></span>Warna Dasar
         </button>
         <button type="button" class="theme-btn" data-theme-mode="dark" onclick="setThemeMode('dark')">
@@ -968,7 +1038,7 @@
 
   <script>
     const THEME_KEY = "akuntansi_theme_pref_v1";
-    let themePref = { mode: "base", baseColor: "#0d9488" };
+    let themePref = { mode: "normal", baseColor: "#0d9488" };
     try {
       const savedTheme = JSON.parse(localStorage.getItem(THEME_KEY));
       if (savedTheme && typeof savedTheme === "object") {
@@ -2466,7 +2536,7 @@
     }
 
     if ($("#customBaseColor")) $("#customBaseColor").value = themePref.baseColor || "#0d9488";
-    setThemeMode(themePref.mode || "base");
+    setThemeMode(themePref.mode || "normal");
     renderHeader();
     bukaMenu("jurnal", document.querySelector(".menu-btn"));
     initWorms();
