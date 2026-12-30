@@ -3,8 +3,8 @@ const ASSETS_TO_CACHE = [
   '/akutansi/',
   '/akutansi/index.html',
   '/akutansi/manifest.json',
-  '/akutansi/icon-192.png',
-  '/akutansi/icon-512.png'
+  '/akutansi/eka.png',
+  '/akutansi/eka.png'
 ];
 
 self.addEventListener('install', (event) => {
