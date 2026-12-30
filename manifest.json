@@ -1,0 +1,22 @@
+{
+  "name": "Sistem Akuntansi RAI 2019",
+  "short_name": "Akuntansi",
+  "description": "Aplikasi Jurnal Harian, Posting, dan Laporan Akuntansi",
+  "start_url": "/akutansi/",
+  "scope": "/akutansi/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
